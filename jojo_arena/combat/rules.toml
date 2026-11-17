@@ -90,6 +90,7 @@ lifetime_s = 1.2
 hitstun_f = 26
 knockback = 260
 hitstop_f = 8
+erased_respawn_mult = 2.0    # a prop erased (`erase`) takes this much longer to come back
 
 [prop_swing]
 # Carrying a prop, the heavy button swings it: slow to come out, heavy, and wide.

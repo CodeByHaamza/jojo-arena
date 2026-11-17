@@ -67,6 +67,7 @@ class Attack:
     cutscene_done: bool = False
     hamon: bool = False  # carries Hamon (burns vampires and Pillar Men)
     boost: float = 1.0  # damage multiplier: a Hamon-boosted move hits harder
+    revealed: bool = False  # its `reveal_f` has been given to the opponent
 
     @property
     def phase(self) -> int:
@@ -164,6 +165,7 @@ class Fighter:
         self.stick: Vec2 | None = None  # the direction the right stick aims, if any
         self.foe_tags: frozenset[str] = frozenset()  # the opponent's kit tags (set by the match)
         self.learned: list[str] = []  # the blows it has taken and remembers (kit `learn`)
+        self.revealed_f = 0  # found by an opponent's `reveal`: it cannot hide this long
         # Remote control: the Stand away from its user, steered by the player.
         self.remote_pos: Vec2 | None = None
         self.remote_dir = Vec2()
@@ -216,6 +218,7 @@ class Fighter:
             and attack is not None
             and attack.move.vanish
             and attack.phase < 2
+            and self.revealed_f <= 0  # found: seen, and open to blows again
         )
 
     @property
@@ -947,6 +950,8 @@ class Fighter:
         for obstacle in arena.obstacles:
             if obstacle.solid and push_circle_out_of_rect(pos, radius, obstacle.rect):
                 obstacle.shatter()
+                # Gone, not broken: it takes longer to be back.
+                obstacle.respawn_left = round(obstacle.respawn_f * self.rules.erased_respawn_mult)
                 events.append(Event("prop_break", obstacle.rect.center, self.index))
         return events
 
@@ -979,6 +984,7 @@ class Fighter:
         """End-of-step timers."""
         self.state_f += 1
         rules = self.rules
+        self.revealed_f = max(0, self.revealed_f - 1)
         if self.state not in (State.HITSTUN, State.GUARD_BROKEN) and not self.pending_hits:
             self.combo_moves, self.combo_key = 0, None  # out of the combo: it starts over
         if self.state == State.ATTACK and self.attack is not None:

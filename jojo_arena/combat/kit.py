@@ -243,6 +243,9 @@ class MoveDef:
     vanish: bool = False
     # Solid things in the user's way are destroyed rather than stopping it.
     erase: bool = False
+    # Used, it finds an opponent hidden from sight (`vanish`): for this long, they are
+    # seen and can be struck again.
+    reveal_f: int = 0
     guard_damage: float = 1.0  # multiplies the guard gauge damage when blocked
     stand_flash: bool = False  # the Stand appears for this move even when called back
     fx: str = ""  # drawn while active: "limb", "tentacle" or "blade" out to `reach`
@@ -341,6 +344,7 @@ class MoveDef:
             steer=data.get("steer", False),
             vanish=data.get("vanish", False),
             erase=data.get("erase", False),
+            reveal_f=seconds_to_frames(data.get("reveal_s", 0)),
             bonus_status=data.get("bonus_status", ""),
             bonus_per_level=data.get("bonus_per_level", 0.0),
             guard_damage=data.get("guard_damage", 1.0),

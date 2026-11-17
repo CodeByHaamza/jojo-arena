@@ -151,6 +151,14 @@ class Match:
         events += self._trigger_time_stops()
         for fighter in self.fighters:
             attack = fighter.attack
+            if attack is not None and attack.move.reveal_f and not attack.revealed:
+                # It finds them, hidden or not.
+                attack.revealed = True
+                other = self.opponent(fighter)
+                other.revealed_f = max(other.revealed_f, attack.move.reveal_f)
+                events.append(Event("revealed", other.pos.copy(), other.index))
+        for fighter in self.fighters:
+            attack = fighter.attack
             if attack is None or attack.cutscene_done or attack.move.cinematic_at != "start":
                 continue
             if attack.move.cinematic:
