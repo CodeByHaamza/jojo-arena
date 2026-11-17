@@ -850,6 +850,9 @@ class FightView:
             elif kind == "armor":
                 fx.add(vfx.Flash(pos, 16, (255, 150, 60), 6))
                 fx.add(vfx.Ring(pos, (255, 170, 80), 2.0, 10))
+            elif kind == "revealed" and event.pos is not None:
+                # Found, wherever it hid: a ring round it.
+                fx.add(vfx.Ring(event.pos + Vec2(0, -14), (255, 230, 150), 2.4, 18, 2))
             elif kind == "roamer_windup":
                 words.add(text.LALIHO, event.pos + Vec2(0, -60), "impact", 2, 40, 0.2, 2)
             elif kind == "roamer_hit" and event.pos is not None:

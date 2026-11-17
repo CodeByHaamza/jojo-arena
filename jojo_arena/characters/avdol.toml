@@ -41,8 +41,8 @@
 # - Everything Magician's Red touches catches fire (`status = "burn"`, the same fire
 #   as Esidisi's): it keeps burning after the blow, which is what makes him a zoner
 #   and not a brawler.
-# Not in yet: the Flaming Detector also shows where an invisible opponent is (Vanilla
-# Ice); it will, once invisibility exists.
+# - The Flaming Detector "detects life" (JoJo Wiki, Magician's Red): used, it finds an
+#   opponent hidden from sight (Vanilla Ice in Cream's void) for 2 s (`reveal_s`).
 #
 # Feel: a calm, proud fortune teller who never runs after anyone. Keep your distance
 # and you burn; come close and the bird is already there.
@@ -350,12 +350,13 @@ anim = "heavy"
 [stances.stand.moves.special]
 shout = "FLAMING DETECTOR !"
 label = "FLAMING DETECTOR"
-info = "Une flamme lente qui suit l'adversaire ; Avdol reste libre pendant ce temps"
-info_en = "A slow flame that hunts the opponent; Avdol stays free meanwhile"
+info = "Une flamme lente qui suit l'adversaire ; Avdol reste libre pendant ce temps. Elle détecte la vie : un adversaire invisible est révélé 2 s"
+info_en = "A slow flame that hunts the opponent; Avdol stays free meanwhile. It detects life: an unseen opponent is revealed for 2 s"
 startup_f = 12
 active_f = 1
 recovery_f = 14
 cooldown_s = 2.5
+reveal_s = 2
 anim = "special"
 
 [stances.stand.moves.special.projectile]

@@ -347,13 +347,15 @@ cancel_on_hit = ["light", "special"]
 anim = "special"
 
 # Hermit Purple!: the vines swept wide in front of him, three hits. The same button
-# again once it lands: Solar Energy Ripple.
+# again once it lands: Solar Energy Ripple. Hermit Purple divines (JoJo Wiki: its true
+# power is to show what he looks for): it finds an opponent hidden from sight for 2 s.
 [stances.stand.moves.special]
 fx = "vine"
 shout = "HERMIT PURPLE !"
 label = "HERMIT PURPLE !"
-info = "Les ronces balaient large devant lui, trois coups. Encore la touche si ça touche : Solar Energy Ripple"
-info_en = "The vines sweep wide in front of him, three hits. The button again on hit: Solar Energy Ripple"
+info = "Les ronces balaient large devant lui, trois coups. Encore la touche si ça touche : Solar Energy Ripple. La divination révèle 2 s un adversaire invisible"
+info_en = "The vines sweep wide in front of him, three hits. The button again on hit: Solar Energy Ripple. Divination reveals an unseen opponent for 2 s"
+reveal_s = 2
 startup_f = 14
 active_f = 9
 recovery_f = 20

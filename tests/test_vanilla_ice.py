@@ -72,6 +72,16 @@ def test_the_void_erases_what_is_in_its_way():
     assert ice.pos.x > 125  # straight through, not stopped by it
 
 
+def test_what_the_void_erases_comes_back_more_slowly_than_what_is_broken():
+    match = make_duel("vanilla_ice", "mannequin_red", p1=(60, 100), p2=(360, 30))
+    crate = Obstacle("crate", Rect(110, 92, 12, 14), 500, respawn_f=600)
+    match.arena.obstacles.append(crate)
+    _stand(match)
+    match.step((press("special", move=(1.0, 0.0)), NONE))
+    run_held(match, 30, p1=InputFrame((1.0, 0.0)))
+    assert crate.broken and crate.respawn_left > 600
+
+
 def test_he_peeks_out_after_the_void_and_can_be_hit_then():
     match = make_duel("vanilla_ice", "mannequin_red", p1=(100, 100), p2=(360, 40))
     ice = match.fighters[0]
@@ -128,3 +138,17 @@ def test_the_great_void_rises_reaches_out_unblockable():
     match.step((press("heart_heat"), hold("guard")))
     run_held(match, 50, p2=hold("guard"))
     assert dummy.max_hp - dummy.hp >= 150
+
+
+def test_the_flaming_detector_finds_him_in_the_void():
+    match = make_duel("vanilla_ice", "avdol", p1=(100, 100), p2=(320, 100))
+    ice, avdol = match.fighters
+    match.step((NONE, press("stand")))  # one press: Magician's Red out
+    run_until(match, lambda m: avdol.stance == "stand" and avdol.can_act(), 60)
+    _stand(match)
+    match.step((press("special", move=(1.0, 0.0)), NONE))
+    run_held(match, 3, p1=InputFrame((0.0, 1.0)))
+    assert ice.vanished
+    match.step((InputFrame((0.0, 1.0)), press("special")))
+    run_held(match, 2, p1=InputFrame((0.0, 1.0)))
+    assert not ice.vanished and not ice.invincible  # found: seen, and open

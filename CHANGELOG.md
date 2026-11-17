@@ -8,6 +8,9 @@ des corrections seules une patch.
 
 ### Ajouté
 
+- **Le Flaming Detector d'Avdol et la divination d'Hermit Purple trouvent Vanilla Ice** caché
+  dans le vide de Cream : pendant 2 s, on le voit et on peut le frapper. Et ce que le vide
+  efface revient deux fois moins vite qu'un objet cassé.
 - **Tout le monde parle.** Chaque perso des jeux a sa réplique d'entrée et sa réplique de
   victoire (celles d'All-Star Battle R) : un duel sans dialogue à lui ne reste plus muet, et
   un vainqueur sans réplique pour cet adversaire dit la sienne.

@@ -192,11 +192,11 @@ Le nom officiel du coup est entre guillemets. La forme de la hitbox suit la règ
 - **Écarts avec ASBR** : pas de jauge de Stand (le vide et Cream depuis le sol ont une
   recharge à la place) ; « You foul creature! » ne frappe qu'un adversaire au sol dans
   ASBR, ici elle finit son enchaînement.
-- **Décor effacé** : un objet traversé par le vide est brisé comme sous un coup, et
-  revient au même rythme que les autres. Ta proposition (« deux fois plus lentement »)
-  attend toujours ta décision.
-- **Pas encore fait** : le Flaming Detector d'Avdol et Hermit Purple qui le révèlent ; la
-  trace de sable de Polnareff.
+- **Décor effacé** : un objet traversé par le vide disparaît et revient deux fois plus
+  lentement qu'un objet cassé (ta proposition, retenue le 17/11/2026).
+- **Révélé** (17/11/2026) : le Flaming Detector d'Avdol et « Hermit Purple! » de Joseph le
+  trouvent dans le vide pendant 2 s (`reveal_s`). Pas encore fait : la trace de sable de
+  Polnareff.
 
 **Rôle** : assassin, invisible, inbloquable, lent à viser.
 
