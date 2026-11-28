@@ -409,6 +409,37 @@ color = "#c8a040"
 aura = "#8a4ab0"
 
 [[fighters]]
+id = "iggy"
+side = "hero"
+part = 3
+name = "IGGY"
+kit = "iggy"
+sprite = "iggy/iggy"
+stand_sprite = "the_fool/the_fool"
+stand_name = "THE FOOL"
+role = "PETIT ET VIF - SABLE"
+role_en = "SMALL AND QUICK - SAND"
+blurb = "Le roi des chiens errants de New York : le sable de The Fool frappe, plane, bloque et prend la forme de DIO."
+blurb_en = "New York's king of strays: The Fool's sand strikes, glides, blocks, and takes DIO's shape."
+color = "#26242c"
+aura = "#e0b860"
+
+[[fighters]]
+id = "pet_shop"
+side = "villain"
+part = 3
+name = "PET SHOP"
+kit = "pet_shop"
+sprite = "pet_shop/pet_shop"
+stand_name = "HORUS"
+role = "VOLANT - GLACE"
+role_en = "FLYER - ICE"
+blurb = "Le faucon gardien du manoir : il ne se pose jamais, et la glace d'Horus vient de partout."
+blurb_en = "The falcon that guards the mansion: it never lands, and Horus's ice comes from everywhere."
+color = "#5a3e2a"
+aura = "#a0d8f0"
+
+[[fighters]]
 id = "mannequin_red"
 name = "MANNEQUIN ROUGE"
 name_en = "RED DUMMY"

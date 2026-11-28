@@ -16,7 +16,7 @@ Ce qui n'est pas sûr est marqué **à vérifier**. Une source manque, se contre
 
 ## Où on en est
 
-- **Jouables** : Jotaro, Kakyoin, Polnareff, DIO, **Avdol** (fait le 24/10/2026), **Joseph âgé** (fait le 15/11/2026), **Vanilla Ice**, **Hol Horse**, **Mariah**, **N'Doul** et **Anubis** (faits le 17/11/2026).
+- **Jouables** : Jotaro, Kakyoin, Polnareff, DIO, **Avdol** (fait le 24/10/2026), **Joseph âgé** (fait le 15/11/2026), **Vanilla Ice**, **Hol Horse**, **Mariah**, **N'Doul**, **Anubis**, **Iggy** et **Pet Shop** (faits le 17/11/2026).
 - **Arènes** : Le Caire, rue de nuit ; le manoir de DIO ; le pont du Caire (fait le 17/11/2026 : les couteaux de DIO en temps arrêté, sauf si DIO se bat, et le trou du tablier, d'après ASBR et EoH) ; les toits du Caire (faits le 17/11/2026, d'après EoH : l'enseigne « AIR », la tour de l'horloge, le château d'eau ; les trous dans le toit sont la demande du propriétaire, la fiche EoH n'en parle pas) ; le rêve de Death 13 (fait le 17/11/2026, d'après le « Nightmare World » d'EoH : Death 13 erre et fauche, avec sa propre vie).
 - Le moteur **sait déjà** faire : Stand on/off, mode contrôle, temps arrêté, pièges, projectiles (`count`, `ring`), visée libre, saisies inbloquables, Hamon, vampire et soleil, `stance_cycle`, éveil, objets à lancer.
 - Il **ne sait pas encore** faire : vol, états qui s'accumulent. (Brûlure, Stand + Hamon, invisibilité et décor effacé : faits.)
@@ -294,6 +294,33 @@ tranche ce qui était « à fixer » plus bas :
 | Passif | **« Hol Horse loves the ladies! »** : passif contre les adversaires femmes (**à vérifier** : son effet exact) | règle de match |
 | **HHA** | **« Eat this! »** | rafale guidée |
 | **GHA** | **« Hol Horse is gonna kill ya! »**, avec la mise en scène de la DHA d'EoH : il lance une bouteille et la fait éclater d'une balle ; Hanged Man surgit dans les éclats, poignarde l'adversaire à l'épaule et l'immobilise ; Hol Horse tire la balle finale | `projectile`, cinématique |
+
+### Iggy et Pet Shop
+
+**Faits le 17/11/2026** (`characters/iggy.toml`, `characters/pet_shop.toml`, leurs looks et
+`looks/the_fool.toml`), d'après leurs pages ASBR.
+
+- **Des corps qui ne sont pas humains** : le générateur de sprites sait faire un chien et un
+  oiseau (`body_plan = "dog" | "bird"`, `tools/spritegen/beast.py`). Ils relisent les mêmes
+  poses que les humains : les mains sont les pattes avant ou les ailes, les pieds les pattes
+  arrière ou les serres. Toutes les animations marchent donc d'office.
+- **Iggy** (850 PV) : morsure, coup de patte, bond ; « Get your ass in gear! » (saisie) ;
+  **« Sand Dome »** (rien ne passe, même une saisie ; une recharge au lieu du tiers de
+  barre de Heart Heat) ; « A 'nasty' habit » (il bondit à la tête) ; **« DIO
+  Doppelganger »** (un DIO de sable surgit sous l'adversaire). Avec The Fool : griffe,
+  revers, masque ; « Get outta here! » (renvoie les projectiles) ; « The Fool » (charge) ;
+  « Hang Glider » (il plane jusqu'au point visé) ; « Too easy! » (un contre). HHA
+  « Surround 'em! », GHA « Serves you right! » (la vague de sable, en cinématique). Écart :
+  « Way to run! » n'est pas repris, le dash le fait.
+- **Pet Shop** (800 PV) : il vole toujours (son sprite flotte au-dessus de son ombre). Pics
+  de glace (un, deux, trois) ; **« Screech! »** (des pics sortent du sol sous l'adversaire,
+  imparables) ; « Nee gee gee gee! » (un glaçon retombe sur lui) ; « Ca-Caw! Cawww! » (six
+  éclats à tête chercheuse) ; « Caw caw! » (le piqué). La touche Stand est son **mode vol**
+  (plus rapide, le piqué en glissant et « Swipe », sa saisie). HHA « Cawww! » (le glaçon qui
+  gèle sur place), GHA « SKRAAAAAW » (la glace qui l'enferme, en cinématique). Horus reste lié
+  à son corps : pas de Stand à côté de lui, on le voit dans la glace.
+- Couleurs : celles de JoJo Wiki par support (les teintes B et C d'ASBR n'ont pas
+  d'origine sur leur page). Iggy : 3 poses seules et 3 avec The Fool ; Pet Shop : 3 poses.
 
 ### Anubis (exclusif à JoJo Arena)
 

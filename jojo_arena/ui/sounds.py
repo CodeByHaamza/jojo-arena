@@ -312,6 +312,9 @@ FX_SOUNDS: dict[str, str] = {
     "vine": "whoosh",
     "flame_burst": "boom",
     "water_shell": "whoosh",
+    "sand_dome": "whoosh",
+    "ice_spikes": "blade",
+    "icicle": "blade",
     "ankhs": "sizzle",
     "rise": "boom",  # the floor bursting open
 }

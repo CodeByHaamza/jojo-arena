@@ -97,6 +97,8 @@ def draw_projectile(
         draw_eruption(surface, pos, radius)
     elif look == "reflection":
         draw_reflection_stab(surface, pos, radius)
+    elif look == "ice":
+        _draw_ice_shard(surface, pos, d)
     elif look == "wire":
         _draw_wire(surface, pos, d)
     elif look == "bolt":
@@ -406,6 +408,66 @@ def draw_eruption(surface: pygame.Surface, pos: Vec2, radius: float) -> None:
     surface.fill(FIRE, column)
     surface.fill(FIRE_LIGHT, column.inflate(-column.w // 2, 0))
     _draw_flame(surface, Vec2(column.centerx, column.top), 1.6)
+
+
+ICE, ICE_LIGHT, ICE_DARK = (176, 220, 244), (240, 252, 255), (96, 150, 196)
+SAND, SAND_LIGHT, SAND_DARK = (214, 184, 120), (240, 218, 160), (160, 128, 76)
+
+
+def _draw_ice_shard(surface, pos: Vec2, d: Vec2) -> None:
+    """A shard of ice: a long sliver, pale, a glint at its point."""
+    tip, tail = pos + d * 5, pos - d * 4
+    side = _side(d)
+    shape = [tip + d, pos + side * 2, tail - d, pos - side * 2]
+    pygame.draw.polygon(surface, OUTLINE, [_ints(p) for p in shape])
+    pygame.draw.polygon(
+        surface, ICE, [_ints(p) for p in (tip, pos + side * 1.2, tail, pos - side * 1.2)]
+    )
+    surface.set_at(_ints(tip - d), ICE_LIGHT)
+
+
+def draw_ice_spikes(surface: pygame.Surface, center: Vec2, radius: float, up: float) -> None:
+    """Spikes of ice up out of the floor: `up` 0 to 1 as they rise."""
+    rng = random.Random(round(center.x) * 13 + round(center.y))
+    for _ in range(5):
+        base = center + Vec2(rng.uniform(-radius, radius) * 0.8, rng.uniform(-radius, radius) * 0.4)
+        tall = (8 + rng.uniform(0, 8)) * up
+        if tall < 1:
+            continue
+        shape = [(base.x - 3, base.y), (base.x, base.y - tall), (base.x + 3, base.y)]
+        pygame.draw.polygon(surface, OUTLINE, [(round(x), round(y)) for x, y in shape])
+        inner = [(base.x - 2, base.y - 1), (base.x, base.y - tall + 1), (base.x + 2, base.y - 1)]
+        pygame.draw.polygon(surface, ICE, [(round(x), round(y)) for x, y in inner])
+        surface.set_at((round(base.x), round(base.y - tall + 2)), ICE_LIGHT)
+
+
+def draw_icicle(surface: pygame.Surface, tip: Vec2, scale: float = 1.0) -> None:
+    """A great icicle, point down, its tip at `tip`."""
+    top = tip - Vec2(0, 18 * scale)
+    shape = [(top.x - 5 * scale, top.y), (top.x + 5 * scale, top.y), (tip.x, tip.y)]
+    pygame.draw.polygon(surface, OUTLINE, [(round(x), round(y)) for x, y in shape])
+    inner = [(top.x - 3 * scale, top.y + 1), (top.x + 3 * scale, top.y + 1), (tip.x, tip.y - 2)]
+    pygame.draw.polygon(surface, ICE, [(round(x), round(y)) for x, y in inner])
+    pygame.draw.line(
+        surface,
+        ICE_LIGHT,
+        (round(top.x - 1), round(top.y + 2)),
+        (round(tip.x), round(tip.y - 4)),
+        1,
+    )
+
+
+def draw_sand_dome(surface: pygame.Surface, center: Vec2, radius: float, tick: int) -> None:
+    """A dome of sand closed over a body, grains running down its sides."""
+    box = pygame.Rect(0, 0, round(radius * 2), round(radius * 1.6))
+    box.midbottom = (round(center.x), round(center.y + 4))
+    pygame.draw.ellipse(surface, OUTLINE, box.inflate(2, 2))
+    pygame.draw.ellipse(surface, SAND, box)
+    pygame.draw.ellipse(surface, SAND_LIGHT, box.inflate(-box.w // 2, -box.h // 2).move(-3, -4))
+    rng = random.Random(tick // 3)
+    for _ in range(6):
+        x = box.left + rng.randint(2, box.w - 3)
+        surface.set_at((x, box.top + rng.randint(2, box.h - 3)), SAND_DARK)
 
 
 def _draw_wire(surface, pos: Vec2, d: Vec2) -> None:

@@ -150,6 +150,26 @@ text_en = "A sword forged five centuries ago, in DIO's service, that possesses w
 name_origin = "D'après Anubis, le dieu égyptien de la mort ; l'une des Neuf Divinités d'Égypte."
 name_origin_en = "After Anubis, the Egyptian god of death; one of the Nine Egyptian Glory Gods."
 
+[[characters]]
+id = "iggy"
+name = "IGGY"
+fighter = "iggy"
+stand = "THE FOOL"
+text = "Un Boston terrier noir et blanc, le roi des chiens errants de New York : fier, indiscipliné, fou de chewing-gum au café, qu'Avdol lui donne pour le calmer. Amené de force au groupe en Égypte, il affronte N'Doul, puis Pet Shop, contre qui il perd une patte. Il meurt en protégeant Polnareff de Vanilla Ice."
+text_en = "A black and white Boston Terrier, New York's king of stray dogs: proud, unruly, mad for coffee-flavoured gum, which Avdol gives him to calm him down. Brought to the group in Egypt against his will, he fights N'Doul, then Pet Shop, against whom he loses a paw. He dies protecting Polnareff from Vanilla Ice."
+name_origin = "D'après le chanteur américain Iggy Pop."
+name_origin_en = "After the American singer Iggy Pop."
+
+[[characters]]
+id = "pet_shop"
+name = "PET SHOP"
+fighter = "pet_shop"
+stand = "HORUS"
+text = "Un faucon, le gardien impitoyable du manoir de DIO au Caire : il tue quiconque s'en approche, enfant ou animal. Il poursuit Iggy à travers la ville, les égouts et le Nil, le gelant et le bombardant de glace. Iggy l'attire dans un dôme de sable et lui mord le bec au moment où il y forme un glaçon."
+text_en = "A falcon, the merciless guard of DIO's mansion in Cairo: he kills anyone who comes near, child or animal. He hunts Iggy through the city, the sewers and the Nile, freezing him and pelting him with ice. Iggy lures him into a dome of sand and bites his beak just as he forms an icicle in it."
+name_origin = "D'après le duo britannique Pet Shop Boys."
+name_origin_en = "After the British duo Pet Shop Boys."
+
 [[stands]]
 id = "star_platinum"
 name = "STAR PLATINUM"
@@ -270,3 +290,25 @@ text = "Un sabre courbe à double tranchant, la garde sertie de joyaux. Il contr
 text_en = "A curved, double-edged sword, its guard set with jewels. It controls whoever draws it, whatever their will. It remembers every attack used on it and counters it afterwards: the same trick never works twice, and it grows faster and stronger as the fight goes on. Its blade passes through stone, walls and bodies without harming them, and cuts an enemy hidden behind a pillar. Yet it teaches its wielder nothing: Chaka swings it like an amateur."
 name_origin = "D'après Anubis, le dieu égyptien de la mort. Seul JoJo's Venture de Capcom l'avait rendu jouable ; JoJo Arena le refait à sa façon."
 name_origin_en = "After Anubis, the Egyptian god of death. Only Capcom's JoJo's Venture had made it playable; JoJo Arena makes it its own way."
+
+[[stands]]
+id = "the_fool"
+name = "THE FOOL"
+user = "IGGY"
+sprite = "the_fool/the_fool"
+stats = "BCDCDC"
+text = "Un Stand de sable qui change de forme : d'ordinaire un quadrupède mécanique, mi-chien mi-châssis de voiture, des roues à la place des pattes arrière, un masque tribal à huit plumes. Il prend la forme de quelqu'un (un faux DIO), d'un deltaplane, d'un dôme. Le frapper ne touche que du sable."
+text_en = "A Stand of sand that changes shape: usually a mechanical quadruped, half dog and half car chassis, wheels for hind legs, a tribal mask with eight feathers. It takes someone's shape (a fake DIO), a glider's, a dome's. Striking it only hits sand."
+name_origin = "D'après l'arcane 0 du tarot, le Mat (le Fou), l'innocence et la spontanéité."
+name_origin_en = "After tarot card 0, The Fool: innocence and spontaneity."
+
+[[stands]]
+id = "horus"
+name = "HORUS"
+user = "PET SHOP"
+icon = "glossary_horus"  # bound to his body: what shows is the ice
+stats = "BBDCEC"
+text = "Un Stand de glace, presque toujours lié au corps de Pet Shop. Il lance des glaçons et des missiles de glace de loin, forme des éclats dans son bec, dresse des murs et des pièges de glace, et fait des blocs assez gros pour écraser une voiture. Il gèle même les blessures de son maître."
+text_en = "A Stand of ice, nearly always bound to Pet Shop's body. It throws icicles and ice missiles from afar, forms shards in his beak, raises walls and traps of ice, and makes blocks big enough to crush a car. It even freezes its master's wounds shut."
+name_origin = "D'après Horus, le dieu faucon égyptien du ciel ; l'une des Neuf Divinités d'Égypte."
+name_origin_en = "After Horus, the Egyptian falcon god of the sky; one of the Nine Egyptian Glory Gods."

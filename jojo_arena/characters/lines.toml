@@ -445,6 +445,155 @@ text_en = "I'll crush the Joestars with this power of mine!"
 text = "L'aimantation s'estompe... Qu'y a-t-il ? Déjà fini ?"
 text_en = "The magnetism is wearing off... What's wrong? Finished already?"
 
+# Iggy: All-Star Battle R ★ Iggy, "Dialogue" (read 17/11/2026); Pet Shop's: All-Star Battle
+# R ★ Pet Shop, "Dialogue".
+
+[[exchanges]]
+fighters = ["iggy", "polnareff"]
+source = "ASBR, entrée en matière et citations de victoire d'Iggy et de Polnareff"
+
+[[exchanges.intro]]
+by = "iggy"
+text = "T'es censé être quoi, toi ? Français ou un truc du genre ?!"
+text_en = "What are you supposed to be, French or something?!"
+
+[[exchanges.intro]]
+by = "polnareff"
+text = "Cette fois tu vas vraiment le sentir passer, sale cabot hargneux !"
+text_en = "Now you're really gonna get it, you snarling cur!"
+
+[exchanges.victory.iggy]
+text = "Faut reconnaître, t'es pas si mauvais !"
+text_en = "Gotta hand it to ya, you're not half bad!"
+
+[exchanges.victory.polnareff]
+text = "Quelle tête de mule ! Il serait temps que tu apprennes à obéir un peu !"
+text_en = "Quite the stubborn one! It's about time you learn to be a bit more obedient!"
+
+[[exchanges]]
+fighters = ["iggy", "avdol"]
+source = "ASBR, entrée en matière et citations de victoire d'Iggy et d'Avdol"
+
+[[exchanges.intro]]
+by = "iggy"
+text = "Hein ? Ça sent le chewing-gum au café !"
+text_en = "Huh? I smell coffee-flavored chewing gum!"
+
+[[exchanges.intro]]
+by = "avdol"
+text = "C'est ton préféré, non ? Ça va t'aider à te calmer !"
+text_en = "This is your favorite, isn't it? It'll help you calm down!"
+
+[exchanges.victory.iggy]
+text = "Je sais que tu caches la boîte là-bas ! Miam miam..."
+text_en = "I know you're hiding the box over there! Nom nom..."
+
+[exchanges.victory.avdol]
+text = "Oh non ! Il a pris toute la boîte ! Enlève au moins l'emballage !"
+text_en = "O-Oh no! He took the whole box! At least take the wrapper off first!"
+
+[[exchanges]]
+fighters = ["iggy", "vanilla_ice"]
+source = "ASBR, entrée en matière et citations de victoire d'Iggy et de Vanilla Ice"
+
+[[exchanges.intro]]
+by = "iggy"
+text = "V-Viens donc si t'oses ! Je vais te mâchouiller comme un jouet !"
+text_en = "C-Come at me if you dare! I'll chew you like a toy!"
+
+[[exchanges.intro]]
+by = "vanilla_ice"
+text = "Misérable bête ! Tu oses défier le grand DIO ?! J'aurai ta tête !"
+text_en = "You lowly beast! You dare defy the great DIO?! I'll have your head!"
+
+[exchanges.victory.iggy]
+text = "Quel vide ? Le seul vide que je vois, c'est dans ton crâne, banane !"
+text_en = "What void? The only void I see is the one inside your skull, doofus!"
+
+[exchanges.victory.vanilla_ice]
+text = "Tu comprends, maintenant ?! Hein, tu comprends ?! Tu comprends ?! TU COMPRENDS ?!"
+text_en = "Now do you understand?! Well, do you?! Do you?! DO YOU?!"
+
+[[exchanges]]
+fighters = ["iggy", "dio_p3"]
+source = "ASBR, entrée en matière et citations de victoire d'Iggy et de DIO"
+
+[[exchanges.intro]]
+by = "iggy"
+text = "DIO... Alors c'est TOI qui es derrière tout ça !"
+text_en = "DIO... So YOU'RE the one behind this!"
+
+[[exchanges.intro]]
+by = "dio_p3"
+text = "Ainsi ce chien est un manieur de Stand... Je ne peux plus te laisser en paix, n'est-ce pas ?"
+text_en = "So the dog is a Stand user... Then I can't just let you be now, can I?"
+
+[exchanges.victory.iggy]
+text = "Maintenant on sait qui est le VRAI empereur !"
+text_en = "Now we know who the REAL emperor is!"
+
+[exchanges.victory.dio_p3]
+text = "Que faire, maintenant ? Je pourrais tuer le temps en faisant de toi un zombie !"
+text_en = "What to do now? Perhaps I'll kill some time by turning you into a zombie!"
+
+[[exchanges]]
+fighters = ["iggy", "jotaro_p3"]
+source = "ASBR, entrée en matière et citations de victoire d'Iggy et de Jotaro"
+
+[[exchanges.intro]]
+by = "iggy"
+text = "Tu te crois quelqu'un, hein, le dur à cuire ?! Vas-y !"
+text_en = "Think you're something, huh tough guy?! Bring it on!"
+
+[[exchanges.intro]]
+by = "jotaro_p3"
+text = "Calme-toi un peu, le chiot."
+text_en = "Take a damn chill pill, pup."
+
+[exchanges.victory.iggy]
+text = "Je vais mâchouiller ton chapeau ridicule... Hi hi hi !"
+text_en = "I'm gonna chew up that stupid hat of yours... Hee hee hee!"
+
+[exchanges.victory.jotaro_p3]
+text = "Pfff, quel sale cabot !"
+text_en = "Ugh, what a mangy mutt!"
+
+[[exchanges]]
+fighters = ["iggy", "pet_shop"]
+source = "ASBR, entrée en matière d'Iggy contre Pet Shop (le narrateur répond pour Pet Shop) et citations de victoire"
+
+[[exchanges.intro]]
+by = "iggy"
+text = "Amène-toi, cervelle d'oiseau ! Je vais te réduire en miettes !"
+text_en = "Bring it on, birdbrain! I'm gonna chomp you to bits!"
+
+[[exchanges.intro]]
+by = "pet_shop"
+text = "Soudain, Pet Shop comprit qu'Iggy aussi avait un Stand !"
+text_en = "Suddenly, Pet Shop realized that Iggy also had a Stand!"
+
+[exchanges.victory.iggy]
+text = "T'es cuit, cervelle d'oiseau... Bien fait pour toi !"
+text_en = "You're dead meat, birdbrain... Serves ya right!"
+
+[exchanges.victory.pet_shop]
+text = "Kyo kyooooon !"
+text_en = "Caw cawwww!"
+
+[[exchanges]]
+fighters = ["pet_shop", "dio_p3"]
+source = "ASBR, entrée en matière de Pet Shop contre DIO"
+
+[[exchanges.intro]]
+by = "dio_p3"
+text = "Je sens ta soif de sang... Hé hé hé. Je sais que je peux compter sur toi, Pet Shop."
+text_en = "I can feel how bloodthirsty you are... Heh heh heh. I know I'll be able to count on you, Pet Shop."
+
+[[exchanges.intro]]
+by = "pet_shop"
+text = "Kriiiiii !"
+text_en = "Kreeeeeee!"
+
 # Part 1 -----------------------------------------------------------------------------------
 
 [[exchanges]]
@@ -671,3 +820,13 @@ victory = { text = "Plus personne ne se dresse sur notre chemin.", text_en = "No
 source = "Le manga : ce qu'Anubis dit à Chaka qui vient de le dégainer (ch. 193), et ce qu'il dit par la bouche de Khan (ch. 196). Il n'est dans aucun jeu récent"
 intro = { text = "Tu m'as dégainé... Tu seras mon porteur.", text_en = "You have unsheathed me... You will be my user." }
 victory = { text = "Un adversaire combattu une fois... Je ne perds j-j-j-jamais deux fois !", text_en = "Once I've fought someone once, I n-n-n-n-NEVER lose twice!" }
+
+[solo.iggy]
+source = "ASBR, sa réplique d'entrée par défaut et sa citation de victoire (joueur 1)"
+intro = { text = "Iggy pensa : c'est après moi que t'en as, hein ?!", text_en = "Iggy thought, 'You're after me, aren't you?!'" }
+victory = { text = "Reste à ta place, sale clébard !", text_en = "Know your place, ya dumb mutt!" }
+
+[solo.pet_shop]
+source = "ASBR, sa réplique d'entrée par défaut et sa citation de victoire"
+intro = { text = "Kyo kyooon ! Kyoooon !", text_en = "Ca-Caw! Cawww!" }
+victory = { text = "Kyoooon !", text_en = "Caaaaw!" }

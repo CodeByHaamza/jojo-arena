@@ -1233,6 +1233,18 @@ class FightView:
         if attack.move.fx == "rise":
             self._draw_floor_opening(surface, fighter)
             return
+        if attack.move.fx == "ice_spikes":
+            up = 1.0 if attack.phase else (attack.frame + 1) / max(1, attack.move.startup_f)
+            vfx.draw_ice_spikes(
+                surface, attack.target, attack.move.radius, up if attack.phase else up * 0.3
+            )
+            return
+        if attack.move.fx == "icicle":
+            if attack.phase == 0:
+                t = (attack.frame + 1) / max(1, attack.move.startup_f)
+                blit_shadow(surface, (attack.target.x, attack.target.y), round(12 * t) + 4, 4)
+                vfx.draw_icicle(surface, attack.target - Vec2(0, (1 - t * t) * 120 + 4), 1.0)
+            return
         if attack.phase != 0:
             return
         progress = attack.frame / max(1, attack.move.startup_f)
@@ -1746,6 +1758,9 @@ class FightView:
         if move.fx == "gun":
             hip = fighter.pos + view.chest + Vec2(0, 3)
             vfx.draw_gun(surface, hip, attack.aim, self.tick)
+            return
+        if move.fx == "sand_dome":
+            vfx.draw_sand_dome(surface, fighter.pos, 16, self.tick)
             return
         if move.fx == "water_shell":
             # Water wrapped all round the body.

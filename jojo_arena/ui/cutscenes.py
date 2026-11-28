@@ -2411,6 +2411,128 @@ class AnubisThrough(CutscenePlayer):
                 world.set_at(tip.as_ints(), (255, 255, 255))
 
 
+# Iggy: Serves you right! -------------------------------------------------------------------
+
+
+class SandWave(CutscenePlayer):
+    """A wave of sand rears up and comes down on them; The Fool batters them in it, and
+    Iggy leaps out of the sand and bites their nose."""
+
+    length = 270
+    WAVE = 40  # the wave comes down
+    BLOWS = 70  # The Fool's blows in the sand
+    BITE = 200  # the bite
+
+    def camera(self, f):
+        if f < self.BLOWS:
+            return (self.u + self.v) * 0.5 + Vec2(0, -16), 2
+        return self.v + Vec2(0, -20), 3
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.IGGY_GHA_LINE, scale=2, life=48)
+        if f == self.WAVE:
+            fx.add(vfx.Ring(self.v, vfx.SAND, 4.0, 24, 3))
+            self.world_words.add(sfx.DOGO, self.v + Vec2(0, -18), "impact", 3, 40, 0.2, 2)
+            self.shake = 12
+        if self.BLOWS <= f < self.BITE and (f - self.BLOWS) % 12 == 0:
+            fx.add(vfx.Flash(hit, 10, vfx.SAND_LIGHT, 5))
+            self.world_words.add(
+                sfx.GA, hit + Vec2(self.rng.randint(-8, 8), -10), "impact", 2, 20, 0.3, 2
+            )
+            self.shake = 3
+        if f == self.BITE:
+            fx.add(vfx.Flash(hit, 44, (255, 255, 255), 12))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 16
+
+    def negative(self, f):
+        return self.BITE <= f < self.BITE + 3
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        self.victim(world, f)
+        if f < self.WAVE:
+            # The wave rears up between them.
+            grow = f / self.WAVE
+            mid = (self.u + self.v) * 0.5
+            box = pygame.Rect(0, 0, 70, round(10 + 40 * grow))
+            box.midbottom = (round(mid.x + self.side * 20 * grow), round(mid.y + 4))
+            pygame.draw.ellipse(world, OUTLINE, box.inflate(2, 2))
+            pygame.draw.ellipse(world, vfx.SAND, box)
+            self.body(world, user, self.u, "special", 2, right)
+        elif f < self.BITE:
+            # Buried to the waist; The Fool's mask through the sand.
+            vfx.draw_sand_dome(world, self.v, 22, f)
+            if (f // 6) % 2 == 0:
+                self.body(
+                    world, user, self.v + Vec2(-self.side * 16, 0), "heavy", 2, right, stand=True
+                )
+        else:
+            self.body(world, user, self.v + Vec2(-self.side * 8, -6), "light", 2, right)
+
+
+# Pet Shop: SKRAAAAAW -------------------------------------------------------------------------
+
+
+class HorusIce(CutscenePlayer):
+    """He dives and perches; the ice closes over them, a block of it; the missile."""
+
+    length = 270
+    ICE_IN = 50  # the ice closes
+    MISSILE = 170  # the missile leaves
+    HIT = 210  # and lands
+
+    def camera(self, f):
+        if f < self.MISSILE:
+            return self.v + Vec2(0, -20), 3
+        return (self.u + self.v) * 0.5 + Vec2(0, -18), 2
+
+    def missile(self, f) -> Vec2:
+        start = self.u + Vec2(0, -30)
+        end = self.chest(self.scene.target, self.v)
+        t = min(1.0, max(0.0, (f - self.MISSILE) / (self.HIT - self.MISSILE)))
+        return start + (end - start) * t
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.PET_SHOP_GHA_LINE, scale=2, life=48)
+        if f == self.ICE_IN:
+            fx.add(vfx.Ring(hit, vfx.ICE, 3.0, 20, 2))
+            self.world_words.add(sfx.FREEZE, hit + Vec2(0, -14), sfx.ICE, 2, 30, 0.3, 2)
+            self.shake = 6
+        if f == self.HIT:
+            fx.add(vfx.Flash(hit, 50, vfx.ICE_LIGHT, 12))
+            fx.add(vfx.Ring(hit, vfx.ICE, 5.0, 26, 3))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 18
+
+    def negative(self, f):
+        return self.HIT <= f < self.HIT + 3
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        self.body(world, user, self.u, "special" if f >= self.MISSILE - 10 else "idle", 1, right)
+        self.victim(world, f)
+        if self.ICE_IN <= f < self.HIT + 10:
+            # A block of ice round them.
+            grow = min(1.0, (f - self.ICE_IN) / 12)
+            box = pygame.Rect(0, 0, round(26 * grow) + 2, round(44 * grow) + 2)
+            box.midbottom = (round(self.v.x), round(self.v.y + 3))
+            layer = pygame.Surface(box.size, pygame.SRCALPHA)
+            layer.fill((*vfx.ICE, 120))
+            world.blit(layer, box.topleft)
+            pygame.draw.rect(world, vfx.ICE_LIGHT, box, 1)
+        if self.MISSILE <= f < self.HIT:
+            vfx.draw_icicle(world, self.missile(f), 1.4)
+
+
 CUTSCENES = {
     "hermit_overdrive": HermitOverdrive,
     "road_roller": RoadRoller,
@@ -2438,6 +2560,8 @@ CUTSCENES = {
     "bastet_cars": BastetCars,
     "geb_spike": GebSpike,
     "anubis_through": AnubisThrough,
+    "sand_wave": SandWave,
+    "horus_ice": HorusIce,
 }
 
 

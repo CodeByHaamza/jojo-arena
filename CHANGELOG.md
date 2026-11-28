@@ -8,6 +8,12 @@ des corrections seules une patch.
 
 ### Ajouté
 
+- **Nouveaux persos : Iggy et Pet Shop**, un chien et un faucon. Iggy, le Boston terrier, et
+  The Fool, son Stand de sable : un dôme que rien ne traverse, un DIO de sable qui surgit
+  sous l'adversaire, un deltaplane. Pet Shop vole sans jamais se poser : pics de glace qui
+  sortent du sol à travers la garde, éclats à tête chercheuse, glaçons qui tombent, et un
+  mode vol plus rapide. Les répliques d'ASBR face à Polnareff, Avdol, Vanilla Ice, DIO,
+  Jotaro et entre eux. L'écran de sélection passe à 5 colonnes : la partie 3 compte 13 persos.
 - **Le Flaming Detector d'Avdol et la divination d'Hermit Purple trouvent Vanilla Ice** caché
   dans le vide de Cream : pendant 2 s, on le voit et on peut le frapper. Et ce que le vide
   efface revient deux fois moins vite qu'un objet cassé.
