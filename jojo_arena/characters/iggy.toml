@@ -24,7 +24,9 @@
 # Feel: small, quick, insolent; he makes the sand fight for him and runs.
 
 name = "Iggy"
-max_hp = 850
+# 850 measured 34 % against the Part 3 bot (10 % against DIO and Polnareff): striking The
+# Fool only hits sand, so he holds a little longer (balance pass, 28/11/2026).
+max_hp = 900
 walk_speed = 118
 strength = 1.0
 style = { type = "stance_toggle", off = "base", on = "stand" }
@@ -185,7 +187,9 @@ info = "La patte de The Fool. Encore : un revers, puis le masque en avant"
 info_en = "The Fool's paw. Again: a backhand, then the mask first"
 startup_f = 6
 active_f = 3
-recovery_f = 11
+# 11 left the claw punished by every close-range Stand (37 % against the Part 3 bot); the
+# sand paw is back on guard sooner (balance pass, 28/11/2026).
+recovery_f = 9
 damage = 34
 reach = 22
 radius = 12
