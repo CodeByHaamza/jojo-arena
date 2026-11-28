@@ -98,6 +98,10 @@ class Look:
     base: str = ""  # the look this one is a costume of
     costume: CostumeDef | None = None
     colors: dict[str, ColorDef] = field(default_factory=dict)  # in order; the first is itself
+    # Not a human body: "dog" or "bird" (see beast.py), with `beast` saying which colours
+    # go where (muzzle, ears, beak, hood...).
+    body_plan: str = "human"
+    beast: dict = field(default_factory=dict)
 
 
 def parse_pose(data: dict, where: str) -> Pose:
@@ -285,4 +289,18 @@ def load_look(path: Path) -> Look:
         base=str(data.get("base", "")),
         costume=CostumeDef(*(str(outfit[key]) for key in NAMED)) if outfit else None,
         colors=parse_colors(data.get("colors", {}), palette, path.name),
+        body_plan=_body_plan(data, palette, path.name),
+        beast=dict(data.get("beast", {})),
     )
+
+
+def _body_plan(data: dict, palette: dict, where: str) -> str:
+    from .beast import PLANS
+
+    plan = data.get("body_plan", "human")
+    if plan not in PLANS:
+        raise ValueError(f"{where}: unknown body_plan '{plan}' (one of {', '.join(PLANS)})")
+    for key, value in data.get("beast", {}).items():
+        if isinstance(value, str) and value not in palette:
+            raise ValueError(f"{where}: beast.{key} uses unknown color '{value}'")
+    return plan

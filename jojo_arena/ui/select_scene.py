@@ -37,7 +37,7 @@ from jojo_arena.ui.widgets import (
     draw_wrapped,
 )
 
-GRID_COLS, GRID_ROWS = 4, 3
+GRID_COLS, GRID_ROWS = 5, 3
 CELL, GAP = 30, 2
 GRID_X = 240 - (GRID_COLS * (CELL + GAP) - GAP) // 2
 GRID_Y = 62

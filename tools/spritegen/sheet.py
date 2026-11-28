@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pygame
 
+from .beast import beast_heights, beast_parts
 from .body import body_parts
 from .look import NAMED, Look
 from .parts import PART_TYPES
@@ -41,6 +42,10 @@ def anchor(cell: int) -> tuple[int, int]:
 def draw_frame(look: Look, view: str, frame: Pose | str) -> pygame.Surface:
     if isinstance(frame, str):
         return draw_lying(look, sink=LYING.index(frame))
+    if look.body_plan != "human":
+        beast = {**look.beast, "plan": look.body_plan}
+        parts = beast_parts(view, frame, look.body, beast, look.face, look.cell)
+        return render(parts, look.palette, look.cell)
     sk = make_skeleton(view, frame, look.build, look.cell)
     parts = body_parts(sk, look)
     for spec in look.parts:
@@ -65,6 +70,8 @@ def draw_lying(look: Look, sink: int) -> pygame.Surface:
 
 def body_heights(look: Look) -> tuple[int, int]:
     """(chest, top of the head) in pixels above the feet, for effects and labels."""
+    if look.body_plan != "human":
+        return beast_heights(look.body_plan)
     sk = make_skeleton("down", Pose(), look.build, look.cell)
     ground = anchor(look.cell)[1]
     chest = ground - (sk.shoulder_y + look.build.torso * 0.35)
