@@ -1562,10 +1562,26 @@ def draw_flurry(
 
 
 def draw_thread(surface: pygame.Surface, a: Vec2, b: Vec2, color, tick: int) -> None:
-    """A fine thread stretched between two points, with a glint running along it."""
-    pygame.draw.line(surface, shade(color, -70), _ints(a), _ints(b), 1)
-    t = ((tick * 0.03) + (a.x + b.y) * 0.01) % 1.0
-    blit_glow(surface, radial_glow(3, shade(color, -20)), a + (b - a) * t)
+    """A fine thread of a Stand stretched between two points: a bright strand in its
+    color over a faint halo, two glints running along it at their own pace, and now and
+    then a pixel catching the light."""
+    d = b - a
+    length = d.length()
+    if length < 1:
+        return
+    side = Vec2(-d.y, d.x) * (1 / length)
+    halo = shade(color, -55)
+    pygame.draw.line(surface, halo, _ints(a + side), _ints(b + side), 1)
+    core = shade(color, 35) if (tick // 8) % 2 else shade(color, 15)
+    pygame.draw.line(surface, core, _ints(a), _ints(b), 1)
+    seed = (a.x * 0.013 + b.y * 0.007) % 1.0
+    for speed, offset in ((0.03, 0.0), (0.019, 0.5)):
+        t = (tick * speed + seed + offset) % 1.0
+        spot = a + d * t
+        blit_glow(surface, radial_glow(4, shade(color, -10)), spot)
+        surface.set_at(_ints(spot), (255, 255, 240))
+    if (tick + int(seed * 97)) % 23 == 0:
+        surface.set_at(_ints(a + d * ((seed * 7.3) % 1.0)), (255, 255, 255))
 
 
 # Status effects: what a body looks like while something keeps working on it ------------
