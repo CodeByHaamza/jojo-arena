@@ -432,6 +432,9 @@ HELD_FX = ("gun", "vortex", "cables")
 # A multi-hit move only draws a flurry of blows when the blows are what it is: a
 # tornado or a vein is not a barrage of fists, whatever its hit count says.
 FLURRY_FX = ("", "limb", "blade", "blade_hair", "rise")
+# A single blow drawn as a swing (fists, feet, a Stand's punch): a thrown blade or a
+# vein draws itself.
+SMEAR_FX = ("",)
 
 
 def hidden(fighter: Fighter) -> bool:
@@ -1077,6 +1080,7 @@ class FightView:
             self._voice_of_move(fighter)
             self._draw_reach(surface, fighter)
             self._draw_rush(surface, fighter)
+            self._draw_smear(surface, fighter)
             self._draw_reticle(surface, fighter)
             self._draw_remote(surface, fighter)
         for projectile in match.projectiles:
@@ -1697,6 +1701,36 @@ class FightView:
         if view.stand_presence(fighter) > 0 and view.stand is not None:
             return fighter.stand_spot() + Vec2(0, -view.stand.chest - 6)
         return fighter.pos + view.chest
+
+    def _draw_smear(self, surface: pygame.Surface, fighter: Fighter) -> None:
+        """A single blow (a fist, a foot, a Stand's punch) leaves the smear of its swing
+        while it can hit: its sweep, in the color of whoever throws it."""
+        attack = fighter.attack
+        if fighter.state != State.ATTACK or attack is None or not attack.active:
+            return
+        move = attack.move
+        if (
+            move.hits > 1
+            or move.projectile is not None
+            or move.at_target
+            or move.shape != "circle"
+            or move.fx not in SMEAR_FX
+            or fighter.frozen
+            or fighter.vanished
+        ):
+            return
+        spent = attack.active_offset / max(1, move.active_f)
+        color = self.fighter_defs[fighter.index].aura
+        heavy = move.damage >= 60 or move.knockback >= 4  # px/frame: a blow that sends far
+        vfx.draw_smear(
+            surface,
+            self._strike_origin(fighter),
+            attack.aim,
+            move.reach + move.radius * 0.5,
+            color,
+            spent,
+            heavy,
+        )
 
     def _draw_rush(self, surface: pygame.Surface, fighter: Fighter) -> None:
         """Rushes and clashes: a flurry of fists (or thrusts) a new spread every frame."""

@@ -1465,6 +1465,52 @@ def draw_gun(surface: pygame.Surface, start: Vec2, aim: Vec2, tick: int) -> None
         pygame.draw.circle(surface, (255, 236, 170), _ints(muzzle + d * 2), 2)
 
 
+def draw_smear(
+    surface: pygame.Surface,
+    origin: Vec2,
+    aim: Vec2,
+    reach: float,
+    color,
+    t: float,
+    heavy: bool = False,
+) -> None:
+    """The smear of one blow, as animators draw it: a crescent swept by the fist or the
+    foot from behind the shoulder to the end of its reach. `t` goes from 0 (the blow
+    lands) to 1 (it is spent): the crescent thins and fades."""
+    if reach <= 2 or t >= 1:
+        return
+    d = aim.normalized() if aim.length_sq() else Vec2(1, 0)
+    sweep = math.radians(80 if heavy else 45)
+    outer = reach * (1.05 if heavy else 1.0)
+    inner = outer * (0.62 + 0.3 * t)
+    start, end = d.angle() - sweep, d.angle() + sweep * 0.18
+    steps = 9
+    arc_out = [origin + _flat(start + (end - start) * i / steps, outer) for i in range(steps + 1)]
+    arc_in = [origin + _flat(start + (end - start) * i / steps, inner) for i in range(steps + 1)]
+    pad = outer + 4
+    layer = pygame.Surface((round(pad * 2), round(pad * 2)), pygame.SRCALPHA)
+    corner = origin - Vec2(pad, pad)
+
+    def local(p: Vec2) -> tuple[int, int]:
+        return _ints(p - corner)
+
+    fade = 1 - t
+    body = tuple(min(255, c + 90) for c in color)
+    pygame.draw.polygon(
+        layer, (*body, round(95 * fade)), [local(p) for p in arc_out + arc_in[::-1]]
+    )
+    # The leading edge, bright where the fist is now (the end of the sweep).
+    for i in range(steps // 2, steps):
+        alpha = round(255 * fade * (i - steps // 2 + 1) / (steps - steps // 2))
+        pygame.draw.line(layer, (255, 255, 245, alpha), local(arc_out[i]), local(arc_out[i + 1]), 2)
+    surface.blit(layer, _ints(corner))
+
+
+def _flat(angle: float, radius: float) -> Vec2:
+    """A point on a circle seen from the game's slanted camera: a little flattened."""
+    return Vec2(math.cos(angle) * radius, math.sin(angle) * radius * 0.8)
+
+
 def draw_flurry(
     surface: pygame.Surface,
     origin: Vec2,
