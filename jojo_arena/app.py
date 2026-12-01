@@ -144,6 +144,7 @@ class Game:
                 self.ctx.inputs.begin_step()
                 scenes.current.update()
                 scenes.apply_pending()
+            self.ctx.display.end_overlay()  # a scene with a camera opts in again in draw
             scenes.current.draw(self.ctx.display.surface)
             self.ctx.display.present()
             music.tick()
@@ -153,7 +154,7 @@ class Game:
 
     def save_screenshot(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        pygame.image.save(self.ctx.display.surface, str(path))
+        pygame.image.save(self.ctx.display.snapshot(), str(path))
 
 
 def build_first_scene(ctx: GameContext, args: argparse.Namespace) -> Scene:

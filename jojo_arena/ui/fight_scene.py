@@ -83,8 +83,12 @@ class FightScene(Scene):
         if any(bots) and not self.demo:
             self.mode = "vs_cpu"
         self.view = FightView(
-            self.stage, self.fighter_defs, settle(self.fighter_defs, list(ctx.loadouts))
+            self.stage,
+            self.fighter_defs,
+            settle(self.fighter_defs, list(ctx.loadouts)),
+            ctx.display.internal_size,
         )
+        self.view.director.enabled = ctx.settings.camera
         for side, bot in enumerate(self.bots):
             if bot is not None:  # the computer strikes any of its poses, in what it wears
                 view = self.view.fighter_views[side]
@@ -389,8 +393,13 @@ class FightScene(Scene):
     # Draw -------------------------------------------------------------------------------
 
     def draw(self, surface: pygame.Surface) -> None:
-        self.view.draw(surface, self.rounds.match)
-        self._draw_winner_moment(surface)
+        # The arena under the camera on `surface`; everything that stays put on screen
+        # (HUD, menus, texts) on the display's overlay, drawn over it unmoved.
+        display = self.ctx.display
+        display.camera = self.view.director.camera
+        world, surface = surface, display.begin_overlay()
+        self.view.draw(world, self.rounds.match)
+        self._draw_winner_moment(world)
         menus_open = self.pause_menu is not None or self.move_list is not None
         announcing = not menus_open and self.entrance is None and not self._winner_has_the_screen()
         self.hud.draw(surface, self.rounds, announcements=announcing)

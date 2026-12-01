@@ -54,6 +54,7 @@ class Tour:
             self.ctx.inputs.begin_step()
             self.scene.update()
             self.ctx.scenes.apply_pending()
+            self.ctx.display.end_overlay()
             self.scene.draw(self.ctx.display.surface)
 
     def _key(self, name: str, down: bool) -> None:
@@ -77,9 +78,7 @@ class Tour:
         self.keys("Return", wait=wait)
 
     def shot(self, name: str) -> None:
-        image = self.ctx.display.surface
-        if self.scale != 1:
-            image = pygame.transform.scale_by(image, self.scale)
+        image = self.ctx.display.snapshot(self.scale)
         path = self.out_dir / f"{len(self.saved) + 1:02d}_{name}.png"
         pygame.image.save(image, str(path))
         self.saved.append(path)

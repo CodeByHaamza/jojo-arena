@@ -40,6 +40,9 @@ class ProjectileDef:
     waves: int = 1  # volleys thrown one after the other...
     wave_every_f: int = 4  # ...this many frames apart (each volley offset a little)
     look: str = "orb"  # how the view draws it: "orb", "knife", "gem", "blade"
+    # What the view's camera does with it: "" nothing, "frame" keeps it in sight with the
+    # fighters, "follow" rides it to its target (a shot made to be watched).
+    camera: str = ""
     returns: bool = False  # a boomerang: it comes back to its owner's hand
     explode_radius: float = 0.0  # a grenade: no hit on contact, it blows up when it runs out
     drag: float = 1.0  # speed kept each frame (below 1: it rolls to a stop)
@@ -74,6 +77,7 @@ class ProjectileDef:
             waves=data.get("waves", 1),
             wave_every_f=data.get("wave_every_f", 4),
             look=data.get("look", "orb"),
+            camera=data.get("camera", ""),
             returns=data.get("returns", False),
             explode_radius=data.get("explode_radius", 0.0),
             status=data.get("status", ""),

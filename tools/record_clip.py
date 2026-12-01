@@ -86,10 +86,7 @@ def showcase(
         tick()
         if step % every:
             continue
-        picture = ctx.display.surface
-        if scale != 1:
-            picture = pygame.transform.scale_by(picture, scale)
-        shots.append(picture.copy())
+        shots.append(ctx.display.snapshot(scale))  # through the camera, HUD on top
     pygame.quit()
     return write_apng(out, shots, delay_ms=every * 1000 // 60)
 
@@ -140,10 +137,7 @@ def record(
         tick()
         if step % every:
             continue
-        picture = ctx.display.surface
-        if scale != 1:
-            picture = pygame.transform.scale_by(picture, scale)  # nearest: it stays crisp
-        shots.append(picture.copy())
+        shots.append(ctx.display.snapshot(scale))  # through the camera, HUD on top
     pygame.quit()
     return write_apng(out, shots, delay_ms=every * 1000 // 60)
 

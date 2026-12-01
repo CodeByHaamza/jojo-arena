@@ -370,7 +370,7 @@ class TrainingScene(FightScene):
     def draw(self, surface: pygame.Surface) -> None:
         super().draw(surface)
         if self.pause_menu is not None and self.pause_page == "dummy":
-            self._draw_action_data(surface)
+            self._draw_action_data(self.ctx.display.overlay)
 
     def _draw_action_data(self, surface: pygame.Surface) -> None:
         """Under the settings box: the frames of the action the dummy is set to play."""

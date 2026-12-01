@@ -28,6 +28,7 @@ from jojo_arena.stages.base import StageDef
 from jojo_arena.ui import sfx, sound_pack, sounds, text, vfx
 from jojo_arena.ui.cutscenes import make_cutscene
 from jojo_arena.ui.duel_view import DuelScreen
+from jojo_arena.ui.fight_camera import FightCamera
 from jojo_arena.ui.loadout import Loadout, outfit_sheet, resolve_loadout
 from jojo_arena.ui.widgets import draw_cap
 
@@ -449,6 +450,7 @@ class FightView:
         stage: StageDef,
         fighter_defs: list[FighterDef],
         loadouts: list[Loadout | None] | None = None,
+        size: tuple[int, int] = (480, 270),
     ) -> None:
         from jojo_arena.stages import stage_renderer
 
@@ -482,6 +484,8 @@ class FightView:
         self.awaken_f = 0  # frames left of the awakening flourish
         self.awaken_at = 0  # which fighter is awakening
         self.impact_at = Vec2(240, 135)
+        # The camera that frames the fight (zoom, punches, follows): see fight_camera.py.
+        self.director = FightCamera(size)
         self._block_word_f = [0, 0]
         self._burst_word_f = 0
 
@@ -519,6 +523,7 @@ class FightView:
         sounds.play_events(events)
         if match is not None:
             self._comic(events, match)
+            self.director.on_events(events, match, self.chest)
         for event in events:
             pos = event.pos + self.chest(event.fighter) if event.pos is not None else None
             if event.kind == "hit":
@@ -985,6 +990,10 @@ class FightView:
                 self.cutscene = None
             elif self.cutscene is not None:
                 self.cutscene.update(match.cutscene.frame)
+            if match.cutscene is not None or match.clash is not None:
+                self.director.reset()  # those screens have their own framing
+            else:
+                self.director.update(match, self.chest, hidden)
         self.words.update()
         self.fx.update()
         for wave in self.waves:
@@ -1146,8 +1155,9 @@ class FightView:
         blit_glow(surface, radial_glow(18, (255, 255, 255) if not light else (90, 80, 70)), center)
 
     def _finish_frame(self, surface: pygame.Surface) -> None:
-        """Screen-wide touches applied last: camera punch-in, white flash and shake."""
-        if self.punch_f and not self.impact_f:
+        """Screen-wide touches applied last: camera punch-in, white flash and shake. The
+        punch-in is the old fixed one, for when the moving camera is off."""
+        if self.punch_f and not self.impact_f and not self.director.enabled:
             width, height = surface.get_width() // 2, surface.get_height() // 2
             x = round(min(max(self.impact_at.x - width / 2, 0), surface.get_width() - width))
             y = round(min(max(self.impact_at.y - height / 2, 0), surface.get_height() - height))

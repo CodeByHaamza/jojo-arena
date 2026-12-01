@@ -21,6 +21,7 @@ class Settings:
     music_volume: int = 5  # music, 0 (silent) to 10
     # How inputs are *named* on screen. "auto" believes the system and the pad itself.
     rumble: int = 7  # pad rumble, 0 (off) to 10
+    camera: bool = True  # the fight's camera moves (zooms on blows, follows shots)
     layout: str = "auto"  # auto, azerty, qwerty
     pad_style: str = "auto"  # auto, xbox, playstation
     # The training dummy as it was left: action key, delay, and the switches.
@@ -37,6 +38,7 @@ class Settings:
             "volume": self.volume,
             "music_volume": self.music_volume,
             "rumble": self.rumble,
+            "camera": self.camera,
             "layout": self.layout,
             "pad_style": self.pad_style,
             "training": self.training,
@@ -62,6 +64,8 @@ def parse_settings(data: object) -> Settings:
         settings.music_volume = data["music_volume"]
     if isinstance(data, dict) and data.get("rumble") in range(11):
         settings.rumble = data["rumble"]
+    if isinstance(data, dict) and isinstance(data.get("camera"), bool):
+        settings.camera = data["camera"]
     if isinstance(data, dict) and data.get("layout") in LAYOUTS:
         settings.layout = data["layout"]
     if isinstance(data, dict) and data.get("pad_style") in PAD_STYLES:
