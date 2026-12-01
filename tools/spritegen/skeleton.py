@@ -543,7 +543,10 @@ def combat_moves(view: str) -> AnimTable:
             Pose(bob=3, hand_r=(-1, -5), hand_l=(1, -5)),
         ]
     shoot, shoot_rapid, whip = gun_moves(view)
+    cross, hook = chain_punches(view)
     return {
+        "cross": (12, False, [2, 2, 2], cross),
+        "hook": (12, False, [2, 2, 2], hook),
         "shoot": (12, False, [1, 1, 3], shoot),
         "shoot_rapid": (12, False, [1, 10, 2], shoot_rapid),
         "whip": (12, False, [1, 2, 2], whip),
@@ -557,6 +560,60 @@ def combat_moves(view: str) -> AnimTable:
         "uppercut": (12, False, [1, 1, 2], uppercut),
         "tackle": (10, True, None, tackle),
     }
+
+
+def chain_punches(view: str) -> tuple[list[Pose], list[Pose]]:
+    """The blows that follow a jab in a chain: the cross (the other fist, the hips
+    turning into it) and the hook (a wide swing round from the side, the body following
+    it through)."""
+    side, up = view == "right", view == "up"
+    if side:
+        cross = [
+            Pose(lean=-0.5, sway=-1, hand_r=(3, -9), hand_l=(2, -10), elbow_l=(-2, 2)),
+            Pose(lean=1.5, sway=1, hand_l=(9, -11), hand_r=(1, -8), foot_r=(3, 0), foot_l=(-3, 0)),
+            Pose(
+                lean=2.5, sway=2, hand_l=(14, -10), hand_r=(-1, -8), foot_r=(4, 0), foot_l=(-3, 0)
+            ),
+            Pose(
+                lean=2, sway=1.5, hand_l=(13, -10), hand_r=(-1, -8), foot_r=(4, 0), foot_l=(-3, 0)
+            ),
+            Pose(lean=1, sway=0.5, hand_l=(5, -9), elbow_l=(-1, 2), hand_r=(2, -8), foot_r=(2, 0)),
+            Pose(hand_l=(3, -9), hand_r=(2, -7)),
+        ]
+        hook = [
+            Pose(lean=-1, hand_r=(-3, -10), elbow_r=(-2, -2), hand_l=(4, -10)),
+            Pose(lean=0.5, hand_r=(5, -14), elbow_r=(0, -4), hand_l=(3, -9), foot_r=(1, 0)),
+            Pose(
+                lean=2.5,
+                hand_r=(12, -11),
+                elbow_r=(1, -3),
+                hand_l=(0, -8),
+                foot_r=(3, 0),
+                foot_l=(-3, 0),
+            ),
+            Pose(lean=3, hand_r=(10, -8), hand_l=(-1, -7), foot_r=(3, 0), foot_l=(-3, 0)),
+            Pose(lean=1, hand_r=(4, -7), elbow_r=(-1, 1), hand_l=(2, -8), foot_r=(1, 0)),
+            Pose(hand_r=(2, -6), hand_l=(3, -8)),
+        ]
+    else:
+        reach = -17 if up else -5
+        cross = [
+            Pose(lean=-1, hand_r=(-3, -8), hand_l=(1, -6)),
+            Pose(lean=1, hand_r=(-2, -7), hand_l=(4, reach * 0.6)),
+            Pose(lean=1.5, bob=-1, hand_r=(-1, -6), hand_l=(6, reach)),
+            Pose(lean=1.5, bob=-1, hand_r=(-1, -6), hand_l=(6, reach + 1)),
+            Pose(lean=0.5, hand_r=(-2, -6), hand_l=(3, -6)),
+            Pose(hand_r=(-1, -4), hand_l=(2, -5)),
+        ]
+        hook = [
+            Pose(lean=-1, hand_r=(4, -10), hand_l=(3, -8)),
+            Pose(lean=0.5, hand_r=(1, -13 if up else -11), hand_l=(3, -7)),
+            Pose(lean=2, hand_r=(-7, -15 if up else -9), hand_l=(2, -6)),
+            Pose(lean=2.5, hand_r=(-9, -12 if up else -7), hand_l=(2, -6)),
+            Pose(lean=1, hand_r=(-3, -6), hand_l=(2, -6)),
+            Pose(hand_r=(-1, -4), hand_l=(2, -5)),
+        ]
+    return cross, hook
 
 
 def gun_moves(view: str) -> tuple[list[Pose], list[Pose], list[Pose]]:

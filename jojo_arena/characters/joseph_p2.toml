@@ -83,6 +83,7 @@ label = "CLACKER VOLLEY"
 info = "Il glisse en faisant tourner les clackers : huit coups. Encore : le final"
 info_en = "He slides in spinning the clackers: eight hits. Press again: the finisher"
 hamon_cost = 20
+fx = "clackers"
 startup_f = 11
 active_f = 26
 recovery_f = 20

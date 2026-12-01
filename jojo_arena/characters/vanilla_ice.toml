@@ -95,6 +95,7 @@ label_en = "YOU FOUL CREATURE!"
 info = "Fin de l'enchaînement : Cream piétine six fois, le dernier coup envoie au mur"
 info_en = "Chain ender: Cream stamps six times, the last blow sends into the wall"
 stand_flash = true
+fx = "stomps"
 startup_f = 8
 active_f = 24
 recovery_f = 20

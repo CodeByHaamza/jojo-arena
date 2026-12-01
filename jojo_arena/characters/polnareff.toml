@@ -229,7 +229,7 @@ anim = "light"
 [stances.stand.moves.heavy]
 shape = "line"
 fx = "blade"
-shout = "ORA"
+shout = "HORA"
 label = "HORA HORA HORA"
 info = "Rafale de 12 estocs qui avance, le dernier envoie contre le mur"
 info_en = "A 12-thrust barrage that advances, the last one sends into the wall"

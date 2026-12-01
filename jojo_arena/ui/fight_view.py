@@ -129,6 +129,7 @@ def status_tint(fighter: Fighter) -> tuple[int, int, int, int] | None:
 class FighterView:
     def __init__(self, fighter_def: FighterDef, loadout: Loadout | None = None) -> None:
         self.fighter_def = fighter_def
+        self.pounded = False  # under a barrage right now (softer hit flashes)
         # The outfit picked: a costume is another sheet, a colour is that sheet repainted.
         loadout = loadout or Loadout()
         if loadout.costume not in fighter_def.costumes:
@@ -236,7 +237,11 @@ class FighterView:
         image = sprites.frame(name, direction, flip, index)
         if fighter.state in (State.HITSTUN, State.GUARD_BROKEN) and fighter.state_f < 3:
             image = image.copy()
-            image.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGB_MAX)
+            if self.pounded:
+                # Under a barrage: a lighter flinch, not a white body all the way through.
+                image.fill((70, 60, 50, 0), special_flags=pygame.BLEND_RGB_ADD)
+            else:
+                image.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGB_MAX)
         elif fighter.iced_f > 0:
             # Frozen solid: an icy blue, glinting.
             image = image.copy()
@@ -431,7 +436,16 @@ class Spark:
 HELD_FX = ("gun", "vortex", "cables")
 # A multi-hit move only draws a flurry of blows when the blows are what it is: a
 # tornado or a vein is not a barrage of fists, whatever its hit count says.
-FLURRY_FX = ("", "limb", "blade", "blade_hair", "rise")
+FLURRY_FX = ("", "limb", "blade", "blade_hair", "rise", "clackers", "stomps")
+# What a barrage throws, by its move's fx: fists unless said otherwise.
+FLURRY_KINDS = {
+    "blade": "blade",
+    "blade_hair": "blade",
+    "clackers": "clackers",
+    "stomps": "stomps",
+}
+RUSH_HITS = 4  # this many blows or more in one move is a barrage (backdrop, camera)
+HAMON_GOLD = (255, 214, 70)  # the Ripple's sunlight
 # A single blow drawn as a swing (fists, feet, a Stand's punch): a thrown blade or a
 # vein draws itself.
 SMEAR_FX = ("",)
@@ -655,9 +669,18 @@ class FightView:
                         words.add(sfx.DOGO, pos + Vec2(0, -16), "impact", 3, 36, 0.4, 1)
                         fx.add(vfx.Ring(pos, (255, 240, 200), 3.0, 12, 3))
                         fx.focus(pos, heavy=True)
-                    else:
-                        words.scatter(word, center, 24, style=style, scale=2, life=20, rise=0.9)
-                    fx.add(vfx.Flash(pos, 12))
+                    elif attack.hits_done % 3 == 1:
+                        # A shout every third blow, beside the thrower, away from the blows:
+                        # the barrage itself stays in sight.
+                        back = Vec2(-attack.aim.x, 0) * 26
+                        short = len(word) <= 5  # ORA, MUDA: big; OVERDRIVE: smaller
+                        scale = 3 if short and attack.hits_done % 2 else 2 if short else 1
+                        words.scatter(
+                            word, center + back, 12, style=style, scale=scale, life=24, rise=0.7
+                        )
+                    fx.add(vfx.Flash(pos, 12 if attack.hits_done % 2 else 7))
+                    if attack.hamon:
+                        fx.add(vfx.Ring(pos, HAMON_GOLD, 1.6, 9, 1))  # the Ripple running in
                     continue
                 if event.value >= 70:
                     self.impact(pos)
@@ -817,7 +840,12 @@ class FightView:
                 burns = bool(event.value)
                 fx.add(vfx.Ring(pos, (255, 220, 80), 3.5 if burns else 2.5, 14, 2))
                 fx.add(vfx.Flash(pos, 20 if burns else 14, (255, 210, 60), 8))
-                words.add(sfx.CRACKLE, pos + Vec2(0, -12), sfx.HAMON, 2, 26, 0.5, 1)
+                pounding = event.fighter is not None and any(
+                    self._rush_contact(f) is not None for f in match.fighters
+                )
+                if not pounding or self.tick % 4 == 0:
+                    # Under a barrage the crackle would cover the blows: now and then only.
+                    words.add(sfx.CRACKLE, pos + Vec2(0, -12), sfx.HAMON, 2, 26, 0.5, 1)
             elif kind == "cage":
                 self.impact(pos)
                 words.add(sfx.RATTLE, pos + Vec2(0, -24), "impact", 3, 40, 0.3, 2)
@@ -1001,9 +1029,16 @@ class FightView:
             elif self.cutscene is not None:
                 self.cutscene.update(match.cutscene.frame)
             self._follow_trails(match)
+            for view, fighter in zip(self.fighter_views, match.fighters, strict=True):
+                view.pounded = self._rush_contact(match.opponent(fighter)) is not None
             if match.cutscene is not None or match.clash is not None:
                 self.director.reset()  # those screens have their own framing
             else:
+                for fighter in match.fighters:
+                    contact = self._rush_contact(fighter)
+                    if contact is not None:
+                        self.director.camera.focus(contact, 1.6, 4, priority=2)
+                        self.shake = max(self.shake, 2)
                 self.director.update(match, self.chest, hidden)
         self.words.update()
         self.fx.update()
@@ -1056,6 +1091,11 @@ class FightView:
         self._draw_hazards_under(surface, match)
         for fighter in match.fighters:
             self._draw_falling_strike(surface, fighter)
+        for fighter in match.fighters:
+            contact = self._rush_contact(fighter)
+            if contact is not None:
+                color = self._rush_color(fighter)
+                vfx.draw_rush_backdrop(surface, contact, color, self.tick)
         drawables = [(o.rect.bottom, 0, o) for o in match.arena.obstacles if o.solid]
         drawables += [(f.pos.y, 1, f) for f in match.fighters if not hidden(f)]
         for fighter in match.fighters:
@@ -1741,7 +1781,7 @@ class FightView:
             if not attack.active or attack.move.fx not in FLURRY_FX:
                 return  # a storm, veins or cables draw themselves: no fists on top of them
             aim, length = attack.aim, attack.move.reach + attack.move.radius
-            kind = {"blade": "blade", "blade_hair": "blade"}.get(attack.move.fx, "fists")
+            kind = FLURRY_KINDS.get(attack.move.fx, "fists")
             if attack.move.at_target:
                 # The blows come up out of the floor under the spot, not from the user.
                 color = self.fighter_defs[fighter.index].aura
@@ -1756,10 +1796,33 @@ class FightView:
             kind = "fists"
         else:
             return
-        color = self.fighter_defs[fighter.index].aura
+        color = self._rush_color(fighter)
         seed = self.tick * 13 + fighter.index * 7
         origin = self._strike_origin(fighter)
-        vfx.draw_flurry(surface, origin, aim, color, seed, length, 12, kind)
+        vfx.draw_flurry(surface, origin, aim, color, seed, length, 14, kind)
+
+    def _rush_contact(self, fighter: Fighter) -> Vec2 | None:
+        """Where a barrage being thrown right now pounds (None when there is none): a
+        real barrage only, a few blows are not one."""
+        attack = fighter.attack
+        if (
+            fighter.state != State.ATTACK
+            or attack is None
+            or not attack.active
+            or attack.move.hits < RUSH_HITS
+            or attack.move.fx not in FLURRY_FX
+            or attack.move.at_target
+            or fighter.frozen
+        ):
+            return None
+        return self._strike_origin(fighter) + attack.aim * (attack.move.reach * 0.8)
+
+    def _rush_color(self, fighter: Fighter) -> tuple[int, int, int]:
+        """A barrage in its thrower's color; a barrage of the Ripple shines its gold."""
+        attack = fighter.attack
+        if attack is not None and attack.hamon:
+            return HAMON_GOLD
+        return self.fighter_defs[fighter.index].aura
 
     def _voice_of_move(self, fighter: Fighter) -> None:
         """A move with an effect of its own makes its own noise, once, as it goes active:
@@ -1844,6 +1907,10 @@ class FightView:
         if move.fx == "blood_jet":
             vein = fighter.pos + view.chest
             vfx.draw_blood_jet(surface, vein, attack.aim, move.reach, self.tick)
+            return
+        if move.fx == "flame_jet":
+            nozzle = fighter.pos + view.chest + attack.aim * 6
+            vfx.draw_flame_jet(surface, nozzle, attack.aim, move.reach, self.tick)
             return
         if move.fx == "gun":
             hip = fighter.pos + view.chest + Vec2(0, 3)
