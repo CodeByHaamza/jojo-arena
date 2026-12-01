@@ -100,8 +100,13 @@ read the frame meter: a heavy blow that is safe on block needs a reason.
 
 ## 8. `make check`, then the docs
 
-`docs/ROADMAP.md` (tick the line), `docs/GDD.md` (the decisions about this character),
-and the README roster line if there is one.
+`docs/ROADMAP.md` (tick the line), `docs/GDD.md` (the decisions about this character).
+
+**The README shows the roster** (owner's rule, 01/12/2026): regenerate its animated roster
+with `python tools/readme_clips.py roster` (it reads `roster.toml`, nothing to edit by
+hand) and update the count of fighters in its tagline. When the fighter **completes a
+part** (all of Part 4, say), say so in the README too: the parts covered in the tagline,
+and a clip of that part's signature moment in "En combat" (a new entry in `CLIPS`).
 
 ## 9. Commit
 
