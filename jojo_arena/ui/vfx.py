@@ -1100,6 +1100,42 @@ class Ember(Effect):
         blit_glow(surface, radial_glow(2, color, falloff=1.0), self.pos)
 
 
+class MuzzleFlash(Effect):
+    """The flash at the muzzle as a gun fires: a star stretched along the barrel, white
+    at the heart, gone in a few frames."""
+
+    def __init__(self, pos: Vec2, direction: Vec2, life: int = 4) -> None:
+        super().__init__(life)
+        self.pos = pos
+        self.d = direction.normalized() if direction.length_sq() else Vec2(1, 0)
+
+    def draw(self, surface: pygame.Surface) -> None:
+        d, side = self.d, Vec2(-self.d.y, self.d.x)
+        reach = 9 if self.age == 0 else 6
+        blit_glow(surface, radial_glow(8 if self.age < 2 else 5, (120, 90, 30)), self.pos)
+        tip = self.pos + d * reach
+        for a, b, color, width in (
+            (self.pos - d, tip, (255, 214, 120), 3),
+            (self.pos + side * 3, self.pos - side * 3, (255, 214, 120), 1),
+            (self.pos, tip - d * 2, (255, 255, 235), 1),
+        ):
+            pygame.draw.line(surface, color, _ints(a), _ints(b), width)
+        if self.age == 0:
+            surface.set_at(_ints(self.pos), (255, 255, 255))
+
+
+class Tracer(Effect):
+    """The streak a bullet leaves in the air for a frame or two."""
+
+    def __init__(self, start: Vec2, end: Vec2, life: int = 3) -> None:
+        super().__init__(life)
+        self.start, self.end = start, end
+
+    def draw(self, surface: pygame.Surface) -> None:
+        color = (255, 236, 170) if self.age == 0 else (200, 150, 70)
+        pygame.draw.line(surface, color, _ints(self.start), _ints(self.end), 1)
+
+
 class EffectsLayer:
     def __init__(self) -> None:
         self.effects: list[Effect] = []
@@ -1153,6 +1189,18 @@ class EffectsLayer:
             angle = rng.uniform(3.4, 6.0)  # mostly upward
             velocity = Vec2.from_angle(angle, rng.uniform(1.2, 3.2) * min(2.0, size / 30))
             self.add(Ember(center, velocity, rng.randint(18, 34)))
+
+    def muzzle_flash(self, pos: Vec2, velocity: Vec2) -> None:
+        """A gun going off at `pos`, firing along `velocity`: the flash, and a wisp of
+        smoke left hanging in front of the barrel."""
+        self._seed += 1
+        direction = velocity.normalized() if velocity.length_sq() else Vec2(1, 0)
+        self.add(MuzzleFlash(pos, direction))
+        drift = direction * 0.35 + Vec2(0, -0.25)
+        self.add(Smoke(pos + direction * 4, drift, 3.5, 22))
+
+    def tracer(self, start: Vec2, end: Vec2) -> None:
+        self.add(Tracer(start, end))
 
     def smoke_column(self, base: Vec2, size: float) -> None:
         """One more puff for smoke still rising off something burning."""

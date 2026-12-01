@@ -38,6 +38,9 @@
 # - "I'll be right back!" (he runs off) is left out: the dash already steps back.
 # - Normals: ASBR names none. Emperor's butt, a kick, and the point-blank shot the wiki
 #   gives Emperor ("instant summoning enables sneak attacks").
+# Animations: he aims Emperor at shoulder height and it kicks up on each shot ("shoot",
+# "shoot_rapid" for Eat this!), and the butt comes down from overhead ("whip"): a gun
+# held like a gun, not a fist (owner's request, 01/12/2026).
 # Feel: always moving, always shooting from an angle; the puddle and the curving bullet
 # make the opponent come to him, and he never wants them close.
 
@@ -78,6 +81,7 @@ knockback = 80
 hitstop_f = 4
 cancel_on_hit = ["light", "heavy", "special"]
 chain = "light2"
+anim = "whip"
 
 [stances.base.moves.light2]
 label = "COUP DE PIED"
@@ -110,12 +114,13 @@ damage = 52
 reach = 24
 radius = 9
 shape = "line"
+fx = "revolver"
 hitstun_f = 28
 knockback = 380
 hitstop_f = 8
 wall_bounce = true
 cancel_on_hit = ["special"]
-anim = "light"
+anim = "shoot"
 
 # ASBR throw: "Now I've got ya!" - by the collar, and Hanged Man stabs them away.
 [stances.base.moves.heavy]
@@ -182,9 +187,10 @@ startup_f = 9
 active_f = 1
 recovery_f = 19
 boosted = "special_boosted"
-anim = "light"
+anim = "shoot"
 
 [stances.base.moves.special.projectile]
+sound = "revolver"
 look = "bullet"
 speed = 460
 radius = 3
@@ -204,9 +210,10 @@ info_en = "Charged by Gun beats sword: two bullets, the second sends far"
 startup_f = 9
 active_f = 1
 recovery_f = 19
-anim = "light"
+anim = "shoot"
 
 [stances.base.moves.special_boosted.projectile]
+sound = "revolver"
 look = "bullet"
 speed = 500
 radius = 3
@@ -231,9 +238,10 @@ startup_f = 12
 active_f = 1
 recovery_f = 18
 boosted = "special_alt_boosted"
-anim = "light"
+anim = "shoot"
 
 [stances.base.moves.special_alt.projectile]
+sound = "revolver"
 dodge = true
 camera = "frame"
 look = "bullet"
@@ -256,9 +264,10 @@ info_en = "Charged by Gun beats sword: stronger, faster, it turns tighter and se
 startup_f = 12
 active_f = 1
 recovery_f = 14
-anim = "light"
+anim = "shoot"
 
 [stances.base.moves.special_alt_boosted.projectile]
+sound = "revolver"
 dodge = true
 camera = "frame"
 look = "bullet"
@@ -300,9 +309,10 @@ recovery_f = 24
 invincible_f = 14
 boosted = "hha_boosted"
 clashable = false
-anim = "light"
+anim = "shoot_rapid"
 
 [moves.hha.projectile]
+sound = "revolver"
 look = "bullet"
 speed = 320
 radius = 4
@@ -331,9 +341,10 @@ active_f = 48
 recovery_f = 24
 invincible_f = 14
 clashable = false
-anim = "light"
+anim = "shoot_rapid"
 
 [moves.hha_boosted.projectile]
+sound = "revolver"
 look = "bullet"
 speed = 340
 radius = 4

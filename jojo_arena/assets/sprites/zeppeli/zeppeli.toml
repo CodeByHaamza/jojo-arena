@@ -31,17 +31,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -86,82 +86,103 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.shoot]
 row = 33
-frames = 4
+frames = 5
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 36
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 42
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 45
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 48
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 54
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 57
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 60
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 63
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 66
 frames = 2
 fps = 10
 loop = true
 
 [anims.pose_doigt_ciel]
-row = 60
+row = 69
 frames = 2
 fps = 4
 loop = true
 
 [anims.pose_haut_de_forme]
-row = 63
+row = 72
 frames = 2
 fps = 4
 loop = true
 
 [anims.pose_verre_de_vin]
-row = 66
+row = 75
 frames = 2
 fps = 4
 loop = true

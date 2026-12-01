@@ -492,6 +492,7 @@ class FightView:
         self.director = FightCamera(size)
         # The last positions of each curving shot (by id), for the trail drawn behind it.
         self._trails: dict[int, list[Vec2]] = {}
+        self._seen_shots: set[int] = set()  # shots already greeted with a sound
         self._block_word_f = [0, 0]
         self._burst_word_f = 0
 
@@ -1516,9 +1517,19 @@ class FightView:
         vfx.draw_projectile(surface, look, pos, projectile.velocity, projectile.radius, aura)
 
     def _follow_trails(self, match: Match) -> None:
-        """Keep the last steps of every shot that curves (homing, steered, weaving)."""
+        """Keep the last steps of every shot that curves (homing, steered, weaving), and
+        greet each new shot: its sound, and a flash at the muzzle for a bullet."""
         live = {}
+        sounded = False
         for projectile in match.projectiles:
+            if id(projectile) not in self._seen_shots:
+                self._seen_shots.add(id(projectile))
+                if projectile.defn.sound and not sounded:
+                    audio.play(projectile.defn.sound)  # one per step, however many fly
+                    sounded = True
+                if projectile.defn.look == "bullet":
+                    start = projectile.pos + self.chest(projectile.owner) * 0.8
+                    self.fx.muzzle_flash(start, projectile.velocity)
             defn = projectile.defn
             if not (defn.weave or defn.dodge or defn.steer or defn.homing):
                 continue
@@ -1528,6 +1539,7 @@ class FightView:
                 trail.append(projectile.pos + self.chest(projectile.owner) * 0.8)
             live[key] = trail[-TRAIL_LEN:]
         self._trails = live
+        self._seen_shots &= {id(p) for p in match.projectiles}
 
     def _trail_color(self, projectile) -> tuple[int, int, int]:
         if projectile.defn.look == "bullet":
@@ -1726,6 +1738,11 @@ class FightView:
         name = sounds.FX_SOUNDS.get(attack.move.fx)
         if name:
             audio.play(name)
+        if attack.move.fx == "revolver":
+            # A shot at point-blank: the flash at the muzzle and the bullet's streak.
+            muzzle = fighter.pos + self.fighter_views[fighter.index].chest + attack.aim * 10
+            self.fx.muzzle_flash(muzzle, attack.aim)
+            self.fx.tracer(muzzle, muzzle + attack.aim * attack.move.reach)
 
     def _draw_reach(self, surface: pygame.Surface, fighter: Fighter) -> None:
         """A finger, tentacle or blade stretching out while the move is active."""

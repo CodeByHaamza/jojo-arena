@@ -49,6 +49,7 @@ class ProjectileDef:
     # What the view's camera does with it: "" nothing, "frame" keeps it in sight with the
     # fighters, "follow" rides it to its target (a shot made to be watched).
     camera: str = ""
+    sound: str = ""  # the effect played as each one is fired ("revolver"), if any
     returns: bool = False  # a boomerang: it comes back to its owner's hand
     explode_radius: float = 0.0  # a grenade: no hit on contact, it blows up when it runs out
     drag: float = 1.0  # speed kept each frame (below 1: it rolls to a stop)
@@ -87,6 +88,7 @@ class ProjectileDef:
             wave_every_f=data.get("wave_every_f", 4),
             look=data.get("look", "orb"),
             camera=data.get("camera", ""),
+            sound=data.get("sound", ""),
             returns=data.get("returns", False),
             explode_radius=data.get("explode_radius", 0.0),
             status=data.get("status", ""),
