@@ -45,6 +45,12 @@ TOAST_F = 90
 MOUSE_AIM_F = 60  # the mouse aims for a keyboard player if it moved in the last second
 
 
+# Replays as films: what they linger on, and for how many frames (half of them stepped).
+CINEMA_MOMENTS = ("ko", "time_stop", "hha", "clash_win", "guard_break", "cutscene_start")
+CINEMA_SLOW_F = {"ko": 90, "time_stop": 50, "hha": 40}
+CINEMA_BAR_H = 22  # px of each black bar at its widest
+
+
 class FightScene(Scene):
     mode = "versus"  # which character select and menu entry this fight comes from
 
@@ -115,18 +121,54 @@ class FightScene(Scene):
         # Replays: every fight is recorded; a replay given here is played back instead.
         self.playback: Replay | None = None
         self.playback_step = 0
+        # A replay watched as a film: the camera closer, the big moments in slow motion
+        # between black bars. Only how it is shown: the fight it replays is the same.
+        self.cinema = False
+        self.slow_f = 0  # frames of slow motion left (the fight steps every other one)
+        self.bars = 0.0  # how far the black bars are in, 0..1
         self.toast_f = 0
         self._new_rounds()
 
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
             self.view.debug = not self.view.debug  # show hit and hurt circles
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_c and self.playback is not None:
+            self.set_cinema(not self.cinema)
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F9 and self.playback is None:
             stamp = time.strftime("%Y%m%d-%H%M%S")
             self.save_replay(f"replay-{stamp}")
             self.toast_f = TOAST_F
 
     # Replays ----------------------------------------------------------------------------
+
+    def set_cinema(self, on: bool) -> None:
+        self.cinema = on
+        self.view.director.cinema = on
+        if not on:
+            self.slow_f = 0
+
+    def _cinema_pause(self) -> bool:
+        """In slow motion, every other frame shows the moment without moving the fight
+        on: True when this frame is one of those (the view still breathes)."""
+        self.bars += ((1.0 if self.slow_f > 0 else 0.0) - self.bars) * 0.2
+        if not self.cinema or self.slow_f <= 0:
+            return False
+        self.slow_f -= 1
+        if self.slow_f % 2 == 0:
+            return False
+        self.view.update(self.rounds.match)
+        self.hud.update(self.rounds)
+        return True
+
+    def _cinema_moments(self, events) -> None:
+        """The moments a film would linger on: a heavy blow, a K.O., time stopping, a
+        super going off, a clash won."""
+        if not self.cinema:
+            return
+        for event in events:
+            big_hit = event.kind == "hit" and event.value >= 80
+            if big_hit or event.kind in CINEMA_MOMENTS:
+                self.slow_f = max(self.slow_f, CINEMA_SLOW_F.get(event.kind, 36))
 
     def replay_meta(self) -> dict:
         return {
@@ -187,6 +229,8 @@ class FightScene(Scene):
             if menu.was_pressed("pause") or menu.was_pressed("back"):
                 self._go_to_menu()
                 return
+            if self._cinema_pause():
+                return
         frames = self._read_frames()
         pauser = next((i for i, f in enumerate(frames) if f.was_pressed("pause")), None)
         if not self.demo and pauser is not None:
@@ -197,6 +241,7 @@ class FightScene(Scene):
         if self.playback is None:
             self.replay.record((frames[0], frames[1]))
         events = self.rounds.step((frames[0], frames[1]))
+        self._cinema_moments(events)
         self.rumble.on_events(events)
         self.on_step(events)
         self.view.on_events(events, self.rounds.match)
@@ -412,6 +457,10 @@ class FightScene(Scene):
                 template = text.REPLAY_OVER if over else text.REPLAY
                 label = template.format(key=menu_key("back", self.ctx.inputs))
                 font.draw(surface, label, (surface.get_width() // 2, 38), GOLD, align="center")
+                state = text.YES if self.cinema else text.NO
+                cinema = text.REPLAY_CINEMA.format(state=state)
+                font.draw(surface, cinema, (surface.get_width() // 2, 48), DIM, align="center")
+        self._draw_bars(surface)
         draw_toast(surface, text.REPLAY_SAVED, self.toast_f, y=60)
         center = surface.get_width() // 2
         self._draw_winner_line(surface, center)
@@ -433,6 +482,15 @@ class FightScene(Scene):
             self.result_menu.draw(surface, center, box.y + 9, spacing=15)
         if self.move_list is not None:
             self.move_list.draw(surface)
+
+    def _draw_bars(self, surface: pygame.Surface) -> None:
+        """The film's black bars, sliding in over a moment and out after it."""
+        height = round(CINEMA_BAR_H * self.bars)
+        if height <= 0:
+            return
+        width = surface.get_width()
+        surface.fill((0, 0, 0), (0, 0, width, height))
+        surface.fill((0, 0, 0), (0, surface.get_height() - height, width, height))
 
     def _draw_winner_line(self, surface: pygame.Surface, center: int) -> None:
         """The winner's line to this opponent, in its color, under the life bars."""

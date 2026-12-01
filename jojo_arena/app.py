@@ -230,6 +230,7 @@ def replay_scene(ctx: GameContext, path: Path) -> Scene:
             stage_options=options,
         )
     scene.playback = replay
+    scene.set_cinema(True)  # a replay is watched as a film; C turns it off
     return scene
 
 

@@ -329,6 +329,7 @@ FR = {
     "VS": "VS",
     "REPLAY": "REPLAY - {key} POUR QUITTER",
     "REPLAY_OVER": "FIN DU REPLAY - {key}",
+    "REPLAY_CINEMA": "C : MODE CINÉMA ({state})",
     "REPLAY_SAVED": "REPLAY ENREGISTRÉ",
     # Glossary
     "GLOSSARY": "GLOSSAIRE",
@@ -699,6 +700,7 @@ EN = {
     "VS": "VS",
     "REPLAY": "REPLAY - {key} TO LEAVE",
     "REPLAY_OVER": "END OF REPLAY - {key}",
+    "REPLAY_CINEMA": "C: CINEMA MODE ({state})",
     "REPLAY_SAVED": "REPLAY SAVED",
     "GLOSSARY": "GLOSSARY",
     "GLOSSARY_RULES": "THE RULES OF A FIGHT",
