@@ -225,6 +225,22 @@ def _draw_bullet(surface, pos: Vec2, d: Vec2) -> None:
     pygame.draw.line(surface, (255, 236, 160), _ints(head), _ints(pos), 1)
 
 
+def draw_trail(surface: pygame.Surface, points: list[Vec2], color, bright=(255, 250, 225)) -> None:
+    """The path a curving shot just flew: a ribbon that thins and fades behind it, so its
+    loops and swerves read at a glance. `points` go from the oldest to the newest."""
+    count = len(points)
+    if count < 2:
+        return
+    for i in range(1, count):
+        t = i / (count - 1)  # 0 at the tail, 1 at the head
+        mix = tuple(round(c + (b - c) * t * t) for c, b in zip(color, bright, strict=True))
+        faded = tuple(round(c * (0.35 + 0.65 * t)) for c in mix)
+        width = 2 if t > 0.55 else 1
+        pygame.draw.line(surface, faded, _ints(points[i - 1]), _ints(points[i]), width)
+    head = points[-1]
+    blit_glow(surface, radial_glow(6, tuple(c // 3 for c in color)), (head.x, head.y))
+
+
 def _draw_spark(surface, pos: Vec2, d: Vec2) -> None:
     """A Hamon spark running along a thread: a short zigzag of light."""
     blit_glow(surface, radial_glow(7, (90, 70, 10)), (pos.x, pos.y))

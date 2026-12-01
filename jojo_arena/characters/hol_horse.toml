@@ -31,7 +31,10 @@
 #   puddle stays, and Hanged Man stabs out of the reflection when the opponent steps on
 #   it: "You're up, J. Geil!" is that stab. No button of its own: there is no free slot.
 # - "Eat this!": a bullet here hits once; ten of them, curving in at the target, stand in
-#   for the bullets that come back.
+#   for the bullets that come back. They fan out wide, weave, and go round the props in
+#   their way (the wiki's bullet round Silver Chariot's sword and down the pipe), so they
+#   come in from every side; the camera rides them in (owner's request, 01/12/2026).
+#   "Even my bullets..." goes round props too, and the camera keeps it in sight.
 # - "I'll be right back!" (he runs off) is left out: the dash already steps back.
 # - Normals: ASBR names none. Emperor's butt, a kick, and the point-blank shot the wiki
 #   gives Emperor ("instant summoning enables sneak attacks").
@@ -231,6 +234,8 @@ boosted = "special_alt_boosted"
 anim = "light"
 
 [stances.base.moves.special_alt.projectile]
+dodge = true
+camera = "frame"
 look = "bullet"
 speed = 200
 radius = 3
@@ -254,6 +259,8 @@ recovery_f = 14
 anim = "light"
 
 [stances.base.moves.special_alt_boosted.projectile]
+dodge = true
+camera = "frame"
 look = "bullet"
 speed = 240
 radius = 3
@@ -300,14 +307,18 @@ look = "bullet"
 speed = 320
 radius = 4
 damage = 15
-lifetime_s = 1.2
+lifetime_s = 1.6
 hitstun_f = 16
 knockback = 30
 hitstop_f = 2
 waves = 10
 wave_every_f = 4
-spread_deg = 30
+spread_deg = 150
 homing_deg_s = 260
+weave_deg = 35
+dodge = true
+homing_delay_s = 0.2
+camera = "follow"
 
 [moves.hha_boosted]
 shout = "TIENS, BOUFFE ÇA !"
@@ -327,14 +338,18 @@ look = "bullet"
 speed = 340
 radius = 4
 damage = 17
-lifetime_s = 1.2
+lifetime_s = 1.6
 hitstun_f = 16
 knockback = 30
 hitstop_f = 2
 waves = 12
 wave_every_f = 4
-spread_deg = 30
+spread_deg = 150
 homing_deg_s = 300
+weave_deg = 35
+dodge = true
+homing_delay_s = 0.2
+camera = "follow"
 
 # Great Heat Attack (2 bars): "Hol Horse is gonna kill ya!" - the bottles burst all round
 # him; caught in the shockwave, Hanged Man comes out of the glass and the bullet follows.

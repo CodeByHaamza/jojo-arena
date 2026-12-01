@@ -32,9 +32,15 @@ class ProjectileDef:
     origin: str = "self"  # "self", or "ring": around the target, flying inward
     ring_radius: float = 0.0
     homing: float = 0.0  # radians per frame it turns toward the target (0 = straight)
+    homing_delay_f: int = 0  # flies its own way this long before it starts to home in
     # Radians per frame it turns toward where its owner aims now (mouse or right stick):
     # steered in flight, while the owner keeps moving. Flies straight with no free aim.
     steer: float = 0.0
+    # Acrobatics (Emperor's bullets): how far off its course it swings each way as it
+    # flies (radians), each shot of a volley on its own beat; and whether it steers round
+    # the props in its way instead of hitting them.
+    weave: float = 0.0
+    dodge: bool = False
     wall_bounce: bool = False  # what it hits rebounds off the walls
     bounces: int = 0  # times the shot itself comes off a wall and keeps going
     waves: int = 1  # volleys thrown one after the other...
@@ -71,7 +77,10 @@ class ProjectileDef:
             origin=data.get("origin", "self"),
             ring_radius=data.get("ring_radius", 0.0),
             homing=math.radians(data.get("homing_deg_s", 0.0)) / HZ,
+            homing_delay_f=seconds_to_frames(data.get("homing_delay_s", 0)),
             steer=math.radians(data.get("steer_deg_s", 0.0)) / HZ,
+            weave=math.radians(data.get("weave_deg", 0.0)),
+            dodge=data.get("dodge", False),
             wall_bounce=data.get("wall_bounce", False),
             bounces=data.get("bounces", 0),
             waves=data.get("waves", 1),

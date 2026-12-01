@@ -17,7 +17,7 @@ from jojo_arena.combat.cutscene import Cutscene
 from jojo_arena.combat.events import Event
 from jojo_arena.combat.fighter import Attack, Fighter, State
 from jojo_arena.combat.kit import ATTACK_SLOTS, Kit, MoveDef, ProjectileDef
-from jojo_arena.combat.projectile import Projectile
+from jojo_arena.combat.projectile import GOLDEN_ANGLE, Projectile
 from jojo_arena.combat.rules import Rules, per_frame
 from jojo_arena.combat.traps import Trap, Web, web_layout
 from jojo_arena.engine.actions import InputFrame
@@ -290,7 +290,9 @@ class Match:
                     aim = Vec2.from_angle(aim.angle() + gap)
                 origin = fighter.strike_origin()
                 volley = self._spawn(fighter.index, origin, aim, defn, target)
-                for projectile in volley:
+                for i, projectile in enumerate(volley):
+                    # Each shot on its own beat: a volley of weaving bullets fans out.
+                    projectile.phase = attack.volleys * GOLDEN_ANGLE + i * math.pi
                     projectile.key = (fighter.index, attack.serial)
                     projectile.hamon = attack.hamon or defn.hamon
                     projectile.boost = attack.boost
@@ -461,13 +463,18 @@ class Match:
                 projectile.alive = False
                 events.append(Event("trap_popped", projectile.pos, projectile.owner))
                 continue
-            if projectile.defn.homing and self._projectile_moves(projectile):
+            homes = projectile.age >= projectile.defn.homing_delay_f
+            if projectile.defn.homing and homes and self._projectile_moves(projectile):
                 target = self.fighters[1 - projectile.owner]
                 projectile.steer(target.pos, projectile.defn.homing)
             if projectile.defn.steer and self._projectile_moves(projectile):
                 point = owner.steer_point(projectile.pos)
                 if point is not None:
                     projectile.steer(point, projectile.defn.steer)
+            if (projectile.defn.weave or projectile.defn.dodge) and self._projectile_moves(
+                projectile
+            ):
+                projectile.acrobatics(self.arena)
             if projectile.defn.returns and self._projectile_moves(projectile):
                 events += self._fly_home(projectile)
                 if not projectile.alive:

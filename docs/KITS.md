@@ -169,8 +169,12 @@ Traductions : `label_en`, `info_en` et `shout_en` donnent le texte anglais (de m
 | `origin`, `ring_radius` | `self` (depuis le perso) ou `ring` (en cercle autour de la cible, vers elle) |
 | `waves`, `wave_every_f` | Plusieurs salves, à N images d'écart (chaque salve comble les trous de la précédente) |
 | `homing_deg_s` | Tête chercheuse : degrés par seconde dont il tourne vers la cible |
+| `homing_delay_s` | La tête chercheuse ne s'allume qu'après ce temps : la volée file d'abord en éventail, puis revient sur la cible de tous les côtés (« Tiens, bouffe ça ! ») |
 | `phasing` | Il passe à travers le décor sans le toucher (le sabre lancé d'Anubis) |
 | `steer_deg_s` | Piloté : degrés par seconde dont il tourne vers là où son tireur vise **maintenant** (souris, sinon stick droit), pendant que le tireur continue de bouger. Sans visée libre, il file droit (les balles d'Emperor) |
+| `weave_deg` | Voltige : il ondule de ce nombre de degrés de chaque côté de sa route, chaque tir d'une volée à son propre rythme (les balles d'Emperor) |
+| `dodge` | Il contourne les décors et les murs sur sa route au lieu de s'y écraser (la balle d'Emperor qui fait le tour de l'épée de Silver Chariot) |
+| `camera` | Ce que fait la caméra : `"frame"` le garde dans le cadre avec les combattants, `"follow"` le suit jusqu'à sa cible puis montre la cible criblée de près |
 | `returns` | Boomerang : à mi-course (ou contre un mur, ou après avoir touché) il revient dans la main de son lanceur |
 | `explode_radius` | Grenade : ne touche pas au contact, roule, s'arrête contre les murs et les objets, et explose en fin de vie ; l'adversaire à ce rayon (plus son corps) est touché |
 | `drag` | Part de sa vitesse gardée à chaque image (sous 1 : il ralentit jusqu'à s'arrêter) |

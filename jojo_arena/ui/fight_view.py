@@ -81,6 +81,10 @@ STATE_ANIMS = {
 }
 
 
+TRAIL_LEN = 16  # steps of a curving shot's path drawn behind it
+BULLET_TRAIL = (255, 196, 90)  # a bullet's trail: hot brass
+
+
 def sun_amount(match: Match) -> float:
     """How bright the dawn is: the windows start to glow a few seconds before the sun
     comes in, then it rises to full light in a second."""
@@ -486,6 +490,8 @@ class FightView:
         self.impact_at = Vec2(240, 135)
         # The camera that frames the fight (zoom, punches, follows): see fight_camera.py.
         self.director = FightCamera(size)
+        # The last positions of each curving shot (by id), for the trail drawn behind it.
+        self._trails: dict[int, list[Vec2]] = {}
         self._block_word_f = [0, 0]
         self._burst_word_f = 0
 
@@ -990,6 +996,7 @@ class FightView:
                 self.cutscene = None
             elif self.cutscene is not None:
                 self.cutscene.update(match.cutscene.frame)
+            self._follow_trails(match)
             if match.cutscene is not None or match.clash is not None:
                 self.director.reset()  # those screens have their own framing
             else:
@@ -1072,6 +1079,9 @@ class FightView:
             self._draw_reticle(surface, fighter)
             self._draw_remote(surface, fighter)
         for projectile in match.projectiles:
+            trail = self._trails.get(id(projectile))
+            if trail:
+                vfx.draw_trail(surface, trail, self._trail_color(projectile))
             self._draw_projectile(surface, projectile, match)
         self._draw_carried_props(surface, match)
         for fighter in match.fighters:
@@ -1504,6 +1514,25 @@ class FightView:
                 # About to blow: it blinks, a red glow under it.
                 blit_glow(surface, radial_glow(10, (120, 20, 10)), (pos.x, pos.y))
         vfx.draw_projectile(surface, look, pos, projectile.velocity, projectile.radius, aura)
+
+    def _follow_trails(self, match: Match) -> None:
+        """Keep the last steps of every shot that curves (homing, steered, weaving)."""
+        live = {}
+        for projectile in match.projectiles:
+            defn = projectile.defn
+            if not (defn.weave or defn.dodge or defn.steer or defn.homing):
+                continue
+            key = id(projectile)
+            trail = self._trails.get(key, [])
+            if not projectile.hanging:
+                trail.append(projectile.pos + self.chest(projectile.owner) * 0.8)
+            live[key] = trail[-TRAIL_LEN:]
+        self._trails = live
+
+    def _trail_color(self, projectile) -> tuple[int, int, int]:
+        if projectile.defn.look == "bullet":
+            return BULLET_TRAIL
+        return self.fighter_defs[projectile.owner].aura
 
     def _draw_debug(self, surface: pygame.Surface, match: Match) -> None:
         """Hurt circles in blue, hit circles in red, projectiles in yellow (on the ground)."""

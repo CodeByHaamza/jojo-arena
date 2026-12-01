@@ -11,11 +11,11 @@ from __future__ import annotations
 
 from jojo_arena.combat.events import Event
 from jojo_arena.engine.camera import Camera
-from jojo_arena.engine.geometry import Vec2
 
 REST_MARGIN = 64  # px kept around the fighters when framing them
 REST_MAX_ZOOM = 1.2  # never closer than this in plain play
 FOLLOW_LEAD_F = 10  # a followed shot is watched where it will be this many steps ahead
+ARRIVAL = 72  # px: a followed shot this close to its target hands the camera to the target
 
 
 class FightCamera:
@@ -62,7 +62,12 @@ class FightCamera:
                 continue
             ahead = shot.pos + shot.velocity * FOLLOW_LEAD_F
             if mode == "follow":
-                camera.follow(ahead, 1.75)
+                target = match.fighters[1 - shot.owner]
+                if shot.pos.distance_to(target.pos) < ARRIVAL:
+                    # The shots close in: watch them riddle the target, closer.
+                    camera.follow(target.pos + chest(target.index), 2.0)
+                else:
+                    camera.follow(ahead, 1.75)
                 break
             points.append(ahead)  # "frame": the shot stays in sight
         camera.frame(points, margin=REST_MARGIN, max_zoom=REST_MAX_ZOOM)
@@ -74,7 +79,3 @@ class FightCamera:
         enabled = self.camera.enabled
         self.camera = Camera(size)
         self.camera.enabled = enabled
-
-
-def center_of(points: list[Vec2]) -> Vec2:
-    return Vec2(sum(p.x for p in points) / len(points), sum(p.y for p in points) / len(points))
