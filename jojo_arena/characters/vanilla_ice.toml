@@ -87,14 +87,18 @@ cancel_on_hit = ["light", "heavy", "special"]
 chain = "light3"
 anim = "kick"
 
-# ASBR: "You foul creature!" - Cream's kicks, one after the other, and the last launches.
+# ASBR: "You foul creature!" (ド畜生がァーーーーーーッ) - a Stand Off skill: "Vanilla Ice
+# viciously kicks the downed opponent repeatedly, recreating his assault on an injured
+# Iggy" (https://jojowiki.com/All-Star_Battle_R/Vanilla_Ice, read 01/12/2026; the manga:
+# "Vanilla Ice exits from Cream and viciously beats Iggy", https://jojowiki.com/Vanilla_Ice).
+# His own feet, not Cream's (owner's correction, 01/12/2026). Here a chain ender, since
+# there is no free button; the last kick launches, as ASBR's does on a standing opponent.
 [stances.base.moves.light3]
 shout = "SALE BÊTE !"
 label = "SALE BÊTE !"
 label_en = "YOU FOUL CREATURE!"
-info = "Fin de l'enchaînement : Cream piétine six fois, le dernier coup envoie au mur"
-info_en = "Chain ender: Cream stamps six times, the last blow sends into the wall"
-stand_flash = true
+info = "Fin de l'enchaînement : il le roue de coups de pied, six fois, le dernier envoie au mur"
+info_en = "Chain ender: he kicks them six times, the last one sends into the wall"
 fx = "stomps"
 startup_f = 8
 active_f = 24
@@ -111,7 +115,7 @@ last_knockback = 380
 last_wall_bounce = true
 hitstop_f = 2
 cancel_on_hit = ["special"]
-anim = "kick_high"
+anim = "kick"
 
 # ASBR: "Lord DIO!" - his vampire's grab: he drains their blood, heals, kicks them away.
 [stances.base.moves.heavy]
