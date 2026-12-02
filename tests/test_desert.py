@@ -2,6 +2,7 @@
 the fight (the Speedwagon Foundation's helicopter, the buggy Geb sank), and the sandstorm
 the GDD gives it as an event."""
 
+import pytest
 from helpers import NONE, walk
 
 from jojo_arena.characters import get_fighter
@@ -28,25 +29,43 @@ def test_the_desert_is_an_arena_of_part_three():
     assert stage.weather and stage.weather[0].look == "sandstorm"
 
 
-def test_walking_in_soft_sand_is_slower():
+def _stride(walker: str, start: Vec2) -> float:
+    stage = load_stage("desert")
+    kits = (get_fighter(walker).kit, get_fighter("ndoul").kit)
+    match = Match(kits, load_rules(), stage.build_arena())
+    body = match.fighters[0]
+    body.pos = start.copy()
+    match.fighters[1].pos = Vec2(start.x + 200, start.y)
+    for _ in range(10):
+        match.step((walk(1.0), NONE))
+    return body.pos.x - start.x
+
+
+def _soft_and_firm() -> tuple[Vec2, Vec2]:
     stage = load_stage("desert")
     soft = next(s for s in stage.surfaces if s.pace < 1.0 and s.rect is not None)
-    rules = load_rules()
-    kits = (get_fighter("jotaro_p3").kit, get_fighter("ndoul").kit)
-
-    def stride(start: Vec2) -> float:
-        match = Match(kits, rules, stage.build_arena())
-        jotaro = match.fighters[0]
-        jotaro.pos = start.copy()
-        match.fighters[1].pos = Vec2(start.x + 200, start.y)
-        for _ in range(10):
-            match.step((walk(1.0), NONE))
-        return jotaro.pos.x - start.x
-
-    inside = soft.rect.center
     outside = Vec2(stage.spawns[0].x, stage.spawns[0].y)
     assert not soft.rect.contains(outside)
-    assert stride(inside) < stride(outside)
+    return soft.rect.center, outside
+
+
+def test_walking_in_soft_sand_is_slower():
+    inside, outside = _soft_and_firm()
+    assert _stride("jotaro_p3", inside) < _stride("jotaro_p3", outside)
+
+
+def test_a_flier_is_not_slowed_by_the_sand():
+    inside, outside = _soft_and_firm()
+    assert _stride("pet_shop", inside) == pytest.approx(_stride("pet_shop", outside))
+
+
+def test_the_storm_is_an_event_of_the_arena():
+    from jojo_arena.stages.base import StageOptions
+
+    stage = load_stage("desert")
+    assert stage.has_events
+    assert stage.build_arena().weather == stage.weather
+    assert stage.build_arena(StageOptions(events=False)).weather == ()
 
 
 def test_the_storm_comes_and_goes():

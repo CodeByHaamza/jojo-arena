@@ -35,7 +35,9 @@ faites et fusionnées dans `develop` ; **on reprend à l'étape 3**.
 4. [ ] **Partie 3**, dans l'ordre de [PARTIE3.md](PARTIE3.md) : ~~Joseph âgé~~ (fait le
    15/11/2026, avant les costumes, à la demande du propriétaire), ~~le manoir de
    DIO (Nukesaku, rideaux)~~ (fait le 17/11/2026 ; reste sa sortie par le trou du mur), ~~Vanilla Ice~~, ~~Hol Horse (et J. Geil)~~, ~~Mariah~~, ~~N'Doul~~, ~~Anubis (exclusif)~~, ~~Iggy~~, ~~Pet Shop~~ (faits le 17/11/2026),
-   Mariah, N'Doul (et le désert), puis les éveils de Jotaro et DIO. Chaque perso arrive
+   ~~le désert~~ (fait le 02/12/2026), ~~les éveils de Jotaro et DIO~~ (faits le
+   01/12/2026). Reste : les Situation Finishes (sortie par le trou du mur du manoir, le
+   rouleau compresseur du pont du Caire), l'horloge qui s'effondre sur les toits. Chaque perso arrive
    avec ses poses, ses costumes et ses sons.
 5. [ ] **Sons** : bruitages réels sous licence CC0 (Kenney, OpenGameArt) avec crédits, et
    un pack de voix **local**, hors du dépôt et ignoré par git (jamais de voix de l'anime

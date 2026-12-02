@@ -32,7 +32,17 @@ des corrections seules une patch.
   Polnareff (première tenue, souvenir), Joseph âgé (couverture 33, long manteau, débardeur),
   Zeppeli, DIO (trois arcs de la partie 1), Speedwagon, Joseph déguisé, Caesar (première
   apparition, guerrier), Wamuu (guerrier antique, réveil à Rome), Esidisi, Kars (première
-  tenue, en Suisse), Iggy et Stroheim en cyborg.
+  tenue, en Suisse), Iggy et Stroheim en cyborg. Et Anubis a un costume de plus :
+  Polnareff possédé, le sabre à la main et les yeux rouges.
+- **Jotaro et DIO s'éveillent.** Jotaro, après avoir vécu 2 secondes dans le temps arrêté
+  de l'adversaire, y gagne une seconde de plus à chaque arrêt du temps (« Star Platinum :
+  The World »). DIO, après avoir bu le sang d'un Joestar, joue la cinématique du sang des
+  Joestar (« ça s'accorde parfaitement ! ») : neuf secondes de temps arrêté, et ses
+  blessures se referment. Le HUD montre la jauge d'éveil.
+- **Nouvelle arène : le désert égyptien**, là où N'Doul attend. L'hélicoptère de la
+  Fondation Speedwagon écrasé, le buggy que Geb a fait couler, des gourdes à lancer ; les
+  dunes de sable mou ralentissent la marche, et le sable où le buggy a coulé encore plus.
+  Toutes les 45 secondes, une tempête de sable cache tout ce qui est loin des combattants.
 
 ### Corrigé
 

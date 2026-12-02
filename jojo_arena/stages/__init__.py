@@ -18,6 +18,7 @@ STAGE_IDS = (
     "cairo_bridge",
     "cairo_rooftops",
     "death13_dream",
+    "desert",
 )
 # Arenas that are never picked, only reached: the courtyard the Swiss castle opens on.
 REACHED_IDS = ("st_moritz",)
@@ -43,6 +44,7 @@ def stage_renderer(stage: StageDef):
     from jojo_arena.stages.cairo_night import CairoNightRenderer
     from jojo_arena.stages.cairo_rooftops import CairoRooftopsRenderer
     from jojo_arena.stages.death13_dream import Death13DreamRenderer
+    from jojo_arena.stages.desert import DesertRenderer
     from jojo_arena.stages.dio_mansion import DioMansionRenderer
     from jojo_arena.stages.joestar_mansion import JoestarMansionRenderer
     from jojo_arena.stages.st_moritz import StMoritzRenderer
@@ -54,6 +56,7 @@ def stage_renderer(stage: StageDef):
         "cairo_bridge": CairoBridgeRenderer,
         "cairo_rooftops": CairoRooftopsRenderer,
         "death13_dream": Death13DreamRenderer,
+        "desert": DesertRenderer,
         "joestar_mansion": JoestarMansionRenderer,
         "swiss_castle": SwissCastleRenderer,
         "air_supplena": AirSupplenaRenderer,

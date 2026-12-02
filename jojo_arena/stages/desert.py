@@ -122,7 +122,7 @@ class DesertRenderer(CairoNightRenderer):
     def draw_weather(self, surface: pygame.Surface, match, tick: int) -> None:
         """The sandstorm: a veil of sand over everything, thick streaks blowing across,
         and only a little clear air round each fighter."""
-        for weather in self.stage.weather:
+        for weather in match.arena.weather:
             if weather.look != "sandstorm":
                 continue
             strength = weather.strength(tick)

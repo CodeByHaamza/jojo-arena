@@ -6,7 +6,7 @@ Three kinds, each described by a stage's data file and blind to who is fighting:
   that is marked a moment before (a shadow growing on the floor);
 - a **trap zone**: a patch of floor that springs when somebody is knocked into it;
 - a **surface**: a floor that does not grip, where a body keeps sliding the way it was
-  going (and gets carried further by a blow);
+  going (and gets carried further by a blow), or that drags at the feet (soft sand);
 - an **exit**: a stretch of wall that gives way when somebody is slammed into it, and
   the fight goes on in another arena (named by the stage, built by the stage layer);
 - a **roamer**: something that walks the arena on its own, raises its weapon and strikes
@@ -96,11 +96,13 @@ class TrapZoneDef:
 
 @dataclass(frozen=True)
 class SurfaceDef:
-    """A floor that does not grip: oil, ice, packed snow."""
+    """A floor that does not grip (oil, ice, packed snow), or that drags at the feet
+    (soft sand)."""
 
     rect: Rect | None  # None: the whole arena
     grip: float  # share of the wanted walking speed taken each step (1 = normal floor)
     slide: float  # multiplies the friction on a knocked-back body (below 1: slides further)
+    pace: float = 1.0  # share of the walking speed a body keeps on it (below 1: it drags)
     spare_style: str = ""  # bodies of this kit style walk on it as on a normal floor
     look: str = ""
 
@@ -109,8 +111,9 @@ class SurfaceDef:
         rect = data.get("rect")
         return cls(
             rect=Rect(*rect) if rect is not None else None,
-            grip=data["grip"],
+            grip=data.get("grip", 1.0),
             slide=data.get("slide", 1.0),
+            pace=data.get("pace", 1.0),
             spare_style=data.get("spare_style", ""),
             look=data.get("look", ""),
         )
@@ -248,6 +251,9 @@ class Hazards:
             [Roamer(r) for r in roamers],
         )
 
+    def pace_at(self, pos: Vec2, styles: frozenset[str]) -> float:
+        return pace_of(self.surfaces, pos, styles)
+
     def grip_at(self, pos: Vec2, styles: frozenset[str]) -> tuple[float, float]:
         """(grip, slide) of the floor under `pos` for a body with these kit styles."""
         for surface in self.surfaces:
@@ -256,6 +262,16 @@ class Hazards:
             if surface.rect is None or surface.rect.contains(pos):
                 return surface.grip, surface.slide
         return 1.0, 1.0
+
+
+def pace_of(surfaces, pos: Vec2, styles: frozenset[str]) -> float:
+    """How much of its walking speed a body keeps on the floor under `pos`."""
+    for surface in surfaces:
+        if surface.spare_style and surface.spare_style in styles:
+            continue
+        if surface.rect is None or surface.rect.contains(pos):
+            return surface.pace
+    return 1.0
 
 
 def parse_hazards(data: dict) -> tuple[tuple[DropDef, ...], tuple[TrapZoneDef, ...]]:

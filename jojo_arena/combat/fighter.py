@@ -976,8 +976,12 @@ class Fighter:
         elif self.walk_dir.length_sq() or self.glide.length_sq() > GLIDE_REST:
             # On a normal floor the body goes where it is walked; on oil or ice it only
             # leans that way, and keeps sliding the way it was going.
-            grip, _ = arena.hazards.grip_at(self.pos, self.kit.styles)
+            # A body that flies (its kit tagged "flies") is above the floor altogether.
+            grounded = "flies" not in self.kit.tags
+            grip = arena.hazards.grip_at(self.pos, self.kit.styles)[0] if grounded else 1.0
             wanted = self.walk_dir * self.walk_speed() if self.walk_dir.length_sq() else Vec2()
+            if grounded and arena.hazards.surfaces:
+                wanted = wanted * arena.hazards.pace_at(self.pos, self.kit.styles)
             self.glide = wanted if grip >= 1 else self.glide + (wanted - self.glide) * grip
             if self.glide.length_sq() <= GLIDE_REST:
                 self.glide = Vec2()

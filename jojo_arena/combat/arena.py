@@ -103,6 +103,9 @@ class Arena:
     cage: Cage | None = None
     hazards: Hazards = field(default_factory=Hazards)  # falling things, traps, slippery floor
     name: str = ""  # which arena this is (the view draws it by this name)
+    # Weather that comes and goes (a sandstorm): seen by the players, never simulated.
+    # Each item answers `active(tick)` and `strength(tick)`; the view draws them.
+    weather: tuple = ()
     # Builds another arena by name, when an exit takes the fight there (stage layer).
     elsewhere: Callable[[str], Arena] | None = None
 

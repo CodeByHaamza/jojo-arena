@@ -1161,6 +1161,9 @@ class FightView:
                     if radius < 140:
                         pygame.draw.circle(surface, aura, center.as_ints(), radius, 2)
         self.renderer.draw_lights(surface, self.tick)
+        draw_weather = getattr(self.renderer, "draw_weather", None)
+        if draw_weather is not None:
+            draw_weather(surface, match, match.tick)
         for fighter in match.fighters:
             if fighter.state in (State.GUARD, State.BLOCKSTUN):
                 shield = fighter.pos + fighter.facing * 10 + self.chest(fighter.index)

@@ -41,8 +41,8 @@ rect = [330, 176, 70, 44]
 pace = 0.55
 look = "sinking"
 
-# The GDD's event: a sandstorm, 10 s in which nobody sees far. Off with the "events"
-# option? No: only the sight changes, so it is part of the place, like the night.
+# The arena's event (docs/PARTIE3.md, "Arènes et leurs événements"): a sandstorm, 10 s
+# in which nobody sees far. Only the sight changes; the "events" option turns it off.
 [[weather]]
 look = "sandstorm"
 first_s = 25
