@@ -254,6 +254,7 @@ part = 3
 name = "NORIAKI KAKYOIN"
 kit = "kakyoin"
 sprite = "kakyoin/kakyoin"
+costumes = { pajamas = "kakyoin_pajamas/kakyoin_pajamas" }
 stand_sprite = "hierophant_green/hierophant_green"
 stand_name = "HIEROPHANT GREEN"
 role = "PIÉGEUR - MI-DISTANCE"

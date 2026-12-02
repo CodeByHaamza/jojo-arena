@@ -1748,6 +1748,49 @@ def claws(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     return [Part(p["material"], tips, z=62, tone=2)]
 
 
+def stripes(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Stripes woven into the body's own cloth (pajamas, a sailor's vest, striped
+    trousers): lines of `material` over the regions named in `on`.
+
+    Options: on (list of "torso", "arms", "legs"; default all three), direction
+    ("horizontal" or "vertical"), every (px from one stripe to the next, default 3).
+    """
+    mat = p["material"]
+    on = set(p.get("on", ("torso", "arms", "legs")))
+    vertical = p.get("direction", "horizontal") == "vertical"
+    every = max(2, int(p.get("every", 3)))
+    b = sk.build
+    (ta, tb, tr) = sk.torso
+
+    def lined(pixels: set[Pixel]) -> set[Pixel]:
+        return {(x, y) for x, y in pixels if (x if vertical else y) % every == 0}
+
+    regions: list[tuple[str, set[Pixel], float]] = []
+    if sk.view == "right":
+        far_arm, near_arm = sk.arms
+        far_leg, near_leg = sk.legs
+        regions = [
+            ("arms", far_arm.pixels(b.arm_r * 0.95), 5),
+            ("legs", far_leg.pixels(b.leg_r * 0.96), 7),
+            ("torso", capsule(*ta, *tb, tr), 30),
+            ("legs", near_leg.pixels(b.leg_r), 35),
+            ("arms", near_arm.pixels(b.arm_r * 1.05), 60),
+        ]
+    else:
+        regions = [
+            ("legs", sk.legs[0].pixels(b.leg_r), 10),
+            ("legs", sk.legs[1].pixels(b.leg_r), 10),
+            ("arms", sk.arms[0].pixels(b.arm_r), 20),
+            ("arms", sk.arms[1].pixels(b.arm_r), 20),
+            ("torso", capsule(*ta, *tb, tr), 30),
+        ]
+    return [
+        Part(mat, lined(pixels), z=z + 0.01, tone=1)
+        for name, pixels, z in regions
+        if name in on
+    ]
+
+
 PART_TYPES: dict[str, Callable[[Skeleton, dict, Look], list[Part]]] = {
     "hair": hair,
     "cap": cap,
@@ -1784,4 +1827,5 @@ PART_TYPES: dict[str, Callable[[Skeleton, dict, Look], list[Part]]] = {
     "beak": beak,
     "feathered_legs": feathered_legs,
     "claws": claws,
+    "stripes": stripes,
 }

@@ -245,7 +245,9 @@ def test_the_last_choice_is_offered_first(ctx, tmp_path):
 def test_a_fighter_without_poses_is_picked_at_once(ctx, tmp_path):
     select = select_on(ctx, tmp_path)
     keys(ctx, "Right")  # the next fighter, given a sheet with no poses at all
-    hovered = select.roster[select.cursor]
+    hovered = select.roster[select.cursor] = dataclasses.replace(
+        select.roster[select.cursor], costumes={}
+    )  # and nothing else to pick, whatever it has come to wear since
     select.looks[select.cursor].sprites = posed_sheet(tmp_path, "")
     keys(ctx, "Return")
     assert select.choosing is None and select.fighter_ids == (hovered.id,)
