@@ -114,6 +114,36 @@ FR = {
     "MENU_ONLINE": "EN LIGNE",
     "MENU_GLOSSARY": "GLOSSAIRE",
     "MENU_OPTIONS": "OPTIONS",
+    "MENU_CREDITS": "CRÉDITS",
+    "DESC_CREDITS": "Qui a fait le jeu, et à qui sont JoJo et les sons de ton pack.",
+    "CREDITS_TITLE": "CRÉDITS ET DROITS",
+    "CREDITS_GAME_TITLE": "JOJO ARENA",
+    "CREDITS_GAME": (
+        "Un fan game gratuit, open source et sans but lucratif. Code sous licence MIT : "
+        "github.com/CodeByHaamza/jojo-arena"
+    ),
+    "CREDITS_RIGHTS_TITLE": "LES DROITS",
+    "CREDITS_RIGHTS": (
+        "Jeu non officiel, non affilié à Hirohiko Araki, Shueisha, David Production, Bandai "
+        "Namco ou CyberConnect2. JoJo's Bizarre Adventure, ses personnages et toutes les "
+        "marques citées appartiennent à leurs propriétaires."
+    ),
+    "CREDITS_MADE_TITLE": "CE QUE LE JEU CONTIENT",
+    "CREDITS_MADE": (
+        "Tout ce que le jeu fournit est fait par son propre code : les sprites (générés "
+        "depuis des fiches), les sons et les musiques (synthétisés), la police. Aucune voix, "
+        "musique ni image tirée de l'anime ou des jeux n'est livrée avec lui."
+    ),
+    "CREDITS_PACK_TITLE": "TON PACK DE SONS",
+    "CREDITS_NO_PACK": "Pas de pack de sons : tout ce que tu entends est synthétisé par le jeu.",
+    "CREDITS_PACK_UNKNOWN": (
+        "Ton pack de sons ne dit pas d'où viennent ses fichiers. Ils restent sur ta machine "
+        "et appartiennent à leurs ayants droit (voir le guide : credits.toml)."
+    ),
+    "CREDITS_PACK": (
+        "Ces fichiers sont les tiens, sur ta machine : le jeu ne les fournit pas et ne les "
+        "partage pas. Ils appartiennent à leurs ayants droit."
+    ),
     "DESC_STORY": "Les grands combats de la saga, partie après partie.",
     "DESC_ARCADE": "Une série de combats contre l'ordinateur, jusqu'au boss final.",
     "DESC_VERSUS": "Deux joueurs sur la même machine, au clavier ou à la manette.",
@@ -501,6 +531,36 @@ EN = {
     "MENU_ONLINE": "ONLINE",
     "MENU_GLOSSARY": "GLOSSARY",
     "MENU_OPTIONS": "OPTIONS",
+    "MENU_CREDITS": "CREDITS",
+    "DESC_CREDITS": "Who made the game, and who owns JoJo and your sound pack.",
+    "CREDITS_TITLE": "CREDITS AND RIGHTS",
+    "CREDITS_GAME_TITLE": "JOJO ARENA",
+    "CREDITS_GAME": (
+        "A free, open source, non-profit fan game. Code under the MIT licence: "
+        "github.com/CodeByHaamza/jojo-arena"
+    ),
+    "CREDITS_RIGHTS_TITLE": "RIGHTS",
+    "CREDITS_RIGHTS": (
+        "An unofficial game, not affiliated with Hirohiko Araki, Shueisha, David Production, "
+        "Bandai Namco or CyberConnect2. JoJo's Bizarre Adventure, its characters and every "
+        "trademark named belong to their owners."
+    ),
+    "CREDITS_MADE_TITLE": "WHAT THE GAME HOLDS",
+    "CREDITS_MADE": (
+        "Everything the game ships is made by its own code: the sprites (generated from "
+        "sheets), the sounds and the music (synthesized), the font. No voice, music or "
+        "picture from the anime or the games comes with it."
+    ),
+    "CREDITS_PACK_TITLE": "YOUR SOUND PACK",
+    "CREDITS_NO_PACK": "No sound pack: everything you hear is synthesized by the game.",
+    "CREDITS_PACK_UNKNOWN": (
+        "Your sound pack does not say where its files come from. They stay on your machine "
+        "and belong to their owners (see the guide: credits.toml)."
+    ),
+    "CREDITS_PACK": (
+        "These files are yours, on your machine: the game does not ship them and does not "
+        "share them. They belong to their owners."
+    ),
     "DESC_STORY": "The great fights of the saga, part after part.",
     "DESC_ARCADE": "A run of fights against the computer, up to the final boss.",
     "DESC_VERSUS": "Two players on the same machine, on keyboard or gamepad.",

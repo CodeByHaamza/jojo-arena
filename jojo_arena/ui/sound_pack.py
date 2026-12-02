@@ -22,6 +22,7 @@ from pathlib import Path
 
 from jojo_arena.combat.kit import Kit, MoveDef
 from jojo_arena.engine import audio, music
+from jojo_arena.engine.data import load_toml
 
 PACK_DIR_NAME = "sound_pack"
 GENERIC_SLOTS = ("pose", "win", "ko")
@@ -30,6 +31,26 @@ GENERIC_SLOTS = ("pose", "win", "ko")
 def pack_dir(controls_path: Path) -> Path:
     """Where the pack lives: beside the player's own files, never inside the game."""
     return controls_path.parent / PACK_DIR_NAME
+
+
+CREDITS_FILE = "credits.toml"
+
+
+def pack_credits(folder: Path) -> list[dict] | None:
+    """Where the pack's files come from and whose they are, as the pack says it in its
+    `credits.toml`: one `[[sources]]` per group of files, each with `what` (and
+    `what_en`), `source` and `rights` (each with its `_en`). None when there is no pack;
+    an empty list for a pack that does not say."""
+    if not folder.is_dir() or not any(folder.iterdir()):
+        return None
+    path = folder / CREDITS_FILE
+    if not path.is_file():
+        return []
+    try:
+        data = load_toml(path)
+    except (OSError, ValueError):
+        return []
+    return [s for s in data.get("sources", []) if isinstance(s, dict) and s.get("what")]
 
 
 def load_pack(folder: Path) -> dict[str, list[str]]:

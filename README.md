@@ -131,6 +131,11 @@ Shueisha, David Production, Bandai Namco ou CyberConnect2. JoJo's Bizarre Advent
 les marques citées appartiennent à leurs propriétaires respectifs. Le dépôt ne contient aucune
 voix, musique ni image tirée de l'anime ou des jeux.
 
+Le jeu peut jouer les sons **du joueur** (un pack de sons gardé sur sa machine, jamais livré ni
+partagé) : ces fichiers appartiennent à leurs ayants droit, et l'écran **Crédits** du jeu dit
+d'où vient chacun et à qui il appartient (le fichier `credits.toml` du pack, voir le
+[guide](docs/GUIDE.md#tes-propres-sons--le-pack-de-sons)).
+
 <div align="center">
 
 **ゴ ゴ ゴ ゴ ゴ**
