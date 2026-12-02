@@ -10,11 +10,13 @@ from jojo_arena.combat.hazards import (
     DropDef,
     ExitDef,
     Hazards,
+    LurkerDef,
     RoamerDef,
     SurfaceDef,
     TrapZoneDef,
     parse_exits,
     parse_hazards,
+    parse_lurkers,
     parse_roamers,
     parse_surfaces,
 )
@@ -111,6 +113,7 @@ class StageDef:
     surfaces: tuple[SurfaceDef, ...] = ()  # the floor itself (always there)
     exits: tuple[ExitDef, ...] = ()  # events: walls a body can be slammed through
     roamers: tuple[RoamerDef, ...] = ()  # events: what walks the arena on its own
+    lurkers: tuple[LurkerDef, ...] = ()  # events: what hides in it, for one side
     outdoors: bool = False  # no roof: the sun, once up, is everywhere
     weather: tuple[WeatherDef, ...] = ()  # events: what the sky does now and then (seen only)
 
@@ -120,7 +123,14 @@ class StageDef:
 
     @property
     def has_events(self) -> bool:
-        return bool(self.drops or self.trap_zones or self.exits or self.roamers or self.weather)
+        return bool(
+            self.drops
+            or self.trap_zones
+            or self.exits
+            or self.roamers
+            or self.lurkers
+            or self.weather
+        )
 
     def build_arena(self, options: StageOptions | None = None) -> Arena:
         options = options or StageOptions()
@@ -154,6 +164,7 @@ class StageDef:
                 self.surfaces,
                 self.exits if events else (),
                 self.roamers if events else (),
+                self.lurkers if events else (),
             ),
             name=self.id,
             weather=self.weather if events else (),
@@ -220,6 +231,7 @@ def load_stage_def(path: Path, stage_id: str) -> StageDef:
         surfaces=parse_surfaces(data),
         exits=parse_exits(data),
         roamers=parse_roamers(data),
+        lurkers=parse_lurkers(data),
         outdoors=data.get("outdoors", False),
         weather=tuple(WeatherDef.from_data(w) for w in data.get("weather", [])),
     )

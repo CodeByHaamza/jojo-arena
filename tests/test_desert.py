@@ -68,6 +68,52 @@ def test_the_storm_is_an_event_of_the_arena():
     assert stage.build_arena(StageOptions(events=False)).weather == ()
 
 
+def _by_the_water(ally: str, walker: str, steps: int):
+    """`walker` walks past the water hole while `ally` stands far away; the events."""
+    stage = load_stage("desert")
+    lurker = stage.lurkers[0]
+    kits = (get_fighter(walker).kit, get_fighter(ally).kit)
+    match = Match(kits, load_rules(), stage.build_arena())
+    match.tick = lurker.first_f  # the round is far enough in
+    match.arena.hazards.lurkers[0].rest = 0
+    match.fighters[0].pos = lurker.spot + Vec2(-30, 0)
+    match.fighters[1].pos = Vec2(420, 80)
+    events = []
+    for _ in range(steps):
+        events += match.step((walk(0.3), NONE))
+    return match, events
+
+
+def test_geb_hears_a_step_by_the_water_and_strikes_there():
+    lurker = load_stage("desert").lurkers[0]
+    assert lurker.allies == ("ndoul",)
+    match, events = _by_the_water("ndoul", "jotaro_p3", lurker.warning_f + 8)
+    kinds = [e.kind for e in events]
+    assert "lurker_warn" in kinds and "lurker_strike" in kinds
+    jotaro = match.fighters[0]
+    assert jotaro.hp < jotaro.max_hp
+
+
+def test_without_ndoul_the_water_is_only_water():
+    lurker = load_stage("desert").lurkers[0]
+    _, events = _by_the_water("polnareff", "jotaro_p3", lurker.warning_f + 8)
+    assert not any(e.kind.startswith("lurker") for e in events)
+
+
+def test_standing_still_by_the_water_is_silent():
+    stage = load_stage("desert")
+    lurker = stage.lurkers[0]
+    kits = (get_fighter("jotaro_p3").kit, get_fighter("ndoul").kit)
+    match = Match(kits, load_rules(), stage.build_arena())
+    match.arena.hazards.lurkers[0].rest = 0
+    match.fighters[0].pos = lurker.spot + Vec2(-20, 0)
+    match.fighters[1].pos = Vec2(420, 80)
+    events = []
+    for _ in range(60):
+        events += match.step((NONE, NONE))
+    assert not any(e.kind.startswith("lurker") for e in events)
+
+
 def test_the_storm_comes_and_goes():
     storm = load_stage("desert").weather[0]
     assert not storm.active(storm.first_f - 1)

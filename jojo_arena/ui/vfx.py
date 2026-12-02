@@ -707,6 +707,58 @@ def draw_water_stand(surface: pygame.Surface, spot: Vec2, tick: int) -> None:
         pygame.draw.line(surface, WATER_SHEEN, _ints(hand), _ints(hand + Vec2(dx, -3)), 1)
 
 
+def draw_churning(surface: pygame.Surface, spot: Vec2, warning: float, tick: int) -> None:
+    """The floor where something in the water has heard you: wet rings widening on the
+    sand and drops thrown up, faster as the blow comes."""
+    for k in range(3):
+        grow = ((tick * (1 + warning) + k * 9) % 27) / 27
+        box = pygame.Rect(0, 0, round(8 + 22 * grow), round(4 + 9 * grow))
+        box.center = _ints(spot + Vec2(0, 3))
+        pygame.draw.ellipse(surface, WATER if grow < 0.6 else WATER_SHEEN, box, 1)
+    for i in range(round(2 + 4 * warning)):
+        angle = math.tau * i / 6 + tick * 0.3
+        lift = 3 + ((tick + i * 5) % 7) * warning
+        drop = spot + Vec2(math.cos(angle) * 7, math.sin(angle) * 3 - lift)
+        pygame.draw.circle(surface, OUTLINE, _ints(drop), 2)
+        surface.set_at(_ints(drop), WATER_SHEEN)
+
+
+def draw_water_lash(
+    surface: pygame.Surface, start: Vec2, end: Vec2, fade: float, tick: int
+) -> None:
+    """A Stand of water lashing out of its pool: a tentacle of water that arches from
+    the pool to where it heard someone, and the clawed hand at its end that cuts."""
+    if (end - start).length_sq() < 1:
+        return
+    side = _side((end - start).normalized())
+    length = (end - start).length()
+    steps = max(4, round(length / 4))
+    arch = min(26.0, length * 0.3) * fade
+    points = []
+    for i in range(steps + 1):
+        t = i / steps
+        wave = math.sin(t * 9 + tick * 0.6) * 1.6
+        points.append(
+            _ints(start + (end - start) * t + Vec2(0, -arch * math.sin(t * math.pi)) + side * wave)
+        )
+    width = max(2, round(4 * fade))
+    pygame.draw.lines(surface, OUTLINE, False, points, width + 2)
+    pygame.draw.lines(surface, WATER, False, points, width)
+    pygame.draw.lines(surface, WATER_SHEEN, False, points[::3], 1)
+    hand = end + Vec2(0, -6)
+    pygame.draw.circle(surface, OUTLINE, _ints(hand), 4)
+    pygame.draw.circle(surface, WATER, _ints(hand), 3)
+    for dx in (-3, 0, 3):  # the claws, raked down through the target
+        tip = hand + Vec2(dx, 8)
+        pygame.draw.line(surface, OUTLINE, _ints(hand + Vec2(dx * 0.5, 0)), _ints(tip), 3)
+        pygame.draw.line(surface, WATER_SHEEN, _ints(hand + Vec2(dx * 0.5, 0)), _ints(tip), 1)
+    for i in range(5):  # the splash where it lands
+        out = Vec2.from_angle(i * math.tau / 5 + tick * 0.2, 9 * (1.2 - fade))
+        drop = end + Vec2(out.x, out.y * 0.5 + 2)
+        pygame.draw.circle(surface, OUTLINE, _ints(drop), 2)
+        surface.set_at(_ints(drop), WATER_SHEEN)
+
+
 def draw_body_ablaze(
     surface: pygame.Surface, foot: Vec2, height: float, tick: int, seed: int
 ) -> None:

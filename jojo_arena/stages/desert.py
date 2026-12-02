@@ -27,6 +27,8 @@ ROCK_DARK = (112, 84, 60)
 ROCK_LIGHT = (186, 152, 112)
 CANTEEN = (92, 110, 70)
 CAP = (200, 200, 196)
+WATER = (86, 120, 156)
+WATER_SHEEN = (176, 206, 230)
 
 
 class DesertRenderer(CairoNightRenderer):
@@ -69,6 +71,23 @@ class DesertRenderer(CairoNightRenderer):
                     inner = rect.inflate(-14 - k * 10, -10 - k * 8)
                     if inner.w > 4 and inner.h > 4:
                         pygame.draw.ellipse(surface, self.palette["sand_dark"], inner, 1)
+        self._draw_water_hole(surface)
+
+    def _draw_water_hole(self, surface: pygame.Surface) -> None:
+        """The rare water hole: a small pool in a ring of wet sand and stones."""
+        for lurker in self.stage.lurkers:
+            center = (round(lurker.spot.x), round(lurker.spot.y))
+            wet = pygame.Rect(0, 0, 38, 20)
+            wet.center = center
+            pygame.draw.ellipse(surface, self.palette["sinking"], wet)
+            pool = wet.inflate(-10, -7)
+            pygame.draw.ellipse(surface, OUTLINE, pool.inflate(2, 2))
+            pygame.draw.ellipse(surface, WATER, pool)
+            surface.fill(WATER_SHEEN, (pool.x + 5, pool.y + 2, pool.w // 3, 1))
+            for dx, dy in ((-19, -2), (17, 1), (-12, 8), (11, -7)):  # stones round it
+                stone = pygame.Rect(center[0] + dx - 2, center[1] + dy - 1, 5, 3)
+                pygame.draw.ellipse(surface, OUTLINE, stone.inflate(2, 2))
+                pygame.draw.ellipse(surface, ROCK, stone)
 
     def _build_frame(self) -> pygame.Surface:
         """Beyond the edge: the sky's heat at the top, dunes to the horizon, the hill

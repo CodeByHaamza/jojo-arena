@@ -43,6 +43,8 @@ des corrections seules une patch.
   Fondation Speedwagon écrasé, le buggy que Geb a fait couler, des gourdes à lancer ; les
   dunes de sable mou ralentissent la marche, et le sable où le buggy a coulé encore plus.
   Toutes les 45 secondes, une tempête de sable cache tout ce qui est loin des combattants.
+  Quand N'Doul se bat, Geb se cache dans le point d'eau : fais du bruit à côté, et sa griffe
+  sort de l'eau là où il t'a entendu. Reste immobile, il te perd.
 
 ### Corrigé
 

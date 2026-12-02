@@ -817,6 +817,14 @@ class FightView:
                 fx.dust(event.pos, 14, 2.4, 4, (120, 110, 104), 26)
                 fx.add(vfx.Ring(event.pos, (255, 220, 160), (event.value or 20) / 6, 16, 2))
                 words.add(sfx.DOGO, event.pos + Vec2(0, -22), "impact", 3, 40, 0.3, 2)
+            elif kind == "lurker_warn":
+                # Heard: the floor where they stood starts to churn.
+                words.add(sfx.MENACE * 3, pos + Vec2(0, -26), "menace", 2, 34, 0.3, 1)
+            elif kind == "lurker_strike":
+                self.shake = max(self.shake, 8)
+                fx.dust(event.pos, 12, 2.2, 3, (120, 160, 196), 24)
+                fx.add(vfx.Ring(event.pos, (176, 206, 230), (event.value or 15) / 6, 14, 2))
+                words.add(sfx.BAKI, event.pos + Vec2(0, -22), "impact", 2, 34, 0.35, 1)
             elif kind == "hazard_spikes":
                 self.shake = max(self.shake, 8)
                 fx.focus(pos, heavy=True)
@@ -1112,6 +1120,11 @@ class FightView:
         for roamer in match.arena.hazards.roamers:
             if roamer.present:
                 vfx.draw_roamer(surface, roamer)
+        for lurker in match.arena.hazards.lurkers:
+            if lurker.lash and lurker.struck_at is not None:
+                # Out of its pool to where it heard them, then back under the water.
+                fade = lurker.lash / 14
+                vfx.draw_water_lash(surface, lurker.defn.spot, lurker.struck_at, fade, self.tick)
         for drop in match.arena.hazards.drops:
             if drop.spot is not None:
                 vfx.draw_falling(surface, drop.defn.look, drop.spot, drop.warning)
@@ -1468,6 +1481,9 @@ class FightView:
                 vfx.draw_wreck(surface, drop.defn.look, drop.wreck_at, i * 31 + drop.turn)
             if drop.spot is not None:
                 vfx.draw_drop_shadow(surface, drop.spot, drop.defn.radius, drop.warning)
+        for lurker in hazards.lurkers:
+            if lurker.target is not None:
+                vfx.draw_churning(surface, lurker.target, lurker.warning, self.tick)
         for zone in hazards.zones:
             if zone.defn.look not in ("", "spikes"):
                 continue  # a hole in the floor has nothing to spring

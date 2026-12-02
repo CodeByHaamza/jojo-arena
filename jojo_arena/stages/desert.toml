@@ -49,6 +49,25 @@ first_s = 25
 every_s = 45
 last_s = 10
 
+# The rare water hole (docs/PARTIE3.md: "point d'eau rare"), and Geb in it when N'Doul
+# fights (the owner's call, 02/12/2026). Geb hides in water and strikes by sound: "a small,
+# shapeless mass of water (small enough to hide inside a canteen)", "a tentacle equipped
+# with a clawed hand" that "is strong enough to cut flesh" (JoJo Wiki, "Geb"). Make a
+# sound near the water and its claw comes out where you were heard; stand still, and it
+# loses you, as N'Doul does. Off with the "events" option.
+[[lurkers]]
+look = "geb"
+allies = ["ndoul"]
+spot = [236, 176]
+hears = 70
+radius = 15
+warning_s = 0.55
+rest_s = 6
+first_s = 6
+damage = 60
+hitstun_f = 30
+knockback = 230
+
 [prop_kinds.helicopter]
 hp = 520
 

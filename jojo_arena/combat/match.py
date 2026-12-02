@@ -944,7 +944,50 @@ class Match:
             events += self._update_trap_zone(zone)
         for roamer in hazards.roamers:
             events += self._update_roamer(roamer)
+        for lurker in hazards.lurkers:
+            events += self._update_lurker(lurker)
         return events
+
+    def _update_lurker(self, lurker) -> list[Event]:
+        """It listens; a sound made near it (a step, a dash, a blow) marks the spot, the
+        spot churns a moment, and it lashes out there. It belongs to one side: with
+        none of its allies in the fight it is not there at all, and it never strikes
+        them."""
+        defn = lurker.defn
+        lurker.lash = max(0, lurker.lash - 1)
+        allied = [f.kit.id in defn.allies for f in self.fighters]
+        if not any(allied):
+            return []
+        if lurker.target is not None:
+            lurker.countdown -= 1
+            if lurker.countdown > 0:
+                return []
+            spot, lurker.target = lurker.target, None
+            lurker.rest, lurker.lash, lurker.struck_at = defn.rest_f, 14, spot
+            events = [Event("lurker_strike", spot.copy(), None, defn.radius)]
+            reach = defn.radius + self.rules.hurt_radius
+            for fighter, ally in zip(self.fighters, allied, strict=True):
+                if ally or not fighter.alive or fighter.invincible:
+                    continue
+                if (fighter.pos - spot).length_sq() > reach * reach:
+                    continue
+                away = fighter.pos - defn.spot
+                push = away.normalized() if away.length_sq() > 1e-6 else Vec2(1, 0)
+                events += self._hazard_hit(
+                    fighter, defn.damage, defn.hitstun_f, push * defn.knockback
+                )
+            return events
+        if lurker.rest > 0:
+            lurker.rest -= 1
+            return []
+        for fighter, ally in zip(self.fighters, allied, strict=True):
+            if ally or not fighter.alive or fighter.state not in self.NOISY:
+                continue
+            if (fighter.pos - defn.spot).length_sq() > defn.hears * defn.hears:
+                continue
+            lurker.target, lurker.countdown = fighter.pos.copy(), defn.warning_f
+            return [Event("lurker_warn", fighter.pos.copy(), fighter.index, defn.radius)]
+        return []
 
     def _update_roamer(self, roamer) -> list[Event]:
         """It walks to the nearest fighter, raises its weapon, strikes, rests; beaten,
