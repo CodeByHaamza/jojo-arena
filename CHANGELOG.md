@@ -51,8 +51,9 @@ des corrections seules une patch.
 - **Les fins de combat d'All-Star Battle R.** Gagne le dernier round avec une HHA ou une GHA
   qui envoie l'adversaire vers le bon endroit de l'arène, et il y finit : par le trou du mur
   du manoir de DIO, en plein soleil (un vampire part en cendres), sous un rouleau compresseur
-  au bout du pont du Caire, dans le château d'eau des toits du Caire (et Kakyoin y tire son
-  dernier Emerald Splash dans l'horloge). Une GHA ailleurs, ou un K.O. par l'arène elle-même,
+  au bout du pont du Caire, par-dessus le bord des toits du Caire dans le château d'eau de
+  l'immeuble voisin (et Kakyoin y tire son dernier Emerald Splash dans l'horloge). Le rouleau
+  compresseur et les châteaux d'eau sont redessinés. Une GHA ailleurs, ou un K.O. par l'arène elle-même,
   fige l'image sous la flèche « To Be Continued ».
 
 ### Corrigé

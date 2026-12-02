@@ -18,13 +18,13 @@ import random
 
 import pygame
 
-from jojo_arena.combat.arena import Obstacle
 from jojo_arena.combat.cutscene import Cutscene
 from jojo_arena.combat.match import Match
 from jojo_arena.combat.rounds import Finish
 from jojo_arena.engine import audio, font
 from jojo_arena.engine.effects import blit_glow, blit_shadow, radial_glow
-from jojo_arena.engine.geometry import Rect, Vec2
+from jojo_arena.engine.geometry import Vec2
+from jojo_arena.stages.cairo_rooftops import CLOCK_FACE, draw_water_tower
 from jojo_arena.ui import sfx, vfx
 from jojo_arena.ui.cutscenes import SCREEN, CutscenePlayer, draw_road_roller
 
@@ -313,67 +313,134 @@ class RoadRollerCrush(FinishScene):
 
 
 class WaterTower(FinishScene):
-    """Thrown into the water tower: the tank bursts and they stay in it, water pouring
-    out. Kakyoin, there, fires his last Emerald Splash into the face of the clock."""
+    """Thrown off the edge of the roof: the picture cuts to the next building, where they
+    come tumbling in and burst the water tower open, and stay in it, water pouring out.
+    Kakyoin, there, fires his last Emerald Splash into the clock across the roofs."""
 
-    IMPACT = 40
-    LAST_SHOT = 96  # Kakyoin's emeralds leave his hand...
-    SHATTER = 140  # ...and break the clock
+    CUT = 30  # off the edge of the roof: the next building
+    IMPACT = 60
+    LAST_SHOT = 112  # Kakyoin's emeralds leave his hand...
+    SHATTER = 152  # ...and break the clock
+    FOOT = (350, 230)  # the water tower stands here on the next roof
+    WIDTH, TANK_H, LEG_H = 84, 52, 62
+    CLOCK = Vec2(97, 72)  # the clock face of the tower across the roofs
+    ROOF = 228  # the top of the next building's roof
 
     def __init__(self, view, match: Match, finish: Finish, seed: int) -> None:
         super().__init__(view, match, finish, seed)
-        tower = self._nearest("water_tower", self.spot)
-        rect = tower.rect if tower is not None else Rect(self.spot.x - 15, self.spot.y - 15, 30, 30)
-        self.tank = Obstacle("water_tower", rect, 1)  # drawn whole, whatever the fight did
-        # The round tank on its legs, as the rooftops draw it.
-        self.vessel = pygame.Rect(round(rect.x) + 1, round(rect.y), round(rect.w) - 2, 18)
-        self.inside = Vec2(self.vessel.centerx, self.vessel.centery + 2)
-        clock = self._nearest("clock_tower", Vec2(0, 0))
-        self.clock = Vec2(clock.rect.center.x, clock.rect.y - 5) if clock is not None else None
+        fx, fy = self.FOOT
+        top = fy - self.LEG_H - self.TANK_H
+        self.hole = pygame.Rect(0, 0, 34, 26)
+        self.hole.center = (fx - 8, top + 32)
         self.kakyoin = self.view.fighter_defs[self.scene.target].id == "kakyoin"
+        self.backdrop = self._build_backdrop()
 
-    def _nearest(self, kind: str, near: Vec2):
-        found = [o for o in self.match.arena.obstacles if o.kind == kind]
-        if not found:
-            return None
-        return min(found, key=lambda o: (o.rect.center - near).length_sq())
+    def _build_backdrop(self) -> pygame.Surface:
+        """The night over Cairo seen from the next roof: the sky, the town far off, the
+        clock tower across the roofs."""
+        sky = pygame.Surface(SCREEN)
+        for y in range(SCREEN[1]):
+            t = y / SCREEN[1]
+            color = (round(14 + 26 * t), round(12 + 18 * t), round(30 + 30 * t))
+            sky.fill(color, (0, y, SCREEN[0], 1))
+        rng = random.Random(5)
+        for _ in range(60):
+            sky.set_at((rng.randrange(SCREEN[0]), rng.randrange(120)), (200, 200, 220))
+        town = (30, 26, 48)
+        x = 0
+        while x < SCREEN[0]:  # the town: flat roofs, a dome, a minaret, lit windows
+            w, h = rng.randint(24, 52), rng.randint(40, 110)
+            sky.fill(town, (x, self.ROOF - h, w, h))
+            if rng.random() < 0.25:
+                pygame.draw.circle(sky, town, (x + w // 2, self.ROOF - h), w // 3)
+            if rng.random() < 0.15:
+                sky.fill(town, (x + w // 2 - 2, self.ROOF - h - 30, 4, 30))
+            for wy in range(self.ROOF - h + 6, self.ROOF - 6, 8):
+                for wx in range(x + 4, x + w - 4, 7):
+                    if rng.random() < 0.18:
+                        sky.fill((255, 210, 120), (wx, wy, 2, 3))
+            x += w + rng.randint(0, 6)
+        # The clock tower: stone, its lit face, the roof of its belfry.
+        tower = pygame.Rect(78, 52, 38, self.ROOF - 52)
+        sky.fill(OUTLINE, tower.inflate(2, 0))
+        sky.fill((96, 86, 84), tower)
+        sky.fill((120, 108, 100), (tower.x + 3, tower.y, 6, tower.h))
+        sky.fill((72, 64, 66), (tower.right - 7, tower.y, 7, tower.h))
+        cap = [(tower.x - 4, tower.y), (tower.centerx, tower.y - 22), (tower.right + 4, tower.y)]
+        pygame.draw.polygon(sky, OUTLINE, cap)
+        pygame.draw.polygon(sky, (70, 60, 66), [(cx, cy + 1) for cx, cy in cap])
+        blit_glow(sky, radial_glow(22, (90, 80, 50)), self.CLOCK)
+        self._draw_clock(sky, broken=False)
+        # The next building's roof, under the water tower.
+        sky.fill((96, 88, 82), (0, self.ROOF, SCREEN[0], SCREEN[1] - self.ROOF))
+        sky.fill((128, 118, 108), (0, self.ROOF, SCREEN[0], 2))
+        sky.fill(OUTLINE, (0, self.ROOF - 1, SCREEN[0], 1))
+        for sx in range(0, SCREEN[0], 32):
+            sky.fill((84, 76, 72), (sx, self.ROOF + 2, 1, SCREEN[1] - self.ROOF))
+        return sky
+
+    def _draw_clock(self, surface: pygame.Surface, broken: bool) -> None:
+        """The clock's face. Whole, it says 5:15, the time on it when Kakyoin died in the
+        manga (JoJo Wiki, "Stardust Crusaders - Episode 46": the OVA moved it to 7:00)."""
+        c = (round(self.CLOCK.x), round(self.CLOCK.y))
+        pygame.draw.circle(surface, OUTLINE, c, 12)
+        if broken:
+            pygame.draw.circle(surface, (40, 44, 52), c, 11)
+            for k in range(7):
+                tip = self.CLOCK + Vec2.from_angle(math.tau * k / 7 + 0.4, 11)
+                pygame.draw.line(surface, GLASS, c, (round(tip.x), round(tip.y)), 1)
+            return
+        pygame.draw.circle(surface, CLOCK_FACE, c, 11)
+        for k in range(12):
+            mark = self.CLOCK + Vec2.from_angle(math.tau * k / 12, 9)
+            surface.set_at((round(mark.x), round(mark.y)), OUTLINE)
+        minute = self.CLOCK + Vec2.from_angle(0.0, 8)  # a quarter past
+        hour = self.CLOCK + Vec2.from_angle(math.radians(157.5 - 90), 5)  # past five
+        pygame.draw.line(surface, OUTLINE, c, (round(minute.x), round(minute.y)), 1)
+        pygame.draw.line(surface, OUTLINE, c, (round(hour.x), round(hour.y)), 2)
 
     def target_spot(self) -> Vec2:
-        return self.inside
+        bounds = self.match.arena.bounds.rect
+        return Vec2(bounds.right + 50, self.v.y - 16)  # off the edge of the roof
 
     def camera(self, f: int) -> tuple[Vec2, int]:
-        if f < self.IMPACT:
-            return super().camera(f)
-        if self.kakyoin and self.clock is not None and f >= self.LAST_SHOT - 10:
-            return Vec2(240, 135), 1  # the whole roof: his hand, the clock across it
-        return self.inside + Vec2(-10, -20), 2
+        if f < self.CUT:
+            ground, lift = self.flight(f)
+            return ground + Vec2(0, -20 - lift), 2
+        return Vec2(240, 135), 1  # the next roof, the whole of it
+
+    def flight(self, f: int) -> tuple[Vec2, float]:
+        t = _ease_out(f / self.CUT)
+        ground = self.v + (self.target_spot() - self.v) * t
+        return ground, math.sin(math.pi * min(1.0, f / self.CUT)) * 30
 
     def cue(self, f: int) -> None:
         fx, words = self.fx, self.world_words
+        hole = Vec2(*self.hole.center)
         if f == self.IMPACT:
-            for i in range(16):
-                push = Vec2.from_angle(math.tau * i / 16, 2.0)
+            for i in range(18):
+                push = Vec2.from_angle(math.tau * i / 18, 2.2)
                 fx.add(
                     vfx.Debris(
-                        self.inside,
-                        Vec2(push.x, push.y * 0.5),
-                        self.rng.uniform(1.0, 3.0),
+                        Vec2(hole.x, self.ROOF),
+                        Vec2(push.x, push.y * 0.4),
+                        self.rng.uniform(2.0, 4.5),
                         2,
-                        WATER_LIGHT,
-                        50,
+                        WATER_LIGHT if i % 3 else TANK,
+                        60,
                     )
                 )
-            fx.add(vfx.Ring(self.inside, WATER_LIGHT, 4.0, 18, 3))
-            words.add(sfx.BAAN, self.inside + Vec2(-46, -26), "ko", 2, 50, 0.2, 2)
-            self.flash, self.shake = 6, 14
+            fx.add(vfx.Ring(hole, WATER_LIGHT, 4.5, 20, 3))
+            words.add(sfx.BAAN, hole + Vec2(-70, -36), "ko", 3, 60, 0.2, 2)
+            self.flash, self.shake = 6, 16
             audio.play("boom")
             audio.play("splat")
-        if not (self.kakyoin and self.clock is not None):
+        if not self.kakyoin:
             return
         if f == self.LAST_SHOT:
-            hand = self.inside + Vec2(-8, -24)
+            hand = hole + Vec2(-10, -12)
             for i in range(9):
-                fx.add(_Emerald(hand, self.clock, i * 3))
+                fx.add(_Emerald(hand, self.CLOCK, i * 3))
             audio.play("whoosh")
         if f == self.SHATTER:
             for i in range(12):
@@ -381,7 +448,7 @@ class WaterTower(FinishScene):
                 color = GLASS if i % 2 else EMERALD
                 fx.add(
                     vfx.Debris(
-                        self.clock + Vec2(0, 22),
+                        self.CLOCK + Vec2(0, 40),
                         Vec2(push.x, push.y * 0.5),
                         self.rng.uniform(1.5, 3.0),
                         2,
@@ -389,59 +456,61 @@ class WaterTower(FinishScene):
                         60,
                     )
                 )
-            fx.add(vfx.Ring(self.clock, EMERALD, 3.0, 20, 2))
-            words.add(sfx.BAKI, self.clock + Vec2(0, -16), "impact", 2, 50, 0.2, 2)
-            self.words.add(sfx.MENACE * 4, Vec2(240, 222), "menace", 2, 80, 0.15, 1)
+            fx.add(vfx.Ring(self.CLOCK, EMERALD, 3.0, 22, 2))
+            words.add(sfx.BAKI, self.CLOCK + Vec2(30, -14), "impact", 2, 60, 0.2, 2)
+            self.words.add(sfx.MENACE * 4, Vec2(240, 250), "menace", 2, 80, 0.15, 1)
             self.shake = 8
             audio.play("hit")
 
     def scene_draw(self, world: pygame.Surface, f: int) -> None:
-        self.draw_winner(world, f)
-        renderer = self.view.renderer
-        renderer.draw_obstacle(world, self.tank)
-        if f < self.IMPACT:
+        if f < self.CUT:
+            # Still on the roof: thrown over its edge.
+            self.draw_winner(world, f)
             ground, lift = self.flight(f)
             image, (ax, ay) = self.loser_image()
             world.blit(image, (round(ground.x) - ax, round(ground.y - lift) - ay))
             return
-        # The tank burst open, the body sunk in it to the waist, the water running out.
-        after = f - self.IMPACT
-        vessel = self.vessel
-        pygame.draw.ellipse(world, OUTLINE, vessel.inflate(-6, -6))  # torn open, dark inside
+        world.blit(self.backdrop, (0, 0))
+        if self.kakyoin and f >= self.SHATTER:
+            self._draw_clock(world, broken=True)
         image, (ax, ay) = self.loser_image()
-        world.blit(image, (round(self.inside.x) - ax, round(self.inside.y) - ay))
-        front = pygame.Rect(vessel.x - 2, vessel.centery, vessel.w + 4, vessel.h)
-        world.set_clip(front)
-        pygame.draw.ellipse(world, OUTLINE, vessel.inflate(2, 2))
-        pygame.draw.ellipse(world, TANK, vessel)
+        if f < self.IMPACT:
+            draw_water_tower(world, self.FOOT, self.WIDTH, self.TANK_H, self.LEG_H)
+            # In from the side, tumbling.
+            t = (f - self.CUT) / (self.IMPACT - self.CUT)
+            start, end = Vec2(-30, 150), Vec2(*self.hole.center)
+            spot = start + (end - start) * t + Vec2(0, -50 * math.sin(math.pi * t))
+            turned = pygame.transform.rotate(image, 90 * ((f // 5) % 4))
+            world.blit(turned, turned.get_rect(center=(round(spot.x), round(spot.y))))
+            return
+        # Burst open: the body sunk in the tank to the waist, the water pouring out.
+        after = f - self.IMPACT
+        draw_water_tower(world, self.FOOT, self.WIDTH, self.TANK_H, self.LEG_H, self.hole)
+        cx, cy = self.hole.center
+        world.blit(image, (cx - ax, cy + 18 - ay))
+        lip = pygame.Rect(0, cy + 2, SCREEN[0], self.FOOT[1] - cy)
+        world.set_clip(lip)
+        draw_water_tower(world, self.FOOT, self.WIDTH, self.TANK_H, self.LEG_H)
         world.set_clip(None)
-        for k in range(0, vessel.w - 2, 4):  # the torn rim
-            x = vessel.x + 1 + k
-            pygame.draw.line(world, OUTLINE, (x, vessel.centery), (x + 2, vessel.centery - 2), 1)
-        for i, side in enumerate((-1, 1, -1)):
-            start = self.inside + Vec2(side * (5 + i * 2), 1 + i * 2)
+        for k in range(self.hole.left + 1, self.hole.right - 2, 4):  # torn metal, bent in
+            pygame.draw.polygon(world, OUTLINE, [(k, cy + 2), (k + 4, cy + 2), (k + 2, cy - 2)])
+        jets = (
+            (Vec2(self.hole.left + 2, cy + 3), -1),
+            (Vec2(self.hole.right - 3, cy + 3), 1),
+            (Vec2(cx, cy + 4), 0),
+            (Vec2(cx + 28, cy + 14), 1),
+        )
+        for start, side in jets:
             points = []
-            for k in range(8):
-                t = k / 7
-                drop = start + Vec2(side * t * 14, t * t * 22 + ((after + k * 2) % 4) * 0.3)
+            for k in range(10):
+                t = k / 9
+                wobble = ((after + k * 3) % 5) * 0.3
+                drop = start + Vec2(side * t * 22 + wobble, t * t * (self.ROOF - start.y))
                 points.append((round(drop.x), round(drop.y)))
             pygame.draw.lines(world, WATER, False, points, 3)
             pygame.draw.lines(world, WATER_LIGHT, False, points[::2], 1)
-        puddle = min(1.0, after / 80)
-        vfx.draw_water_puddle(world, self.inside + Vec2(0, 18), 8 + 14 * puddle, f)
-        if self.kakyoin and self.clock is not None and f >= self.SHATTER:
-            # The clock's face, broken by the last shot: his message.
-            pygame.draw.circle(world, OUTLINE, (round(self.clock.x), round(self.clock.y)), 8)
-            for k in range(6):
-                angle = math.tau * k / 6 + 0.3
-                tip = self.clock + Vec2.from_angle(angle, 7)
-                pygame.draw.line(
-                    world,
-                    GLASS,
-                    (round(self.clock.x), round(self.clock.y)),
-                    (round(tip.x), round(tip.y)),
-                    1,
-                )
+        puddle = min(1.0, after / 90)
+        vfx.draw_water_puddle(world, Vec2(cx, self.ROOF + 6), 10 + 16 * puddle, f)
 
 
 class _Emerald(vfx.Effect):

@@ -197,42 +197,101 @@ class CutscenePlayer:
 
 
 def draw_road_roller(surface: pygame.Surface, foot: Vec2, face_right: bool, crack: float):
-    """A road roller seen from the side, bottom centre at `foot`. Generic heavy machinery,
-    drawn in the game's style: dark outline, three tones, a highlight."""
+    """A road roller seen from the side, bottom centre at `foot`: the steel drum in front
+    under its striped fender, the big rear wheel under the engine, the driver's seat and
+    wheel between them, the exhaust stack. Generic heavy machinery in the game's style:
+    dark outline, three tones, a highlight. `crack`: 0 to 1, how battered it is."""
     x, y = round(foot.x), round(foot.y)
     d = 1 if face_right else -1
     yellow, yellow_dark, yellow_light = (232, 184, 58), (172, 122, 30), (255, 226, 120)
     steel, steel_dark, steel_light = (138, 140, 152), (84, 86, 100), (196, 198, 210)
-    body = pygame.Rect(0, 0, 46, 20)
-    body.midbottom = (x - d * 4, y - 8)
-    cab = pygame.Rect(0, 0, 18, 15)
-    cab.bottomleft = (body.left + 3, body.top) if d > 0 else (body.right - 21, body.top)
-    drum = pygame.Rect(0, 0, 22, 20)
-    drum.midbottom = (x + d * 18, y)
-    wheel = (x - d * 16, y - 8)
-    for rect in (body, cab, drum):
-        pygame.draw.rect(surface, OUTLINE, rect.inflate(2, 2), border_radius=3)
-    pygame.draw.circle(surface, OUTLINE, wheel, 10)
-    pygame.draw.rect(surface, yellow, body, border_radius=2)
-    surface.fill(yellow_dark, (body.x, body.bottom - 6, body.w, 6))
-    surface.fill(yellow_light, (body.x + 2, body.y + 1, body.w - 4, 2))
-    pygame.draw.rect(surface, yellow, cab, border_radius=2)
-    surface.fill((40, 40, 60), cab.inflate(-6, -6))
-    surface.fill(yellow_light, (cab.x + 1, cab.y + 1, cab.w - 2, 1))
-    pygame.draw.rect(surface, steel, drum, border_radius=5)
-    for band in range(drum.x + 3, drum.right - 2, 5):
-        surface.fill(steel_dark, (band, drum.y + 2, 1, drum.h - 4))
-    surface.fill(steel_light, (drum.x + 2, drum.y + 2, drum.w - 4, 2))
-    pygame.draw.circle(surface, (40, 38, 46), wheel, 9)
-    pygame.draw.circle(surface, steel_dark, wheel, 4)
-    surface.fill(OUTLINE, (body.centerx - d * 10 - 1, body.top - 9, 4, 9))
+    rubber, seat = (40, 38, 46), (52, 44, 54)
+
+    def span(a: int, b: int, top: int, bottom: int) -> pygame.Rect:
+        left, right = sorted((x + d * a, x + d * b))
+        return pygame.Rect(left, y + top, right - left, bottom - top)
+
+    # The exhaust stack, behind everything.
+    stack = span(-27, -24, -44, -28)
+    surface.fill(OUTLINE, stack.inflate(2, 2))
+    surface.fill(steel_dark, stack)
+    surface.fill(OUTLINE, (stack.x - 1, stack.y - 2, stack.w + 2, 2))
+    # The engine body, rounded at the back, and the rear wheel under it.
+    body = span(-33, 6, -31, -14)
+    pygame.draw.rect(surface, OUTLINE, body.inflate(2, 2), border_radius=5)
+    pygame.draw.rect(surface, yellow, body, border_radius=4)
+    surface.fill(yellow_dark, (body.x + 1, body.bottom - 5, body.w - 2, 5))
+    surface.fill(yellow_light, (body.x + 3, body.y + 1, body.w - 6, 2))
+    grille = span(-31, -26, -27, -18)
+    surface.fill(OUTLINE, grille)
+    for gx in range(grille.x + 1, grille.right, 2):
+        surface.fill(steel_dark, (gx, grille.y + 1, 1, grille.h - 2))
+    wheel = (x - d * 19, y - 11)
+    pygame.draw.circle(surface, OUTLINE, wheel, 12)
+    pygame.draw.circle(surface, rubber, wheel, 11)
+    for k in range(8):  # the tread
+        angle = math.tau * k / 8
+        tread = (round(wheel[0] + math.cos(angle) * 10), round(wheel[1] + math.sin(angle) * 10))
+        surface.fill(OUTLINE, (tread[0], tread[1], 2, 2))
+    pygame.draw.circle(surface, steel_dark, wheel, 6)
+    pygame.draw.circle(surface, steel, wheel, 4)
+    surface.set_at((wheel[0] - 1, wheel[1] - 1), steel_light)
+    fender = span(-31, -7, -25, -22)  # over the rear wheel
+    surface.fill(OUTLINE, fender.inflate(2, 2))
+    surface.fill(yellow_dark, fender)
+    # The driver's seat and the steering wheel on its column.
+    back = span(-14, -10, -42, -31)
+    surface.fill(OUTLINE, back.inflate(2, 2))
+    surface.fill(seat, back)
+    cushion = span(-14, -5, -34, -31)
+    surface.fill(OUTLINE, cushion.inflate(2, 2))
+    surface.fill(seat, cushion)
+    pygame.draw.line(surface, OUTLINE, (x + d * 2, y - 31), (x + d * -1, y - 39), 2)
+    pygame.draw.ellipse(surface, OUTLINE, span(-5, 3, -42, -38))
+    # The front drum: a steel cylinder seen end on, its hub, its rim.
+    drum = (x + d * 19, y - 13)
+    pygame.draw.circle(surface, OUTLINE, drum, 14)
+    pygame.draw.circle(surface, steel_dark, drum, 13)
+    pygame.draw.circle(surface, steel, (drum[0] - 1, drum[1] - 1), 11)
+    pygame.draw.circle(surface, steel_dark, drum, 8, 1)
+    pygame.draw.circle(surface, OUTLINE, drum, 4)
+    pygame.draw.circle(surface, steel_light, drum, 2)
+    pygame.draw.arc(surface, steel_light, (drum[0] - 11, drum[1] - 11, 20, 20), 1.7, 2.9, 2)
+    # Its yoke: the fork arm down to the axle, and the striped fender over it.
+    arm = [
+        (x + d * 14, y - 27),
+        (x + d * 24, y - 27),
+        (x + d * 21, y - 13),
+        (x + d * 17, y - 13),
+    ]
+    pygame.draw.polygon(surface, OUTLINE, [(px - 1, py) for px, py in arm])
+    pygame.draw.polygon(surface, OUTLINE, [(px + 1, py) for px, py in arm])
+    pygame.draw.polygon(surface, yellow_dark, arm)
+    pygame.draw.line(surface, yellow, (x + d * 16, y - 26), (x + d * 18, y - 15), 1)
+    pygame.draw.circle(surface, OUTLINE, drum, 4)
+    pygame.draw.circle(surface, steel_light, drum, 2)
+    top = span(4, 34, -33, -27)
+    surface.fill(OUTLINE, top.inflate(2, 2))
+    surface.fill(yellow, top)
+    surface.fill(yellow_light, (top.x + 1, top.y, top.w - 2, 1))
+    clip = surface.get_clip()
+    surface.set_clip(top.clip(clip))
+    for k in range(top.x - 6, top.right, 6):  # hazard stripes
+        pygame.draw.line(surface, OUTLINE, (k, top.bottom - 1), (k + 4, top.y + 1), 2)
+    surface.set_clip(clip)
     if crack > 0:
         rng = random.Random(7)
-        for _ in range(round(crack * 9)):
-            sx = rng.randint(body.left + 3, body.right - 3)
-            sy = rng.randint(body.top + 2, body.bottom - 3)
-            ex, ey = sx + rng.randint(-7, 7), sy + rng.randint(-5, 5)
+        for _ in range(round(crack * 12)):
+            area = rng.choice((body, top))
+            sx = rng.randint(area.left + 2, max(area.left + 2, area.right - 3))
+            sy = rng.randint(area.top + 1, max(area.top + 1, area.bottom - 2))
+            ex, ey = sx + rng.randint(-7, 7), sy + rng.randint(-4, 4)
+            ex = min(max(ex, area.left + 1), area.right - 2)  # the crack stays on the metal
+            ey = min(max(ey, area.top + 1), area.bottom - 2)
             pygame.draw.line(surface, OUTLINE, (sx, sy), (ex, ey), 1)
+        for _ in range(round(crack * 4)):  # dents in the drum
+            dx, dy = rng.randint(-8, 8), rng.randint(-8, 8)
+            pygame.draw.circle(surface, steel_dark, (drum[0] + dx, drum[1] + dy), 2)
 
 
 class RoadRoller(CutscenePlayer):
@@ -351,7 +410,7 @@ class RoadRoller(CutscenePlayer):
             foot = v + jitter + Vec2(0, -height)
             crack = max(0.0, (f - 178) / 84) if f >= 178 else 0.0
             draw_road_roller(world, foot, right, crack)
-            top = foot + Vec2(-self.side * 4, -26)
+            top = foot + Vec2(self.side * 18, -33)  # on the fender over the drum
             if f < 262:
                 punch = 1 + (f // 3) % 2 if f >= 178 else 0
                 anim = "light" if f >= 178 else "idle"

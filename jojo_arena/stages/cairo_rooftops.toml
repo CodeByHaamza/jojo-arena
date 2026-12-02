@@ -116,10 +116,13 @@ pos = [240, 254]
 # Wiki, "Noriaki Kakyoin" and "Stardust Crusaders - Episode 46": sent flying into a water
 # tank by The World, "using the last of his strength, Kakyoin fires a final Emerald Splash
 # into a nearby clock tower, destroying it", so that Joseph understands its secret).
+# The water tower it ends in is on the next building, off the roof (the owner's call,
+# 02/12/2026): sent over the east edge, they come down into it. The one on this roof is
+# only part of the scenery.
 [finish]
 look = "water_tower"
-spot = [435, 221]
-cone_deg = 90
+spot = [470, 146]
+cone_deg = 100
 length_s = 4.0
 
 [palette]
