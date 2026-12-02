@@ -412,7 +412,7 @@ part = 3
 name = "ANUBIS"
 kit = "anubis"
 sprite = "anubis/anubis"
-costumes = { khan = "anubis_khan/anubis_khan" }
+costumes = { khan = "anubis_khan/anubis_khan", polnareff = "anubis_polnareff/anubis_polnareff" }
 stand_name = "ANUBIS"
 role = "SABRE QUI APPREND"
 role_en = "THE SWORD THAT LEARNS"
