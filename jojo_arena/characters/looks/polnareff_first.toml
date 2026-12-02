@@ -1,0 +1,66 @@
+# Polnareff as he first appears, against the Crusaders: a costume of looks/polnareff.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Jean Pierre Polnareff, "Costumes": Special Costume A,
+#   origin "initial appearance"; ASBR has it too ("first outfit, Silver Chariot to Strength
+#   arc") (https://jojowiki.com/Eyes_of_Heaven/Jean_Pierre_Polnareff).
+# - The render EOH_Jean_Pierre_Polnareff_Special_A.png: the one-strap top over bare arms,
+#   wristbands, and wide puffed trousers banded across, all in one colour. Tint A green,
+#   tint B purple.
+
+base = "polnareff"
+
+[costume]
+label = "Première tenue"
+label_en = "First outfit"
+source = "Eyes of Heaven et ASBR, costume spécial A : sa première apparition"
+
+[palette]
+top = "#3e6a3a"
+trousers = "#4e7c46"
+band = "#2c4a28"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "tower"
+height = 11
+volume = 7.8
+back_length = 7
+
+[[parts]]
+type = "top"
+material = "top"
+neckline = 4
+strap = "left"
+
+[[parts]]
+type = "stripes"
+material = "band"
+on = ["legs"]
+every = 3
+
+[[parts]]
+type = "earring"
+material = "heart"
+style = "heart"
+
+[[parts]]
+type = "gloves"
+material = "band"
+length = 0.15
+
+[colors.green]
+label = "Vert"
+label_en = "Green"
+source = "Eyes of Heaven, spécial A, couleur A : vert"
+
+[colors.purple]
+label = "Violet"
+label_en = "Purple"
+source = "Eyes of Heaven, spécial A, couleur B : violet"
+
+[colors.purple.palette]
+top = "#6a3e8a"
+trousers = "#8a5aac"
+band = "#4a2a66"
