@@ -230,6 +230,7 @@ part = 2
 name = "STROHEIM"
 kit = "stroheim"
 sprite = "stroheim/stroheim"
+costumes = { cyborg = "stroheim_cyborg/stroheim_cyborg" }
 role = "HUMAIN AUGMENTE - ARTILLERIE"
 role_en = "AUGMENTED HUMAN - ARTILLERY"
 blurb = "Ni onde ni Mode : une mitrailleuse a la place du bras, et des lampes a ultraviolets pour le reste."
