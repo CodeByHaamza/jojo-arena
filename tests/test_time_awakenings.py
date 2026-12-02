@@ -10,6 +10,7 @@ from jojo_arena.combat.kit import AwakeningDef, seconds_to_frames
 
 def awaken(match, fighter):
     fighter.hh = fighter.kit.awakening.hh_cost
+    fighter.stopped_seen_f = fighter.kit.awakening.needs_stopped_time_f  # seen enough of it
     return run(match, fighter.kit.awakening.charge_f + 4, p1=press("power_up"))
 
 
@@ -76,3 +77,18 @@ def test_an_awakening_without_a_stance_or_an_effect_is_refused():
 
     with pytest.raises(ValueError):
         AwakeningDef.from_data({"bars": 1}, 100.0)
+
+
+def test_jotaro_awakens_only_after_being_caught_in_stopped_time():
+    match = make_duel("jotaro_p3", "dio_p3", p1=(150, 100), p2=(260, 100))
+    jotaro, dio = match.fighters
+    awakening = jotaro.kit.awakening
+    assert awakening.needs_stopped_time_f > 0
+    jotaro.hh = awakening.hh_cost
+    assert not jotaro.can_awaken and jotaro.awakening_progress == 0
+    run(match, 20, p2=press("stand"))
+    run(match, 1, p2=press("special"))  # ZA WARUDO
+    run(match, awakening.needs_stopped_time_f + 60)  # its startup, then the stop itself
+    assert jotaro.awakening_progress == 1.0
+    jotaro.hh = awakening.hh_cost
+    assert jotaro.can_awaken  # he has seen it: the same power in himself

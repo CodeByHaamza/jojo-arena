@@ -20,7 +20,7 @@ from jojo_arena.combat.traps import web_layout
 from jojo_arena.engine.effects import blit_glow, blit_shadow, radial_glow
 from jojo_arena.engine.geometry import Vec2
 from jojo_arena.engine.sprites import frame_index
-from jojo_arena.ui import sfx, text, vfx
+from jojo_arena.ui import sfx, sound_pack, text, vfx
 
 SCREEN = (480, 270)
 OUTLINE = (23, 18, 31)
@@ -1346,6 +1346,91 @@ class EsidisiTears(CutscenePlayer):
 # Kars: the Ultimate Thing -------------------------------------------------------------------
 
 
+class JoestarBlood(CutscenePlayer):
+    """DIO has drunk a Joestar's blood and Jonathan's body is his at last: it fits, it
+    truly fits; his heart beats it through him, the clock of The World turns back, and he
+    has never felt so high. Nine seconds of stopped time are his now.
+
+    The lines are those of that scene, as All-Star Battle R voices them: "なじむ 実に！
+    なじむぞ" and "最高に「ハイ！」ってやつだ" (DIO's battle bank, original_06 and _05)."""
+
+    length = 240
+    BEAT = 84  # the first heartbeat of a body that is his now
+    CLOCK = 120  # the clock of stopped time turns, nine strokes
+    HIGH = 168  # "I feel... high!"
+    BLOOD = (196, 24, 40)
+    DEEP = (90, 8, 20)
+    GOLD = (240, 196, 72)
+
+    def camera(self, f):
+        if f < self.BEAT:
+            return self.head(self.scene.user, self.u) + Vec2(0, 4), 4  # on his face
+        if f < self.HIGH:
+            return self.chest(self.scene.user, self.u), 3
+        return self.u + Vec2(0, -16), 2
+
+    def cue(self, f):
+        fx, user = self.fx, self.scene.user
+        chest, head = self.chest(user, self.u), self.head(user, self.u)
+        if f == 1:
+            self.shout(text.DIO_BLOOD_LINE, scale=2, life=70)
+        if f < self.HIGH and f % 3 == 0:
+            # The blood rising into him from below, drop after drop.
+            start = self.u + Vec2(self.rng.uniform(-22, 22), self.rng.uniform(4, 12))
+            rise = Vec2((chest.x - start.x) * 0.03, -self.rng.uniform(0.9, 1.6))
+            fx.add(vfx.Dust(start, rise, 2, 30, self.BLOOD))
+        if f < self.BEAT and f % 10 == 0:
+            self.world_words.menace(head, 1 if (f // 10) % 2 else -1)
+        if f in (self.BEAT, self.BEAT + 14):
+            # Two beats of a heart, his and Jonathan's at once.
+            fx.add(vfx.Flash(chest, 34, self.BLOOD, 10))
+            fx.add(vfx.Ring(chest, self.BLOOD, 3.0, 20, 2))
+            self.world_words.add(sfx.DON, chest + Vec2(0, -16), "impact", 3, 30, 0.25, 2)
+            self.shake = 10
+        if f == self.CLOCK:
+            self.world_words.add(sfx.DODODO, chest + Vec2(0, -26), "menace", 2, 40, 0.2, 2)
+        if f == self.HIGH:
+            sound_pack.say(sound_pack.generic_slot(self.view.fighter_defs[user].id, "awaken"))
+            self.shout(text.DIO_HIGH_LINE, scale=3, life=64)
+            fx.add(vfx.Flash(chest, 100, self.BLOOD, 22))
+            fx.add(vfx.Ring(chest, self.GOLD, 5.0, 32, 3))
+            fx.focus(chest, heavy=True)
+            self.flash, self.shake = 16, 22
+        if f > self.HIGH and f % 10 == 0:
+            fx.add(vfx.Ring(chest, self.BLOOD, 4.0, 26, 2))
+
+    def negative(self, f):
+        return self.HIGH <= f < self.HIGH + 5
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        chest = self.chest(user, self.u)
+        if f < self.HIGH:
+            # The world reddens round him as the blood takes.
+            tint = pygame.Surface(world.get_size(), pygame.SRCALPHA)
+            tint.fill((*self.DEEP, min(110, f)))
+            world.blit(tint, (0, 0))
+        self.body(world, user, self.u, "pose" if f < self.HIGH else "special", 2, right)
+        if self.BEAT <= f < self.HIGH + 30:
+            self._clock(world, chest, f)
+        blit_glow(world, radial_glow(round(10 + min(f, 160) * 0.12), self.DEEP), chest)
+
+    def _clock(self, world, center, f):
+        """The face of stopped time: twelve marks, and one hand turning back, nine
+        strokes in all."""
+        radius = 34
+        pygame.draw.circle(world, self.GOLD, center.as_ints(), radius, 1)
+        for mark in range(12):
+            angle = math.tau * mark / 12
+            a = center + Vec2.from_angle(angle, radius - 4)
+            b = center + Vec2.from_angle(angle, radius)
+            pygame.draw.line(world, self.GOLD, a.as_ints(), b.as_ints(), 1)
+        strokes = min(9, max(0, (f - self.CLOCK) // 5))
+        angle = -math.pi / 2 - math.tau * strokes / 12
+        tip = center + Vec2.from_angle(angle, radius - 6)
+        pygame.draw.line(world, self.BLOOD, center.as_ints(), tip.as_ints(), 2)
+
+
 class UltimateThing(CutscenePlayer):
     """The Red Stone goes into the mask, the mask goes on, the light comes out of him -
     and what stands up afterwards is not a Pillar Man any more. The longest cutscene in
@@ -2550,6 +2635,7 @@ CUTSCENES = {
     "atmospheric_rift": AtmosphericRift,
     "esidisi_tears": EsidisiTears,
     "ultimate_thing": UltimateThing,
+    "joestar_blood": JoestarBlood,
     "light_deluge": LightDeluge,
     "burn_black": BurnBlack,
     "overdrive_beat": OverdriveBeat,

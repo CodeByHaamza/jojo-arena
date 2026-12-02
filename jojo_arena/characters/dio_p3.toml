@@ -376,5 +376,7 @@ needs_fed_on = "joestar"
 time_stop_bonus_s = 4.0
 regen_per_s = 4.0
 flourish = "aura"
+cinematic = "joestar_blood"
+cinematic_s = 4.0
 label = "LE SANG DES JOESTAR"
 label_en = "JOESTAR BLOOD"

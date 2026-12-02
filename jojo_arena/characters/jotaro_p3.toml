@@ -365,10 +365,15 @@ finish_wall_bounce = true
 # Power Up: Star Platinum: The World, found in the fight against DIO. "During the final
 # battle with DIO in Stardust Crusaders, Star Platinum awakens the ability to stop time"
 # (https://jojowiki.com/Star_Platinum, read 01/12/2026; "several seconds", no number). The
-# GDD's short evolution: a pose and a flash, then one more second of stopped time.
+# GDD's short evolution: a pose and a flash, then one more second of stopped time. As in
+# that fight, he finds it inside the opponent's stopped time: the Power Up only opens once
+# he has been caught in it 2 s in all ("Since Star Platinum and The World are similar, DIO
+# suspects that Jotaro may be able to move in the frozen time",
+# https://jojowiki.com/Dio_Brando/History). The owner's choice, 02/12/2026.
 [awakening]
 bars = 1
 charge_s = 0.6
+needs_stopped_time_s = 2.0
 time_stop_bonus_s = 1.0
 flourish = "aura"
 label = "STAR PLATINUM : THE WORLD"

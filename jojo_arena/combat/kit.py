@@ -410,6 +410,7 @@ class AwakeningDef:
     time_stop_bonus_f: int = 0  # every time stop of theirs lasts this much longer
     regen_per_f: float = 0.0  # life closing back, per frame, blood or not
     needs_fed_on: str = ""  # a tag: only once they have drained someone carrying it
+    needs_stopped_time_f: int = 0  # only once caught this long in an opponent's stopped time
     flourish: str = "mask"  # what the view draws as it lands: "mask" or "aura"
 
     @classmethod
@@ -430,6 +431,7 @@ class AwakeningDef:
             time_stop_bonus_f=seconds_to_frames(data.get("time_stop_bonus_s", 0)),
             regen_per_f=data.get("regen_per_s", 0.0) / HZ,
             needs_fed_on=data.get("needs_fed_on", ""),
+            needs_stopped_time_f=seconds_to_frames(data.get("needs_stopped_time_s", 0)),
             flourish=data.get("flourish", "mask"),
         )
 

@@ -75,6 +75,9 @@ def tick_time_stop(match: Match) -> list[Event]:
         stop.fresh = False
         return []
     stop.frames_left -= 1
+    for fighter in match.fighters:
+        if fighter.index not in stop.casters:
+            fighter.stopped_seen_f += 1  # living through someone else's stopped time
     for index, left in stop.allowance.items():
         if left > 0:
             stop.allowance[index] = left - 1

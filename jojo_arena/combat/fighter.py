@@ -152,6 +152,7 @@ class Fighter:
         self.in_sun = False
         self.awakened = False  # the Power Up key was used: there is no going back
         self.fed_on: set[str] = set()  # tags of the bodies it drank from this round
+        self.stopped_seen_f = 0  # steps spent caught in an opponent's stopped time
         self._awake_regen = 0.0  # fraction of a point of life healed by an awakening
         self.sun_f = 0  # frames of sunlight on the skin, with no shade to break it
         self.style = make_style(kit.style, kit.style_params)
@@ -602,7 +603,19 @@ class Fighter:
         return self.awakened and awakening is not None and bool(awakening.stance)
 
     def _fed_enough(self, awakening) -> bool:
-        return not awakening.needs_fed_on or awakening.needs_fed_on in self.fed_on
+        """What the awakening waits for besides the bars: a Joestar's blood drunk, stopped
+        time lived through."""
+        if awakening.needs_fed_on and awakening.needs_fed_on not in self.fed_on:
+            return False
+        return self.awakening_progress >= 1.0
+
+    @property
+    def awakening_progress(self) -> float:
+        """How far the awakening's own gauge has filled, 0 to 1 (1 when it has none)."""
+        awakening = self.kit.awakening
+        if awakening is None or awakening.needs_stopped_time_f <= 0:
+            return 1.0
+        return min(1.0, self.stopped_seen_f / awakening.needs_stopped_time_f)
 
     def drank_from(self, other: Fighter) -> None:
         """Its blood is in this body now (DIO and a Joestar's)."""

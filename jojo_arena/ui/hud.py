@@ -167,6 +167,27 @@ class Hud:
             surface.fill(fdef.color if filled else (50, 46, 62), (px, 26, 5, 5))
 
         self._draw_heart_heat(surface, fighter)
+        self._draw_awakening(surface, fighter)
+
+    def _draw_awakening(self, surface: pygame.Surface, fighter: Fighter) -> None:
+        """The Power Up: its own gauge filling (Jotaro in stopped time), then the word
+        blinking gold once the key would do something. Gone once it is done."""
+        awakening = fighter.kit.awakening
+        if awakening is None or fighter.awakened:
+            return
+        i = fighter.index
+        align = "left" if i == 0 else "right"
+        x = 88 if i == 0 else SCREEN_W - 88
+        y = HH_Y - 11
+        blink = GOLD if (self.tick // 8) % 2 else WHITE
+        color = blink if fighter.can_awaken else (110, 104, 128)
+        font.draw(surface, text.AWAKEN_READY, (x, y), color, align=align)
+        progress = fighter.awakening_progress
+        if progress < 1.0:
+            width = round(26 * progress)
+            bar_x = x if i == 0 else x - width
+            surface.fill(OUTLINE, (x if i == 0 else x - 26, y + 8, 26, 1))
+            surface.fill(GOLD, (bar_x, y + 8, width, 1))
 
     def _life_color(self, fighter: Fighter) -> tuple[int, int, int]:
         if fighter.in_resolve:
