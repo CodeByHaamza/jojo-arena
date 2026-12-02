@@ -2,6 +2,19 @@
 # he fights at range by pumping his own blood out at five hundred degrees, and the
 # hotter it gets the more it costs him. Frames (_f) are at 60 per second.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Esidisi" (https://jojowiki.com/Esidisi): Absorption, Body Manipulation; the Flame (Heat
+#   Control) Modes: Erratic Blaze King (his blood boiled to 500 degrees, run through his
+#   veins as needles) and Erratic Blaze King: Giant Cartwheel Prison (a spinning leap,
+#   veins spiking outward).
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Esidisi): 900 HP, Heat Control;
+#   skills "The Burning King", "To hell with you!", "The Burning King: Wheel of Pain", "I can
+#   read you like a book!", "Blood like lava", "How could youuuuuu!" (a counter); HHA "Think
+#   fast!" (a fire kick); GHA "Burned to a crisp!" (veins hold them, boiling blood bursts).
+# - Ours, and why: the GHA is ASBR's (renamed on 02/12/2026: it was "the tears of Esidisi",
+#   but his weeping is not an attack). The HHA is the manga's Giant Cartwheel Prison (its
+#   fan of veins) rather than ASBR's kick.
+#
 # Nature "pillar_man": the Ripple burns him double, and so does the sun.
 # Style key: Flame Mode. In it his veins open and every blow carries boiling blood -
 # several of those moves take a little of his own life, because that is what they are.
@@ -302,10 +315,10 @@ status_s = 2.0
 # Super moves -----------------------------------------------------------------------------
 
 [moves.hha]
-shout = "ÉBULLITION !"
-shout_en = "BOIL OVER!"
-label = "ÉBULLITION"
-label_en = "BOIL OVER"
+shout = "LA GRANDE ROUE-PRISON !"
+shout_en = "GIANT CARTWHEEL PRISON!"
+label = "ROI DE LA FLAMME FOLLE : LA GRANDE ROUE"
+label_en = "ERRATIC BLAZE KING: GIANT CARTWHEEL PRISON"
 info = "Tout son sang sort d'un coup, en éventail ; invincible au démarrage"
 info_en = "All his blood at once, in a fan; invincible on startup"
 startup_f = 16
@@ -328,12 +341,13 @@ spread_deg = 44
 status = "burn"
 status_s = 2.2
 
-# Great Heat Attack (2 bars): the tears. He weeps, and what falls is boiling.
+# Great Heat Attack (2 bars): ASBR's "Burned to a crisp!" - his veins hold them and his
+# boiling blood bursts over them. And, as in the manga, he weeps.
 [moves.gha]
 shout = "ATCHOUM !"
 shout_en = "ACHOO!"
-label = "LES LARMES D'ESIDISI"
-label_en = "THE TEARS OF ESIDISI"
+label = "RÉDUIT EN CENDRES !"
+label_en = "BURNED TO A CRISP!"
 info = "Une veine crache son sang à 500 degrés jusqu'à lui. Si ça touche : il pleure"
 info_en = "A vein spits his blood at 500 degrees across to him. On hit: he weeps"
 startup_f = 16

@@ -3,6 +3,16 @@
 # Can shoot the rapier's blade (projectile, but disarmed for 2 s).
 # Feel: a fencer and a show-off. The longest strings, the fastest pokes, a proud taunt,
 # and nothing to fall back on when a hit lands on him.
+#
+# Sources, read on 02/12/2026 (review of Parts 1-3):
+# - JoJo Wiki, "Jean Pierre Polnareff" (https://jojowiki.com/Jean_Pierre_Polnareff) and "Silver Chariot"
+#   (https://jojowiki.com/Silver_Chariot): Hora Rush, Armor (off), Sword Launch; stats Power C, Speed A,
+#   Range C, Stamina B, Precision B, Potential C.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Jean_Pierre_Polnareff): 930 HP; Sand
+#   Kick; skills "Start packing for hell!", "Kiss my sword!", "My secret weapon!" (the blade
+#   fired), "You shall be shish kabob!", "Cuts everywhere else!", "Reap as you sow!"; HHA
+#   "Off comes the armor!"; GHA "Seems I intimidate you, non?" (afterimages).
+# - Ours, and why: the Hora Rush, Armor Off, the blade shot and the clones, as in ASBR.
 
 name = "Jean Pierre Polnareff"
 max_hp = 880

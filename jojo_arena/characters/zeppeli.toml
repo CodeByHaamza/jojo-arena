@@ -2,6 +2,18 @@
 # range. Hamon through liquids: spat wine that cuts (Hamon Cutter, or Ripple Cutter). Zoom Punch. Ultimate:
 # Tornado Overdrive. Frames (_f) are at 60 per second; speeds and knockback in px per s.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Will Anthonio Zeppeli" (https://jojowiki.com/Will_Anthonio_Zeppeli): attacks Overdrive, Sendo
+#   Ripple Overdrive, Zoom Punch, Sendo Wave Kick, Ripple Cutter, Sunlight Yellow Overdrive,
+#   Tornado Overdrive; techniques Seated Jump, Life Magnetism Overdrive, Deep Pass Overdrive.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Will_Anthonio_Zeppeli): 950 HP;
+#   skills Ripple Cutter, Sendo Wave Kick, Sunlight Yellow Overdrive, Tornado Overdrive;
+#   Zoom Punch as a command move; HHA "This is Sendo!" (a sliding kick into a shock); GHA
+#   "Ripple of the sun! Sunlight Yellow Overdrive!".
+# - Ours, and why: every move keeps its manga name. The GHA is Tornado Overdrive (an ASBR
+#   skill, his attack on Dio in the manga) rather than ASBR's: Sunlight Yellow Overdrive is
+#   Jonathan's ultimate here, and the spinning dive is his alone.
+#
 # Style key held: Hamon breathing (the gauge fills, he stands still). Moves with a
 # hamon_cost spend it when there is enough, and strike harder; without, they stay plain.
 # Feel: a gentleman who never stays where you hit; light blows, then a cutter from afar.
