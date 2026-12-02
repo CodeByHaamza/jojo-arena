@@ -59,7 +59,8 @@ def load_pack(folder: Path) -> dict[str, list[str]]:
     return {
         "sfx": audio.load_folder(folder / "sfx"),  # each under the effect's own name
         "music": music.load_folder(folder / "music"),
-        "voices": audio.load_folder(folder / "voices", prefix="voices/"),
+        # Hundreds of voices, a few heard per fight: each read the first time it is said.
+        "voices": audio.load_folder(folder / "voices", prefix="voices/", lazy=True),
     }
 
 

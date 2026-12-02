@@ -282,3 +282,36 @@ def test_no_sound_file_is_part_of_the_game():
     recorded = (".ogg", ".wav", ".mp3", ".flac")
     files = [p for p in (ROOT / "jojo_arena").rglob("*") if p.suffix.lower() in recorded]
     assert files == []
+
+
+def test_pack_music_is_streamed_from_its_file_not_decoded_whole(mixer, tmp_path):
+    beep(tmp_path / "menu.wav")
+    player = MusicPlayer({})
+    player.load_folder(tmp_path)
+    assert player._files["menu"] == tmp_path / "menu.wav"  # a path, not a decoded sound
+    player.request("menu")
+    player.tick()
+    assert player._playing == "menu" and player._streaming
+
+
+def test_a_music_file_that_is_not_music_gives_way(mixer, tmp_path):
+    (tmp_path / "menu.ogg").write_bytes(b"this is not music")
+    player = MusicPlayer({})
+    assert player.load_folder(tmp_path) == ["menu"]
+    player.request("menu")
+    player.tick()
+    assert not player.has("menu") and player._playing is None
+
+
+def test_voices_are_read_the_first_time_they_are_said(mixer, tmp_path):
+    (tmp_path / "someone").mkdir()
+    beep(tmp_path / "someone" / "shout.wav")
+    (tmp_path / "someone" / "broken.wav").write_bytes(b"not a sound")
+    player = AudioPlayer()
+    names = player.load_folder(tmp_path, prefix="voices/", lazy=True)
+    assert names == ["voices/someone/broken", "voices/someone/shout"]
+    assert not player._recent  # nothing decoded yet
+    assert player.play("voices/someone/shout") is True
+    assert "voices/someone/shout" in player._recent
+    assert player.play("voices/someone/broken") is False
+    assert not player.has("voices/someone/broken")
