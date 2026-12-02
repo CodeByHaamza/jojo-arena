@@ -127,7 +127,10 @@ def status_tint(fighter: Fighter) -> tuple[int, int, int, int] | None:
 
 
 class FighterView:
-    def __init__(self, fighter_def: FighterDef, loadout: Loadout | None = None) -> None:
+    def __init__(
+        self, fighter_def: FighterDef, loadout: Loadout | None = None, only: tuple[str, ...] = ()
+    ) -> None:
+        """`only`: load just these animations of each sheet (a menu's idle and poses)."""
         self.fighter_def = fighter_def
         self.pounded = False  # under a barrage right now (softer hit flashes)
         # The outfit picked: a costume is another sheet, a colour is that sheet repainted.
@@ -143,6 +146,7 @@ class FighterView:
                 base.with_suffix(".toml"),
                 fighter_def.palette or None,
                 color=loadout.color,
+                only=only,
             )
         self.sprites = sheet or PlaceholderSprites(fighter_def.color)
         # The Stand goes with it: the colour of its own that the fighter's colour names.
@@ -159,18 +163,21 @@ class FighterView:
         for stance, name in fighter_def.body_sprites.items():
             base = SPRITES_DIR / name
             self.bodies[stance] = SheetSprites.load(
-                base.with_suffix(".png"), base.with_suffix(".toml"), fighter_def.palette or None
+                base.with_suffix(".png"),
+                base.with_suffix(".toml"),
+                fighter_def.palette or None,
+                only=only,
             )
         self.throw_f = 0  # frames left of the Stand's throw pose (view only)
         if fighter_def.stand_sprite:
             base = SPRITES_DIR / fighter_def.stand_sprite
             self.stand = SheetSprites.load(
-                base.with_suffix(".png"), base.with_suffix(".toml"), color=stand_color
+                base.with_suffix(".png"), base.with_suffix(".toml"), color=stand_color, only=only
             )
         for stance, sheet in fighter_def.stand_sprites.items():
             base = SPRITES_DIR / sheet
             self.stands[stance] = SheetSprites.load(
-                base.with_suffix(".png"), base.with_suffix(".toml"), color=stand_color
+                base.with_suffix(".png"), base.with_suffix(".toml"), color=stand_color, only=only
             )
         self.stand = self.stand or next(iter(self.stands.values()), None)
         # The poses picked on the select screen (the sheet's first ones by default).

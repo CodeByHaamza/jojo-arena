@@ -99,12 +99,47 @@ class ColorInfo:
 NO_POSES: dict[str, PoseInfo] = {}
 NO_COLORS: dict[str, ColorInfo] = {}
 
-# Sheets already decoded (see SheetSprites.load). A sheet as it is drawn stays for good;
-# a repainted one weighs as much and is asked for far less often (a colour tried on the
-# select screen), so only the last few are kept.
-_LOADED: dict[tuple, SheetSprites] = {}
+# Sheets already decoded (see SheetSprites.load). A whole sheet weighs about 20 MB once
+# decoded (every animation, in every direction): only the last few are kept, those of the
+# fight being played and of the one before. A sheet cut down to a few animations (the
+# menus' idle and poses) weighs a few MB and stays. A repainted one is asked for far less
+# often (a colour tried on the select screen): only the last few too.
+_LOADED: OrderedDict[tuple, SheetSprites] = OrderedDict()
 _REPAINTED: OrderedDict[tuple, SheetSprites] = OrderedDict()
 REPAINTED_KEPT = 8
+WHOLE_KEPT = 12
+
+
+def _keep(key: tuple, sheet: SheetSprites) -> None:
+    """Remember a decoded sheet as drawn; the oldest whole sheets give way."""
+    _LOADED[key] = sheet
+    _LOADED.move_to_end(key)
+    whole = [k for k in _LOADED if not k[-1]]  # k[-1]: the animations it was cut to
+    for old in whole[: max(0, len(whole) - WHOLE_KEPT)]:
+        del _LOADED[old]
+
+
+def _cut(sheet: pygame.Surface, spec_data: dict, only: tuple[str, ...]):
+    """The sheet with only the animations whose names start with one of `only`, packed
+    row after row, and its spec renumbered to match."""
+    width, height = spec_data["frame_size"]
+    directions = len(spec_data["directions"])
+    kept = {
+        name: anim
+        for name, anim in spec_data["anims"].items()
+        if any(name == prefix or name.startswith(prefix + "_") for prefix in only)
+    }
+    if not kept:
+        return sheet, spec_data
+    widest = max(anim["frames"] for anim in kept.values()) * width
+    cut = pygame.Surface((widest, len(kept) * directions * height), pygame.SRCALPHA)
+    cut.fill((0, 0, 0, 0))
+    anims = {}
+    for i, (name, anim) in enumerate(kept.items()):
+        source = pygame.Rect(0, anim["row"] * height, anim["frames"] * width, directions * height)
+        cut.blit(sheet, (0, i * directions * height), source)
+        anims[name] = {**anim, "row": i * directions}
+    return cut, {**spec_data, "anims": anims}
 
 
 class SpriteSet:
@@ -185,10 +220,12 @@ class SheetSprites(SpriteSet):
         spec_path: Path,
         palette: dict[str, list[Color]] | None = None,
         color: str = "",
+        only: tuple[str, ...] = (),
     ) -> SheetSprites | None:
         """Load a sheet, recolored with `palette` and then in the sheet's own colour named
         `color` (a colour it does not have is the sheet as it is). Returns None when the
-        files are missing.
+        files are missing. `only`: keep just the animations named so (and their variants,
+        "pose" keeps "pose_yare_yare"), for a menu that shows nothing else.
 
         A sheet is decoded once and shared: every menu and every fight asks for the same
         ones, and a sheet is only ever read once built. A file changed on disk, another
@@ -205,8 +242,11 @@ class SheetSprites(SpriteSet):
                 sorted((slot, tuple(map(tuple, tones))) for slot, tones in (palette or {}).items())
             ),
             converting,
+            tuple(only),
         )
         plain = _LOADED.get(stamp)
+        if plain is not None:
+            _LOADED.move_to_end(stamp)
         if plain is not None and not plain.colors.get(color, ColorInfo("", "", "", "")).palette:
             return plain  # no such colour, or the one the sheet is drawn in
         key = (*stamp, color)
@@ -228,13 +268,15 @@ class SheetSprites(SpriteSet):
         if not repainted and plain is not None:
             return plain
         sheet = pygame.image.load(str(png_path))
+        if only:
+            sheet, spec_data = _cut(sheet, spec_data, tuple(only))
         if painted:
             sheet = recolor(sheet, spec_data.get("recolor", {}), painted)
         if converting:
             sheet = sheet.convert_alpha()
         loaded = cls(sheet, spec_data)
         if not repainted:
-            _LOADED[stamp] = loaded
+            _keep(stamp, loaded)
             return loaded
         _REPAINTED[key] = loaded
         while len(_REPAINTED) > REPAINTED_KEPT:
