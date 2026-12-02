@@ -1785,9 +1785,7 @@ def stripes(sk: Skeleton, p: dict, look: Look) -> list[Part]:
             ("torso", capsule(*ta, *tb, tr), 30),
         ]
     return [
-        Part(mat, lined(pixels), z=z + 0.01, tone=1)
-        for name, pixels, z in regions
-        if name in on
+        Part(mat, lined(pixels), z=z + 0.01, tone=1) for name, pixels, z in regions if name in on
     ]
 
 
