@@ -60,6 +60,8 @@ class FightCamera:
                 self._focus(at, 1.4, 12, priority=1)
             elif event.kind == "explosion":
                 self._focus(event.pos, 1.35, 14, priority=1)
+            elif event.kind == "collapse":
+                self._focus(event.pos, 1.45, 30, priority=3)
 
     def update(self, match, chest, hidden) -> None:
         camera = self.camera

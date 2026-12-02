@@ -114,6 +114,35 @@ class CairoRooftopsRenderer(CairoNightRenderer):
 
     def draw_floor_details(self, surface: pygame.Surface, arena: Arena) -> None:
         super().draw_floor_details(surface, arena)
+        for obstacle in arena.obstacles:
+            if obstacle.broken and obstacle.fall_at is not None:
+                self._draw_fallen_tower(surface, obstacle)
+
+    def _draw_fallen_tower(self, surface: pygame.Surface, obstacle: Obstacle) -> None:
+        """The clock tower lying where it came down: blocks of stone strewn from its stump
+        to where its top hit the roof, and the clock face, cracked, at the end."""
+        base = obstacle.rect.center
+        top = obstacle.fall_at
+        rng = random.Random(round(base.x) * 13 + round(base.y))
+        stump = _to_pygame(obstacle.rect).inflate(-8, -12)
+        surface.fill(OUTLINE, stump.inflate(2, 2))
+        surface.fill(STONE_DARK, stump)
+        for i in range(9):
+            t = (i + 0.5) / 9
+            spot = base + (top - base) * t
+            w, h = rng.randint(5, 9), rng.randint(4, 6)
+            block = pygame.Rect(0, 0, w, h)
+            block.center = (round(spot.x) + rng.randint(-5, 5), round(spot.y) + rng.randint(-4, 4))
+            surface.fill(OUTLINE, block.inflate(2, 2))
+            surface.fill(STONE if i % 2 else STONE_LIGHT, block)
+            surface.fill(STONE_DARK, (block.x, block.bottom - 1, block.w, 1))
+        face = (round(top.x), round(top.y))
+        pygame.draw.circle(surface, OUTLINE, face, 8)
+        pygame.draw.circle(surface, CLOCK_FACE, face, 7)
+        pygame.draw.line(
+            surface, OUTLINE, (face[0] - 5, face[1] - 3), (face[0] + 4, face[1] + 5), 1
+        )
+        pygame.draw.line(surface, OUTLINE, face, (face[0] - 1, face[1] - 5), 1)
 
     def draw_obstacle(self, surface: pygame.Surface, obstacle: Obstacle) -> None:
         if obstacle.broken:

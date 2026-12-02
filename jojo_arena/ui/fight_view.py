@@ -817,6 +817,18 @@ class FightView:
                 fx.dust(event.pos, 14, 2.4, 4, (120, 110, 104), 26)
                 fx.add(vfx.Ring(event.pos, (255, 220, 160), (event.value or 20) / 6, 16, 2))
                 words.add(sfx.DOGO, event.pos + Vec2(0, -22), "impact", 3, 40, 0.3, 2)
+            elif kind == "crumble":
+                # Beaten down: it groans, cracks run up it, and it starts to lean.
+                self.shake = max(self.shake, 10)
+                fx.dust(event.pos, 10, 1.6, 4, (150, 140, 124), 30)
+                words.add(sfx.MENACE * 4, event.pos + Vec2(0, -40), "menace", 3, 70, 0.25, 2)
+            elif kind == "collapse":
+                self.impact(event.pos, frames=2, punch=6)
+                self.shake = max(self.shake, 18)
+                self.flash = max(self.flash, 6)
+                fx.dust(event.pos, 26, 3.0, 6, (160, 148, 130), 40)
+                fx.add(vfx.Ring(event.pos, (230, 214, 180), (event.value or 30) / 5, 20, 3))
+                words.add(sfx.BOOM, event.pos + Vec2(0, -30), "impact", 3, 60, 0.25, 2)
             elif kind == "lurker_warn":
                 # Heard: the floor where they stood starts to churn.
                 words.add(sfx.MENACE * 3, pos + Vec2(0, -26), "menace", 2, 34, 0.3, 1)
@@ -1481,6 +1493,12 @@ class FightView:
                 vfx.draw_wreck(surface, drop.defn.look, drop.wreck_at, i * 31 + drop.turn)
             if drop.spot is not None:
                 vfx.draw_drop_shadow(surface, drop.spot, drop.defn.radius, drop.warning)
+        for obstacle in match.arena.obstacles:
+            collapse = obstacle.collapse
+            if obstacle.crumbling and collapse is not None and obstacle.fall_at is not None:
+                # Its shadow reaching across the floor as it leans over.
+                warning = 1.0 - obstacle.crumbling / max(1, collapse.delay_f)
+                vfx.draw_drop_shadow(surface, obstacle.fall_at, collapse.radius, warning)
         for lurker in hazards.lurkers:
             if lurker.target is not None:
                 vfx.draw_churning(surface, lurker.target, lurker.warning, self.tick)

@@ -45,6 +45,9 @@ des corrections seules une patch.
   Toutes les 45 secondes, une tempête de sable cache tout ce qui est loin des combattants.
   Quand N'Doul se bat, Geb se cache dans le point d'eau : fais du bruit à côté, et sa griffe
   sort de l'eau là où il t'a entendu. Reste immobile, il te perd.
+- **La tour de l'horloge des toits du Caire s'effondre** (comme dans Eyes of Heaven) : à force
+  de coups, elle tremble, son ombre s'étend, et elle s'abat sur le toit en écrasant qui se
+  trouve dessous, de n'importe quel camp.
 
 ### Corrigé
 

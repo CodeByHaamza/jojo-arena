@@ -6,7 +6,33 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from jojo_arena.combat.hazards import Hazards
+from jojo_arena.combat.rules import HZ
+from jojo_arena.engine.data import seconds_to_frames
 from jojo_arena.engine.geometry import Rect, RoundedRect, Vec2, push_circle_out_of_rect
+
+
+@dataclass(frozen=True)
+class CollapseDef:
+    """A tall prop that does not just break: beaten down, it shakes and crumbles a
+    moment, then comes down across the floor and crushes whoever is under it."""
+
+    delay_f: int  # it crumbles this long before it falls (its shadow warns)
+    reach: float  # how far toward the middle of the arena the top of it lands
+    radius: float  # how wide the crash
+    damage: int
+    hitstun_f: int
+    knockback: float  # px/frame, away from where it lands
+
+    @classmethod
+    def from_data(cls, data: dict) -> CollapseDef:
+        return cls(
+            delay_f=seconds_to_frames(data["delay_s"]),
+            reach=data["reach"],
+            radius=data["radius"],
+            damage=data["damage"],
+            hitstun_f=data["hitstun_f"],
+            knockback=data.get("knockback", 0) / HZ,
+        )
 
 
 @dataclass
@@ -24,6 +50,9 @@ class Obstacle:
     respawn_left: int = 0
     carried_by: int | None = None  # index of the fighter holding it over their head
     flying: bool = False  # thrown: a projectile carries it
+    collapse: CollapseDef | None = None  # beaten down, it falls across the floor
+    crumbling: int = 0  # steps before it falls, once beaten down
+    fall_at: Vec2 | None = None  # where it comes down (marked when it starts to crumble)
 
     FLASH_FRAMES = 8
 
@@ -36,6 +65,8 @@ class Obstacle:
     def tick(self) -> None:
         if self.flash:
             self.flash -= 1
+        if self.crumbling:
+            self.flash = max(self.flash, 2)  # it shakes the whole time it crumbles
         if self.broken and self.respawn_f and self.respawn_left > 0:
             self.respawn_left -= 1
 
@@ -66,13 +97,17 @@ class Obstacle:
         return self.max_hp > 0
 
     def damage(self, amount: float) -> bool:
-        """Apply damage; return True only on the hit that breaks it."""
-        if self.broken or not self.breakable:
+        """Apply damage; return True only on the hit that breaks it. One that
+        collapses stays up, crumbling, until it falls (the match brings it down)."""
+        if self.broken or self.crumbling or not self.breakable:
             return False
         self.flash = self.FLASH_FRAMES
         self.hp = max(0, self.hp - round(amount))
         if self.hp == 0:
-            self.shatter()
+            if self.collapse is not None:
+                self.crumbling = max(1, self.collapse.delay_f)
+            else:
+                self.shatter()
             return True
         return False
 

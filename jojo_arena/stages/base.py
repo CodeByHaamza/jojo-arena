@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from jojo_arena.combat.arena import Arena, Obstacle
+from jojo_arena.combat.arena import Arena, CollapseDef, Obstacle
 from jojo_arena.combat.hazards import (
     DropDef,
     ExitDef,
@@ -33,6 +33,7 @@ class PropDef:
     throwable: bool = False
     throw_damage: int = 0
     respawn_f: int = 0
+    collapse: CollapseDef | None = None  # a tall prop that falls when beaten down
 
 
 SUN_MODES = ("off", "dawn", "day")  # no sun / dawn late in the round / full daylight
@@ -142,6 +143,7 @@ class StageDef:
                 throwable=p.throwable,
                 throw_damage=p.throw_damage,
                 respawn_f=p.respawn_f,
+                collapse=p.collapse,
             )
             for p in self.props
         ]
@@ -194,6 +196,7 @@ def load_stage_def(path: Path, stage_id: str) -> StageDef:
                 throwable=kind.get("throwable", False),
                 throw_damage=kind.get("throw_damage", 0),
                 respawn_f=seconds_to_frames(kind.get("respawn_s", 0)),
+                collapse=CollapseDef.from_data(kind["collapse"]) if "collapse" in kind else None,
             )
         )
     sun = data.get("sun", {})

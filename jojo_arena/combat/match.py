@@ -191,6 +191,7 @@ class Match:
         events += self._apply_sunlight()
         events += self._apply_statuses()
         events += self._update_hazards()
+        events += self._update_collapses()
         events += self._update_awakenings()
         for fighter in self.fighters:
             if not fighter.frozen:
@@ -946,6 +947,43 @@ class Match:
             events += self._update_roamer(roamer)
         for lurker in hazards.lurkers:
             events += self._update_lurker(lurker)
+        return events
+
+    def _update_collapses(self) -> list[Event]:
+        """Tall props beaten down: they crumble a moment, then fall toward the middle of
+        the arena and crush whoever is under them, whichever side they are on. Stopped
+        time holds them up too."""
+        if self.time_stop is not None:
+            return []
+        events: list[Event] = []
+        middle = self.arena.bounds.rect.center
+        for obstacle in self.arena.obstacles:
+            if not obstacle.crumbling or obstacle.collapse is None:
+                continue
+            defn = obstacle.collapse
+            base = obstacle.rect.center
+            if obstacle.fall_at is None:
+                inward = middle - base
+                inward = inward.normalized() if inward.length_sq() > 1e-6 else Vec2(1, 0)
+                obstacle.fall_at = base + inward * defn.reach
+                events.append(Event("crumble", base, None, defn.radius))
+            obstacle.crumbling -= 1
+            if obstacle.crumbling > 0:
+                continue
+            spot = obstacle.fall_at
+            obstacle.shatter()
+            events.append(Event("collapse", spot.copy(), None, defn.radius))
+            reach = defn.radius + self.rules.hurt_radius
+            for fighter in self.fighters:
+                if not fighter.alive or fighter.invincible:
+                    continue
+                away = fighter.pos - spot
+                if away.length_sq() > reach * reach:
+                    continue
+                push = away.normalized() if away.length_sq() > 1e-6 else Vec2(1, 0)
+                events += self._hazard_hit(
+                    fighter, defn.damage, defn.hitstun_f, push * defn.knockback
+                )
         return events
 
     def _update_lurker(self, lurker) -> list[Event]:
