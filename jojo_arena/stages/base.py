@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from jojo_arena.combat.arena import Arena, CollapseDef, Obstacle
+from jojo_arena.combat.arena import Arena, CollapseDef, FinishDef, Obstacle
 from jojo_arena.combat.hazards import (
     DropDef,
     ExitDef,
@@ -116,6 +116,7 @@ class StageDef:
     roamers: tuple[RoamerDef, ...] = ()  # events: what walks the arena on its own
     lurkers: tuple[LurkerDef, ...] = ()  # events: what hides in it, for one side
     outdoors: bool = False  # no roof: the sun, once up, is everywhere
+    finish: FinishDef | None = None  # its Situation Finish (always there)
     weather: tuple[WeatherDef, ...] = ()  # events: what the sky does now and then (seen only)
 
     @property
@@ -170,6 +171,7 @@ class StageDef:
             ),
             name=self.id,
             weather=self.weather if events else (),
+            finish=self.finish,
             elsewhere=lambda stage_id: _load(stage_id).build_arena(options),
         )
 
@@ -235,6 +237,7 @@ def load_stage_def(path: Path, stage_id: str) -> StageDef:
         exits=parse_exits(data),
         roamers=parse_roamers(data),
         lurkers=parse_lurkers(data),
+        finish=FinishDef.from_data(data["finish"]) if "finish" in data else None,
         outdoors=data.get("outdoors", False),
         weather=tuple(WeatherDef.from_data(w) for w in data.get("weather", [])),
     )

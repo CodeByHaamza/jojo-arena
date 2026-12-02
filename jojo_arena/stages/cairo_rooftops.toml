@@ -104,6 +104,24 @@ pos = [380, 37]
 [[lanterns]]
 pos = [240, 254]
 
+# Situation Finish (read on 02/12/2026): JoJo Wiki, Eyes of Heaven stage data: "The defeated
+# combatant is sent crashing into a water tower, recreating Kakyoin's death scene as their
+# body remains there for the rest of the match. If Kakyoin himself is the combatant in
+# question, the manga panel showing his death briefly appears on-screen." All-Star Battle
+# R has it too, in its Cairo street (TheGamer, "Every Dramatic Finish"): aimed "toward the
+# water tower". Its trigger is All-Star Battle R's: an ultimate that wins the fight, aimed
+# at it.
+# No manga panel here (we show no page of the manga): for Kakyoin, his last Emerald Splash
+# goes into the clock tower's face instead, the message he left about The World (JoJo
+# Wiki, "Noriaki Kakyoin" and "Stardust Crusaders - Episode 46": sent flying into a water
+# tank by The World, "using the last of his strength, Kakyoin fires a final Emerald Splash
+# into a nearby clock tower, destroying it", so that Joseph understands its secret).
+[finish]
+look = "water_tower"
+spot = [435, 221]
+cone_deg = 90
+length_s = 4.0
+
 [palette]
 frame = [18, 16, 30]
 frame_dark = [10, 9, 20]

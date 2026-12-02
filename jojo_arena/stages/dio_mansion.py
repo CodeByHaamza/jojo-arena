@@ -87,11 +87,33 @@ class DioMansionRenderer(JoestarMansionRenderer):
         for rect in self.window_rects():
             self._draw_window(frame, rect, pal["glass_day"])
             self._draw_drapes(frame, rect)
+        self._draw_wall_hole(frame)
         frame.fill(pal["frame_dark"], (0, 252, width, 18))
         frame.set_colorkey(HOLE)
         bounds = self.stage.bounds
         pygame.draw.rect(frame, HOLE, _to_pygame(bounds.rect), border_radius=int(bounds.radius))
         return frame
+
+    def _draw_wall_hole(self, surface: pygame.Surface) -> None:
+        """The opening torn in the north wall (its Situation Finish throws the loser out
+        through it): broken brick round a hole full of broad daylight."""
+        finish = self.stage.finish
+        if finish is None or finish.look != "wall_hole":
+            return
+        center = (round(finish.spot.x), 18)
+        hole = pygame.Rect(0, 0, 26, 24)
+        hole.center = center
+        pygame.draw.ellipse(surface, OUTLINE, hole.inflate(4, 2))
+        pygame.draw.ellipse(surface, (150, 80, 58), hole.inflate(2, 0))
+        pygame.draw.ellipse(surface, (255, 244, 214), hole.inflate(-4, -4))
+        pygame.draw.ellipse(surface, (190, 220, 240), hole.inflate(-10, -14).move(0, -4))
+        for dx, dy in ((-11, -6), (9, -8), (12, 4), (-10, 7), (2, 11)):  # jagged bricks
+            surface.fill((150, 80, 58), (center[0] + dx - 2, center[1] + dy - 1, 4, 3))
+            surface.fill(OUTLINE, (center[0] + dx - 2, center[1] + dy + 2, 4, 1))
+        for angle, length in ((0.4, 9), (2.6, 8), (4.1, 7), (5.3, 10)):  # cracks
+            start = (center[0] + math.cos(angle) * 14, center[1] + math.sin(angle) * 12)
+            end = (start[0] + math.cos(angle) * length, start[1] + math.sin(angle) * length)
+            pygame.draw.line(surface, OUTLINE, start, end, 1)
 
     def _draw_drapes(self, surface: pygame.Surface, rect: pygame.Rect) -> None:
         """The curtain drawn across the window, as it hangs on the wall above the floor."""

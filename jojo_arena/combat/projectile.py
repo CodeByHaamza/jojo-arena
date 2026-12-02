@@ -37,6 +37,7 @@ class Projectile:
     bounced: int = 0  # walls it has come off so far
     spent: bool = False  # a boomerang that already hit: it only flies back now
     boost: float = 1.0  # damage multiplier of that move
+    ultimate: str = ""  # "hha" or "gha" when an ultimate fired it
     phase: float = 0.0  # where in its swing a weaving shot starts (one per shot of a volley)
     age: int = 0  # steps it has flown
     swing: float = 0.0  # how far off its course its weave has it now (radians)

@@ -25,6 +25,7 @@ from jojo_arena.stages import load_stage
 from jojo_arena.stages.base import StageOptions
 from jojo_arena.ui import sound_pack, text
 from jojo_arena.ui.fight_view import FightView
+from jojo_arena.ui.finishes import ToBeContinued, make_finish
 from jojo_arena.ui.hud import Hud
 from jojo_arena.ui.labels import action_label, menu_key
 from jojo_arena.ui.loadout import random_loadout, settle
@@ -207,6 +208,10 @@ class FightScene(Scene):
         self.pause_menu = None
         self.result_menu = None
         self.replay = Replay(self.replay_meta())
+        self.finish_scene = None  # the Situation Finish being played
+        self.tbc: ToBeContinued | None = None  # the frozen "To Be Continued" picture
+        if hasattr(self, "view"):
+            self.view.absent.clear()
 
     # Update -----------------------------------------------------------------------------
 
@@ -247,6 +252,7 @@ class FightScene(Scene):
         self.view.on_events(events, self.rounds.match)
         self.hud.on_events(events, self.rounds)
         self.view.update(self.rounds.match)
+        self._update_finish()
         self.hud.update(self.rounds)
         won = self.rounds.phase == Phase.MATCH_OVER and self.rounds.phase_f >= WINNER_POSE_AFTER_F
         for side, fighter_view in enumerate(self.view.fighter_views):
@@ -266,6 +272,57 @@ class FightScene(Scene):
             else:
                 self.save_replay()
                 self.result_menu = Menu(self._result_items())
+
+    # The fight ends in style ------------------------------------------------------------
+
+    def _finish_f(self) -> int | None:
+        """Frames into the way the fight ends, while it plays (None the rest of the time)."""
+        rounds = self.rounds
+        finish = getattr(rounds, "finish", None)  # training rounds never end in style
+        if finish is None or rounds.phase != Phase.ROUND_OVER:
+            return None
+        f = rounds.phase_f - finish.start_f
+        return f if f >= 0 else None
+
+    def _update_finish(self) -> None:
+        f = self._finish_f()
+        if f is None:
+            self.finish_scene, self.tbc = None, None
+            return
+        finish = self.rounds.finish
+        self.view.director.reset()  # the scene frames itself; the freeze is the whole picture
+        if f < finish.length_f:
+            if self.finish_scene is None:
+                seed = self.rounds.round_number
+                self.finish_scene = make_finish(self.view, self.rounds.match, finish, seed)
+                if self.finish_scene is not None:
+                    self.view.absent.add(finish.loser)  # thrown out of the fight
+            if self.finish_scene is not None:
+                self.finish_scene.update(f + 1)
+        elif self.tbc is not None:
+            self.tbc.update()
+
+    def _draw_finish(self, world: pygame.Surface) -> bool:
+        """Draw the Situation Finish, or the frozen picture under "To Be Continued".
+        False when neither is on (the fight is drawn as usual)."""
+        f = self._finish_f()
+        if f is None:
+            return False
+        finish = self.rounds.finish
+        if f < finish.length_f:
+            if self.finish_scene is None:
+                return False
+            self.finish_scene.draw(world)
+            return True
+        if self.tbc is None:
+            # The last picture, frozen: the end of the scene, or the knockout itself.
+            if self.finish_scene is not None:
+                self.finish_scene.draw(world)
+            else:
+                self.view.draw(world, self.rounds.match)
+            self.tbc = ToBeContinued(world)
+        self.tbc.draw(world)
+        return True
 
     def _update_entrance(self) -> bool:
         """Play the entrance, once, before the first round. True while it is on."""
@@ -443,11 +500,14 @@ class FightScene(Scene):
         display = self.ctx.display
         display.camera = self.view.director.camera
         world, surface = surface, display.begin_overlay()
-        self.view.draw(world, self.rounds.match)
+        finishing = self._draw_finish(world)
+        if not finishing:
+            self.view.draw(world, self.rounds.match)
         self._draw_winner_moment(world)
         menus_open = self.pause_menu is not None or self.move_list is not None
         announcing = not menus_open and self.entrance is None and not self._winner_has_the_screen()
-        self.hud.draw(surface, self.rounds, announcements=announcing)
+        if not finishing:
+            self.hud.draw(surface, self.rounds, announcements=announcing)
         if self.entrance is not None:
             self.entrance.draw(surface, self.fighter_defs)
         if not menus_open and self.rounds.match.cutscene is None:

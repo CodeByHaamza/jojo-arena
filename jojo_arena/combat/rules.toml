@@ -53,6 +53,7 @@ timer_s = 99
 intro_s = 2.0                 # "ROUND 1" then "FIGHT!", nobody can move
 outro_s = 3.0                 # KO / time up shown before the next round
 ko_slowmo_s = 1.0             # the knockout plays in slow motion
+tbc_hold_s = 2.5              # a fight won in style freezes under "To Be Continued"
 sudden_death_hp = 1           # tie for the win: both start with this much life, no timer
 carry_heart_heat = true       # the Heart Heat gauge is kept from one round to the next
 

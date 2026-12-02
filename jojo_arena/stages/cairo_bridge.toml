@@ -4,7 +4,7 @@
 # - JoJo Wiki, stage template of All-Star Battle (R) ★ "Cairo Bridge" (Cairo Overpass,
 #   All-Star Battle R only): its Stage Gimmick, "DIO briefly halts time, then hurls a
 #   volley of knives at the fighters. It doesn't occur if DIO is a combatant." Its
-#   Situation Finish (a road roller on the loser, near a burning car) is not in yet.
+#   Situation Finish (a road roller on the loser, near a burning car) is below.
 # - JoJo Wiki, Eyes of Heaven ★ Cairo Overpass: the bridge where Jotaro beats DIO; a
 #   section of it is destroyed, and an overturned oil tanker blocks the other side.
 # Coordinates are internal pixels (screen is 480 x 270). Rects are [x, y, width, height].
@@ -93,6 +93,18 @@ pos = [180, 234]
 
 [[lanterns]]
 pos = [300, 234]
+
+# Situation Finish (read on 02/12/2026), TheGamer, "JoJo's Bizarre Adventure: All-Star Battle R - Every Dramatic Finish"
+# (https://www.thegamer.com/jojos-bizarre-adventure-asbr-dramatic-finish-easter-eggs-secret-finishing-moves/):
+# a Dramatic Finish plays when "the match-determining round" is won "with a Heart Heat Attack
+# or Great Heart Attack" and "the finishing attack must face a specific direction".
+# Here: "a steamroller crushes the loser. However, you will not see the moment of the
+# blow" - aimed "toward the end of the bridge with the burning car" (west, here).
+[finish]
+look = "road_roller"
+spot = [16, 150]
+cone_deg = 100
+length_s = 3.6
 
 [palette]
 frame = [14, 18, 34]

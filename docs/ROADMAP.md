@@ -34,10 +34,11 @@ faites et fusionnées dans `develop` ; **on reprend à l'étape 3**.
      Vanilla Ice, Hol Horse, Mariah et Pet Shop n'ont aucun costume dans ASBR ni EoH.
 4. [ ] **Partie 3**, dans l'ordre de [PARTIE3.md](PARTIE3.md) : ~~Joseph âgé~~ (fait le
    15/11/2026, avant les costumes, à la demande du propriétaire), ~~le manoir de
-   DIO (Nukesaku, rideaux)~~ (fait le 17/11/2026 ; reste sa sortie par le trou du mur), ~~Vanilla Ice~~, ~~Hol Horse (et J. Geil)~~, ~~Mariah~~, ~~N'Doul~~, ~~Anubis (exclusif)~~, ~~Iggy~~, ~~Pet Shop~~ (faits le 17/11/2026),
+   DIO (Nukesaku, rideaux)~~ (fait le 17/11/2026 ; sa sortie par le trou du mur le 02/12/2026), ~~Vanilla Ice~~, ~~Hol Horse (et J. Geil)~~, ~~Mariah~~, ~~N'Doul~~, ~~Anubis (exclusif)~~, ~~Iggy~~, ~~Pet Shop~~ (faits le 17/11/2026),
    ~~le désert~~ (fait le 02/12/2026), ~~les éveils de Jotaro et DIO~~ (faits le
-   01/12/2026). Reste : les Situation Finishes (sortie par le trou du mur du manoir, le
-   rouleau compresseur du pont du Caire), l'horloge qui s'effondre sur les toits. Chaque perso arrive
+   01/12/2026), ~~les Situation Finishes (trou du mur du manoir, rouleau compresseur du
+   pont, château d'eau des toits)~~ et ~~l'horloge qui s'effondre~~ (faits le 02/12/2026).
+   Chaque perso arrive
    avec ses poses, ses costumes et ses sons.
 5. [ ] **Sons** : bruitages réels sous licence CC0 (Kenney, OpenGameArt) avec crédits, et
    un pack de voix **local**, hors du dépôt et ignoré par git (jamais de voix de l'anime

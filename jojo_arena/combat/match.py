@@ -15,7 +15,7 @@ from jojo_arena.combat.arena import Arena, Cage
 from jojo_arena.combat.clash import Clash
 from jojo_arena.combat.cutscene import Cutscene
 from jojo_arena.combat.events import Event
-from jojo_arena.combat.fighter import Attack, Fighter, State
+from jojo_arena.combat.fighter import SUPER_MOVES, Attack, Fighter, State
 from jojo_arena.combat.kit import ATTACK_SLOTS, Kit, MoveDef, ProjectileDef
 from jojo_arena.combat.projectile import GOLDEN_ANGLE, Projectile
 from jojo_arena.combat.rules import Rules, per_frame
@@ -49,6 +49,18 @@ class Strike:
     bonus_status: str = ""  # hits harder for each level of this status on the defender
     bonus_per_level: float = 0.0
     blow: str = ""  # which blow it is (stance and move of a melee strike), to be learned
+    ultimate: str = ""  # "hha" or "gha": the ultimate it belongs to
+
+
+@dataclass(frozen=True)
+class KoBlow:
+    """What knocked a fighter out, for the way the fight ends: an ultimate ("hha",
+    "gha"), the arena itself ("arena"), or anything else (""), and which way it sent
+    them."""
+
+    loser: int
+    by: str
+    push: Vec2
 
 
 class Match:
@@ -76,11 +88,20 @@ class Match:
         self.time_stop: interactions.TimeStop | None = None
         self.time_stops_endured = [0, 0]  # per fighter, for the time stopper rule
         self.heard: list[Vec2 | None] = [None, None]  # where each was last heard (by ear)
+        self.ko_blow: KoBlow | None = None  # the first knockout of the round
         self.tick = 0
         self.dawn_announced = False
 
     def opponent(self, fighter: Fighter) -> Fighter:
         return self.fighters[1 - fighter.index]
+
+    def _ko(self, fighter: Fighter, by: str = "", push: Vec2 | None = None) -> Event:
+        """The event of `fighter` going down. The first knockout of the round is
+        remembered: what did it, and which way it sent them."""
+        if self.ko_blow is None:
+            way = push if push is not None else fighter.velocity
+            self.ko_blow = KoBlow(fighter.index, by, way.copy())
+        return Event("ko", fighter.pos.copy(), fighter.index)
 
     # What makes a sound: a body that walks, dashes, strikes, is struck or is locked in a
     # clash. One that stands still or only guards is silent.
@@ -303,6 +324,7 @@ class Match:
                     projectile.key = (fighter.index, attack.serial)
                     projectile.hamon = attack.hamon or defn.hamon
                     projectile.boost = attack.boost
+                    projectile.ultimate = move.name if move.name in SUPER_MOVES else ""
                 self.projectiles += volley
                 if move.disarm_f:
                     fighter.disarmed_f = move.disarm_f
@@ -431,6 +453,7 @@ class Match:
             source=blast.pos,
             where=target.pos,
             key=projectile.key,
+            ultimate=projectile.ultimate,
             hamon=projectile.hamon,
             status=defn.status,
             status_f=defn.status_f,
@@ -538,6 +561,7 @@ class Match:
                 source=projectile.pos - projectile.velocity * 4,
                 where=projectile.pos,
                 key=projectile.key,
+                ultimate=projectile.ultimate,
                 hamon=projectile.hamon,
                 status=defn.status,
                 status_f=defn.status_f,
@@ -615,6 +639,7 @@ class Match:
                 status_f=move.status_f,
                 key=(attacker.index, attack.serial),
                 super_move=move.name in ("hha", "gha"),
+                ultimate=move.name if move.name in SUPER_MOVES else "",
                 bonus_status=move.bonus_status,
                 bonus_per_level=move.bonus_per_level,
                 blow=f"{attacker.stance}/{move.name}",
@@ -849,7 +874,7 @@ class Match:
                 user.drank_from(host)
                 events.append(Event("drain", host.pos, host.index, bite))
                 if alive and not host.alive:
-                    events.append(Event("ko", host.pos, host.index))
+                    events.append(self._ko(host))
             if user.inside_f <= 0 or not host.alive or not user.alive:
                 events += self._expel(user, host)
         return events
@@ -875,7 +900,7 @@ class Match:
             user.hurt(burn)
             events.append(Event("hamon", user.pos, user.index, 1 if weak else 0))
             if alive and not user.alive:
-                events.append(Event("ko", user.pos, user.index))
+                events.append(self._ko(user))
         user.expelled_by_hamon = False
         if host.alive:
             host.stun_f = self.rules.expel_stun_f
@@ -923,7 +948,7 @@ class Match:
                     fighter.leave_the_sun()
                 continue
             if fighter.burn_in_sun():
-                events.append(Event("ko", fighter.pos, fighter.index))
+                events.append(self._ko(fighter, "arena"))
             if self.tick % 10 == 0:
                 events.append(Event("sunburn", fighter.pos, fighter.index, int(fighter.blood == 0)))
         return events
@@ -1201,7 +1226,7 @@ class Match:
         fighter.take_hit(damage, hitstun_f, knock, True)
         events = [Event("hit", fighter.pos.copy(), fighter.index, damage)]
         if alive and not fighter.alive:
-            events.append(Event("ko", fighter.pos.copy(), fighter.index))
+            events.append(self._ko(fighter, "arena", knock))
         return events
 
     def _apply_statuses(self) -> list[Event]:
@@ -1216,7 +1241,7 @@ class Match:
                 alive = fighter.alive
                 fighter.hurt(hurt)
                 if alive and not fighter.alive:
-                    events.append(Event("ko", fighter.pos, fighter.index))
+                    events.append(self._ko(fighter))
             if self.rules.status_tick_f and self.tick % self.rules.status_tick_f == 0:
                 # A beat for the view and the sound: what it is doing is read off the
                 # fighter, so one event is enough however many statuses are on him.
@@ -1288,6 +1313,7 @@ class Match:
                 drain=move.finish_drain,
                 key=(user.index, scene.serial),
                 super_move=True,
+                ultimate=move.name if move.name in SUPER_MOVES else "",
                 hamon=move.hamon,
                 status=move.status,
                 status_f=move.status_f,
@@ -1413,7 +1439,7 @@ class Match:
             Event("hit", clash.pos, loser.index, damage),
         ]
         if loser.state == State.KO:
-            events.append(Event("ko", loser.pos, loser.index))
+            events.append(self._ko(loser))
         return events
 
     # Resolving one strike -----------------------------------------------------------------
@@ -1499,7 +1525,7 @@ class Match:
             events = [Event("guard_break" if broke else "block", strike.where, defender.index)]
             events += sparks
             if defender.state == State.KO:
-                events.append(Event("ko", defender.pos, defender.index))
+                events.append(self._ko(defender, strike.ultimate, strike.knockback))
             return True, events
         damage = round(damage * self._combo_scale(defender, strike))
         armored = defender.take_hit(damage, strike.hitstun_f, strike.knockback, strike.wall_bounce)
@@ -1536,7 +1562,7 @@ class Match:
                 Event("drain", attacker.pos, attacker.index, round(damage * strike.drain))
             )
         if defender.state == State.KO:
-            events.append(Event("ko", defender.pos, defender.index))
+            events.append(self._ko(defender, strike.ultimate, strike.knockback))
         return True, events
 
 

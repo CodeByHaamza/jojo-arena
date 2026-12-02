@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -33,6 +34,37 @@ class CollapseDef:
             hitstun_f=data["hitstun_f"],
             knockback=data.get("knockback", 0) / HZ,
         )
+
+
+@dataclass(frozen=True)
+class FinishDef:
+    """A Situation Finish: when the blow that wins the whole fight is an ultimate that
+    sends the loser toward this spot of the arena, the fight ends with them thrown into
+    it, and the view plays the scene named by `look` for `length_f` frames."""
+
+    spot: Vec2
+    cone_deg: float  # how wide the aim may be, around the line to the spot
+    look: str
+    length_f: int
+
+    @classmethod
+    def from_data(cls, data: dict) -> FinishDef:
+        return cls(
+            spot=Vec2(*data["spot"]),
+            cone_deg=data.get("cone_deg", 90),
+            look=data["look"],
+            length_f=seconds_to_frames(data["length_s"]),
+        )
+
+    def aimed(self, pos: Vec2, push: Vec2) -> bool:
+        """Does a blow sending a body at `pos` along `push` send it toward the spot?"""
+        toward = self.spot - pos
+        if toward.length_sq() < 1e-6:
+            return True  # already there
+        if push.length_sq() < 1e-6:
+            return False
+        cos = push.normalized().dot(toward.normalized())
+        return cos >= math.cos(math.radians(self.cone_deg / 2))
 
 
 @dataclass
@@ -141,6 +173,7 @@ class Arena:
     # Weather that comes and goes (a sandstorm): seen by the players, never simulated.
     # Each item answers `active(tick)` and `strength(tick)`; the view draws them.
     weather: tuple = ()
+    finish: FinishDef | None = None  # its Situation Finish, if it has one
     # Builds another arena by name, when an exit takes the fight there (stage layer).
     elsewhere: Callable[[str], Arena] | None = None
 

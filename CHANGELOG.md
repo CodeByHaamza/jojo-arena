@@ -48,6 +48,12 @@ des corrections seules une patch.
 - **La tour de l'horloge des toits du Caire s'effondre** (comme dans Eyes of Heaven) : à force
   de coups, elle tremble, son ombre s'étend, et elle s'abat sur le toit en écrasant qui se
   trouve dessous, de n'importe quel camp.
+- **Les fins de combat d'All-Star Battle R.** Gagne le dernier round avec une HHA ou une GHA
+  qui envoie l'adversaire vers le bon endroit de l'arène, et il y finit : par le trou du mur
+  du manoir de DIO, en plein soleil (un vampire part en cendres), sous un rouleau compresseur
+  au bout du pont du Caire, dans le château d'eau des toits du Caire (et Kakyoin y tire son
+  dernier Emerald Splash dans l'horloge). Une GHA ailleurs, ou un K.O. par l'arène elle-même,
+  fige l'image sous la flèche « To Be Continued ».
 
 ### Corrigé
 

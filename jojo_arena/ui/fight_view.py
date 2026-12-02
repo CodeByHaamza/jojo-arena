@@ -497,6 +497,7 @@ class FightView:
         self.duel: DuelScreen | None = None  # the rush duel close-up, while a clash lasts
         self.debug = False  # F3: draw the circles the simulation hits with
         self.cutscene = None  # the ultimate's cutscene being played, if any
+        self.absent: set[int] = set()  # fighters thrown out of the fight by its finish
         self.pose_keys: tuple[str, str] = ("", "")  # shown over a prop that can be picked up
         # Impact frames: a couple of stark black and white frames on the biggest blows,
         # then a short punch-in of the camera on the point of impact.
@@ -1094,7 +1095,7 @@ class FightView:
         if draw_sun is not None and match.arena.sun_windows:
             draw_sun(surface, match.arena, sun_amount(match), match.arena.sun_spread(match.tick))
         for fighter in match.fighters:
-            if hidden(fighter):
+            if hidden(fighter) or fighter.index in self.absent:
                 continue
             shadow = self.fighter_views[fighter.index].shadow
             blit_shadow(surface, (fighter.pos.x, fighter.pos.y), *shadow)
@@ -1117,10 +1118,13 @@ class FightView:
                 color = self._rush_color(fighter)
                 vfx.draw_rush_backdrop(surface, contact, color, self.tick)
         drawables = [(o.rect.bottom, 0, o) for o in match.arena.obstacles if o.solid]
-        drawables += [(f.pos.y, 1, f) for f in match.fighters if not hidden(f)]
+        drawables += [
+            (f.pos.y, 1, f) for f in match.fighters if not hidden(f) and f.index not in self.absent
+        ]
         for fighter in match.fighters:
             view = self.fighter_views[fighter.index]
-            if view.stand_presence(fighter) > 0 and not hidden(fighter):
+            present = not hidden(fighter) and fighter.index not in self.absent
+            if view.stand_presence(fighter) > 0 and present:
                 drawables.append((self.stand_layer_y(fighter), 2, fighter))
         for _, kind, item in sorted(drawables, key=lambda d: (d[0], d[1])):
             if kind == 0:

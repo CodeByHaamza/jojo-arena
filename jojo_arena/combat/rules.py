@@ -74,6 +74,7 @@ class Rules:
     round_intro_f: int
     round_outro_f: int
     ko_slowmo_f: int
+    tbc_hold_f: int  # a fight won in style: the frozen "To Be Continued" picture
     sudden_death_hp: int
     carry_heart_heat: bool
     training_refill_f: int
@@ -178,6 +179,7 @@ class Rules:
             round_intro_f=seconds_to_frames(rnd["intro_s"]),
             round_outro_f=seconds_to_frames(rnd["outro_s"]),
             ko_slowmo_f=seconds_to_frames(rnd["ko_slowmo_s"]),
+            tbc_hold_f=seconds_to_frames(rnd["tbc_hold_s"]),
             sudden_death_hp=rnd["sudden_death_hp"],
             carry_heart_heat=rnd["carry_heart_heat"],
             training_refill_f=seconds_to_frames(data["training"]["refill_after_s"]),
