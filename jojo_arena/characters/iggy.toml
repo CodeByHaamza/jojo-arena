@@ -1,0 +1,380 @@
+# Iggy (Part 3) - The Fool. New York's king of stray dogs, a Boston Terrier.
+#
+# Sources, read on 17/11/2026:
+# - JoJo Wiki, "Iggy" (https://jojowiki.com/Iggy): proud, unruly, self-centred, mad for
+#   coffee-flavoured gum; he fights N'Doul and Pet Shop, loses a paw, and dies protecting
+#   Polnareff from Vanilla Ice.
+# - JoJo Wiki, "The Fool" (https://jojowiki.com/The_Fool): a Stand of sand that reshapes
+#   itself: a dog and a car chassis with a tribal mask; it takes the shape of people (a
+#   fake DIO), makes a glider, a dome; striking it only hits sand. Stats B C D C D C.
+# - JoJo Wiki, All-Star Battle R ★ Iggy (https://jojowiki.com/All-Star_Battle_R/Iggy):
+#   without The Fool, "Sand Dome" (blocks nearly every attack, a third of a Heart Heat
+#   bar), "Hang Glider" (glides forward), "Way to run!" (runs away), "A 'nasty' habit"
+#   (leaps at the opponent's head, 50), "DIO Doppelganger" (a sand clone of DIO attacks,
+#   30 to 100). With The Fool: "The Fool" (a shoulder charge, 55 to 85), "Get outta here!"
+#   (an upward strike that reflects projectiles), "Too easy!" (a counter: "Ha ha,
+#   sucker!", 60). Throw "Get your ass in gear!" (85). HHA "Surround 'em!" (142). GHA
+#   "Serves you right!" (348: a huge wave of sand; The Fool batters them, and Iggy bites
+#   their nose).
+#
+# What changes here, and why:
+# - "Sand Dome" costs no Heart Heat here (no move does): a cooldown instead.
+# - "Way to run!" is left out: the dash already runs off.
+# - The DIO doppelganger rises out of the sand where the opponent stands (`fx = "rise"`).
+# Feel: small, quick, insolent; he makes the sand fight for him and runs.
+
+name = "Iggy"
+# 850 measured 34 % against the Part 3 bot (10 % against DIO and Polnareff): striking The
+# Fool only hits sand, so he holds a little longer (balance pass, 28/11/2026).
+max_hp = 900
+walk_speed = 118
+strength = 1.0
+style = { type = "stance_toggle", off = "base", on = "stand" }
+
+# Iggy alone ---------------------------------------------------------------------------
+
+[stances.base]
+label = "IGGY"
+label_en = "IGGY"
+
+[stances.base.moves.light]
+label = "MORSURE"
+label_en = "BITE"
+info = "Rapide. Encore : un coup de patte, puis il se jette dessus"
+info_en = "Fast. Again: a swipe of the paw, then he throws himself at them"
+startup_f = 5
+active_f = 3
+recovery_f = 10
+damage = 26
+reach = 14
+radius = 10
+hitstun_f = 18
+knockback = 70
+hitstop_f = 4
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light2"
+anim = "light"
+
+[stances.base.moves.light2]
+label = "COUP DE PATTE"
+label_en = "PAW SWIPE"
+info = "S'enchaîne sur la morsure"
+info_en = "Follows the bite"
+startup_f = 5
+active_f = 3
+recovery_f = 11
+damage = 28
+reach = 15
+radius = 11
+hitstun_f = 20
+knockback = 90
+hitstop_f = 4
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light3"
+anim = "heavy"
+
+[stances.base.moves.light3]
+label = "BOND DANS LES JAMBES"
+label_en = "LEAP AT THE LEGS"
+info = "Fin de l'enchaînement : il fonce dans les jambes, envoie loin"
+info_en = "Chain ender: he charges into the legs, sends far"
+startup_f = 7
+active_f = 5
+recovery_f = 16
+lunge = 160
+damage = 42
+reach = 14
+radius = 12
+hitstun_f = 28
+knockback = 340
+hitstop_f = 7
+wall_bounce = true
+cancel_on_hit = ["special"]
+anim = "dash"
+
+# ASBR throw: "Get your ass in gear!"
+[stances.base.moves.heavy]
+shout = "BOUGE-TOI LE CUL !"
+label = "BOUGE-TOI LE CUL !"
+label_en = "GET YOUR ASS IN GEAR!"
+info = "Saisie imparable : il les renverse"
+info_en = "Unblockable grab: he knocks them over"
+startup_f = 9
+active_f = 3
+recovery_f = 28
+damage = 85
+reach = 12
+radius = 10
+hitstun_f = 32
+knockback = 280
+hitstop_f = 10
+unblockable = true
+clashable = false
+anim = "grab"
+
+# ASBR: "Sand Dome" - a dome of sand that stops nearly everything.
+[stances.base.moves.heavy_alt]
+shout = "DÔME DE SABLE !"
+label = "DÔME DE SABLE"
+label_en = "SAND DOME"
+info = "Avec une direction : un dôme de sable l'enferme ; rien ne passe tant qu'il tient, même une saisie (recharge 6 s)"
+info_en = "With a direction: a dome of sand closes over him; nothing gets through while it holds, not even a grab (6 s cooldown)"
+startup_f = 4
+active_f = 36
+recovery_f = 14
+invincible_f = 40
+reflect = true
+cooldown_s = 6
+fx = "sand_dome"
+anim = "guard"
+
+# ASBR: "A 'nasty' habit" - he leaps at their head.
+[stances.base.moves.special]
+shout = "SALE MANIE !"
+label = "UNE SALE MANIE"
+label_en = "A NASTY HABIT"
+info = "Il bondit à la tête de l'adversaire"
+info_en = "He leaps at the opponent's head"
+startup_f = 14
+active_f = 4
+recovery_f = 16
+leap = 140
+leap_height = 18
+damage = 50
+reach = 0
+radius = 14
+hitstun_f = 26
+knockback = 240
+hitstop_f = 8
+anim = "leap"
+
+# ASBR: "DIO Doppelganger" - a DIO of sand rises where they stand, and strikes.
+[stances.base.moves.special_alt]
+shout = "LE FAUX DIO !"
+label = "LE SOSIE DE DIO"
+label_en = "DIO DOPPELGANGER"
+info = "Avec une direction : un DIO de sable surgit là où ils se tiennent et frappe deux fois (recharge 5 s)"
+info_en = "With a direction: a DIO of sand rises where they stand and strikes twice (5 s cooldown)"
+startup_f = 20
+active_f = 14
+recovery_f = 16
+at_target = true
+reach = 170
+radius = 16
+hits = 2
+hit_every_f = 7
+damage = 34
+last_damage = 46
+hitstun_f = 22
+knockback = 60
+last_knockback = 300
+hitstop_f = 5
+clashable = false
+cooldown_s = 5
+fx = "rise"
+anim = "special"
+
+# The Fool out ------------------------------------------------------------------------
+
+[stances.stand]
+label = "AVEC THE FOOL"
+label_en = "WITH THE FOOL"
+
+[stances.stand.moves.light]
+label = "GRIFFE DE SABLE"
+label_en = "SAND CLAW"
+info = "La patte de The Fool. Encore : un revers, puis le masque en avant"
+info_en = "The Fool's paw. Again: a backhand, then the mask first"
+startup_f = 6
+active_f = 3
+# 11 left the claw punished by every close-range Stand (37 % against the Part 3 bot); the
+# sand paw is back on guard sooner (balance pass, 28/11/2026).
+recovery_f = 9
+damage = 34
+reach = 22
+radius = 12
+hitstun_f = 20
+knockback = 100
+hitstop_f = 5
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light2"
+
+[stances.stand.moves.light2]
+label = "REVERS DE SABLE"
+label_en = "SAND BACKHAND"
+info = "S'enchaîne sur la griffe"
+info_en = "Follows the claw"
+startup_f = 6
+active_f = 3
+recovery_f = 12
+damage = 38
+reach = 23
+radius = 13
+hitstun_f = 22
+knockback = 120
+hitstop_f = 6
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light3"
+anim = "heavy"
+
+[stances.stand.moves.light3]
+label = "COUP DE MASQUE"
+label_en = "MASK BLOW"
+info = "Fin de l'enchaînement : le masque de The Fool en avant, envoie contre le mur"
+info_en = "Chain ender: The Fool's mask first, sends into the wall"
+startup_f = 9
+active_f = 4
+recovery_f = 20
+damage = 58
+reach = 22
+radius = 14
+hitstun_f = 30
+knockback = 400
+hitstop_f = 9
+wall_bounce = true
+cancel_on_hit = ["special"]
+anim = "kick_high"
+
+# ASBR: "Get outta here!" - an upward strike that sends the shots back.
+[stances.stand.moves.heavy]
+shout = "DÉGAGE !"
+label = "DÉGAGE !"
+label_en = "GET OUTTA HERE!"
+info = "Un coup vers le haut qui renvoie les projectiles"
+info_en = "An upward strike that sends projectiles back"
+startup_f = 8
+active_f = 8
+recovery_f = 20
+damage = 56
+reach = 18
+radius = 16
+hitstun_f = 30
+knockback = 320
+hitstop_f = 8
+reflect = true
+anim = "uppercut"
+
+# ASBR: "The Fool" - a shoulder charge.
+[stances.stand.moves.heavy_alt]
+shout = "THE FOOL !"
+label = "THE FOOL"
+label_en = "THE FOOL"
+info = "Avec une direction : The Fool charge de l'épaule"
+info_en = "With a direction: The Fool charges, shoulder first"
+startup_f = 11
+active_f = 6
+recovery_f = 20
+lunge = 230
+damage = 70
+reach = 20
+radius = 14
+hitstun_f = 30
+knockback = 420
+hitstop_f = 10
+wall_bounce = true
+cancel_on_hit = ["special"]
+anim = "dash"
+
+# ASBR: "Hang Glider" - The Fool's sand becomes a glider, and he flies to where he aims.
+[stances.stand.moves.special]
+label = "LE DELTAPLANE"
+label_en = "HANG GLIDER"
+info = "The Fool devient un deltaplane : il plane jusque là où tu vises"
+info_en = "The Fool becomes a glider: he flies to where you aim"
+startup_f = 14
+active_f = 2
+recovery_f = 12
+leap = 170
+leap_to = "cursor"
+leap_height = 30
+invincible_f = 14
+anim = "leap"
+
+# ASBR: "Too easy!" - he strikes a pose; struck, "Ha ha, sucker!".
+[stances.stand.moves.special_alt]
+shout = "TROP FACILE !"
+label = "TROP FACILE !"
+label_en = "TOO EASY!"
+info = "Avec une direction : un contre. Frappé, il répond : Ha ha, pigeon !"
+info_en = "With a direction: a counter. Struck, he answers: Ha ha, sucker!"
+startup_f = 3
+active_f = 30
+recovery_f = 18
+counter = "sucker"
+anim = "counter"
+
+[stances.stand.moves.sucker]
+shout = "HA HA, PIGEON !"
+label = "HA HA, PIGEON ! (CONTRE)"
+label_en = "HA HA, SUCKER! (COUNTER)"
+info = "La réponse du contre : le sable les cueille et les renvoie"
+info_en = "The counter's answer: the sand catches them and throws them back"
+startup_f = 2
+active_f = 5
+recovery_f = 18
+invincible_f = 12
+damage = 60
+reach = 16
+radius = 18
+hitstun_f = 32
+knockback = 380
+hitstop_f = 10
+wall_bounce = true
+clashable = false
+anim = "heavy"
+
+# Super moves ----------------------------------------------------------------------------
+
+# Heart Heat Attack (1 bar): "Surround 'em!" - the sand closes round them on every side.
+[moves.hha]
+shout = "ENCERCLEZ-LE !"
+label = "ENCERCLEZ-LE !"
+label_en = "SURROUND 'EM!"
+info = "Le sable se referme sur eux de tous côtés, quatre fois"
+info_en = "The sand closes in on them from every side, four times"
+startup_f = 16
+active_f = 24
+recovery_f = 22
+invincible_f = 16
+at_target = true
+reach = 200
+radius = 22
+hits = 4
+hit_every_f = 6
+damage = 26
+last_damage = 64
+hitstun_f = 22
+knockback = 40
+last_knockback = 360
+hitstop_f = 4
+clashable = false
+fx = "rise"
+anim = "special"
+
+# Great Heat Attack (2 bars): "Serves you right!" - a huge wave of sand ahead of him; caught,
+# The Fool batters them and Iggy bites their nose.
+[moves.gha]
+shout = "BIEN FAIT POUR TOI !"
+label = "BIEN FAIT POUR TOI !"
+label_en = "SERVES YOU RIGHT!"
+info = "Une immense vague de sable devant lui ; pris dedans, The Fool les roue de coups et Iggy leur mord le nez"
+info_en = "A huge wave of sand ahead of him; caught in it, The Fool batters them and Iggy bites their nose"
+stand_flash = true
+startup_f = 16
+active_f = 8
+recovery_f = 30
+invincible_f = 16
+shape = "line"
+damage = 40
+reach = 90
+radius = 24
+hitstun_f = 40
+hitstop_f = 10
+clashable = false
+anim = "special"
+cinematic = "sand_wave"
+cinematic_s = 4.5
+finish_damage = 308
+finish_hitstun_f = 50
+finish_knockback = 380
+finish_wall_bounce = true

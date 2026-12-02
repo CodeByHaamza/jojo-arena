@@ -12,7 +12,7 @@ from jojo_arena.engine.input import KEY_SCANCODES, InputManager
 from jojo_arena.engine.scene import SceneManager
 from jojo_arena.ui.backdrop import CYCLE_F, MenuBackdrop
 from jojo_arena.ui.icons import ICONS_DIR
-from jojo_arena.ui.select_scene import CharacterSelectScene
+from jojo_arena.ui.select_scene import GRID_COLS, CharacterSelectScene
 from jojo_arena.ui.title_scene import GROUP_F, TitleScene
 
 
@@ -128,9 +128,10 @@ def test_a_complete_part_shows_no_slot_still_to_come(ctx):
     for key in ("Down", "Right", "Right", "Right", "Up", "Left", "Down", "Down"):
         press(ctx, key)
         assert select.cursor is not None, key
-    last_row = [select._cell_rect(i) for i in range(4, len(select.grid()))]
-    first_row = [select._cell_rect(i) for i in range(4)]
+    last_row = [select._cell_rect(i) for i in range(GRID_COLS, len(select.grid()))]
+    first_row = [select._cell_rect(i) for i in range(GRID_COLS)]
     middle = (first_row[0].left + first_row[-1].right) / 2
     assert abs((last_row[0].left + last_row[-1].right) / 2 - middle) <= 1
-    press(ctx, "E", "E")  # part 3 still has fighters to come
-    assert select.cells() > len(select.grid())
+    press(ctx, "E", "E")  # part 3 still has fighters to come: whole rows stay open
+    assert not select.parts[select.tab].complete
+    assert select.cells() == GRID_COLS * select.rows() >= len(select.grid())

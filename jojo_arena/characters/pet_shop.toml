@@ -1,0 +1,362 @@
+# Pet Shop (Part 3) - Horus. The falcon that guards DIO's mansion.
+#
+# Sources, read on 17/11/2026:
+# - JoJo Wiki, "Pet Shop" (https://jojowiki.com/Pet_Shop): a ruthless guard of DIO's
+#   mansion who kills anyone who comes near; he chases Iggy through the city, the sewers
+#   and the Nile, freezing and bombarding him with Horus; Iggy lures him into a sand
+#   dome and bites his beak as he makes an icicle inside it.
+# - JoJo Wiki, "Horus" (https://jojowiki.com/Horus): a Stand of ice, mostly bound to Pet
+#   Shop's body: icicles and ice missiles launched from afar, shards formed in the beak,
+#   walls and traps of ice, a block big enough to crush a car. Stats B B D C E C.
+# - JoJo Wiki, All-Star Battle R ★ Pet Shop (https://jojowiki.com/All-Star_Battle_R/Pet_Shop):
+#   800 HP; Horus always out. Normals: ice spikes (one, two, three). Style: Flight Mode
+#   (full aerial mobility, no guard). "Ca-Caw! Cawww!" (six homing ice shards, 60),
+#   "Caw caw!" (a dive, then a loop upward that knocks down), "Screech!" (low, unblockable
+#   standing spikes, one to three, 20 each), "Nee gee gee gee!" (an icicle up, falling in
+#   an arc: an anti-air). Throw "Swipe" (110). HHA "Cawww!" (an icicle impales them, then a
+#   bigger ice missile, 180). GHA "SKRAAAAAW" (he dives, perches on Horus, traps them in
+#   ice, an ice missile to finish, 348).
+#
+# What changes here, and why:
+# - He always flies (his sprite is high above its shadow); the Stand key is his Flight
+#   Mode: faster, the dive and the swipe at hand. In it he cannot guard, as in ASBR - here
+#   that is the stance's own business: its moves leave him open.
+# - "Screech!" brings the spikes up out of the floor where they stand (`fx = "ice_spikes"`),
+#   "Nee gee gee gee!" drops the icicle on them (`fx = "icicle"`).
+# Feel: he never comes down: ice from every side, and a dive when you look away.
+
+name = "Pet Shop"
+max_hp = 800
+walk_speed = 112
+strength = 1.2
+style = { type = "stance_toggle", off = "base", on = "flight" }
+
+# Perched in the air: Horus's ice ---------------------------------------------------------
+
+[stances.base]
+label = "PET SHOP ET HORUS"
+label_en = "PET SHOP AND HORUS"
+
+[stances.base.moves.light]
+label = "PIC DE GLACE"
+label_en = "ICE SPIKE"
+info = "Rapide. Encore : deux pics, puis trois"
+info_en = "Fast. Again: two spikes, then three"
+startup_f = 5
+active_f = 3
+recovery_f = 10
+shape = "line"
+damage = 24
+reach = 22
+radius = 6
+hitstun_f = 18
+knockback = 70
+hitstop_f = 4
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light2"
+fx = "blade"
+
+[stances.base.moves.light2]
+label = "DEUX PICS"
+label_en = "TWO SPIKES"
+info = "S'enchaîne : deux pics droits"
+info_en = "Follows: two straight spikes"
+startup_f = 6
+active_f = 6
+recovery_f = 12
+shape = "line"
+hits = 2
+hit_every_f = 3
+damage = 16
+reach = 24
+radius = 6
+hitstun_f = 20
+knockback = 60
+hitstop_f = 3
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light3"
+fx = "blade"
+anim = "heavy"
+
+[stances.base.moves.light3]
+label = "TROIS PICS"
+label_en = "THREE SPIKES"
+info = "Fin de l'enchaînement : trois pics en avant, le dernier envoie loin"
+info_en = "Chain ender: three spikes forward, the last sends far"
+startup_f = 8
+active_f = 9
+recovery_f = 18
+shape = "line"
+hits = 3
+hit_every_f = 3
+damage = 14
+last_damage = 30
+reach = 28
+radius = 7
+hitstun_f = 22
+knockback = 40
+last_knockback = 340
+hitstop_f = 4
+cancel_on_hit = ["special"]
+fx = "blade"
+anim = "heavy"
+
+# ASBR: "Screech!" - spikes of ice up out of the floor where they stand: no guard holds.
+[stances.base.moves.heavy]
+shout = "SKRIIIII !"
+label = "CRI PERÇANT"
+label_en = "SCREECH!"
+info = "Trois pics de glace jaillissent du sol sous l'adversaire, imparables"
+info_en = "Three ice spikes burst out of the floor under the opponent, unblockable"
+startup_f = 18
+active_f = 14
+recovery_f = 18
+at_target = true
+reach = 160
+radius = 14
+hits = 3
+hit_every_f = 5
+damage = 20
+hitstun_f = 20
+knockback = 60
+last_knockback = 220
+hitstop_f = 4
+unblockable = true
+clashable = false
+cooldown_s = 3
+fx = "ice_spikes"
+anim = "special"
+
+# ASBR: "Nee gee gee gee!" - an icicle thrown up that comes down on them.
+[stances.base.moves.heavy_alt]
+shout = "NII GII GII GII !"
+label = "NII GII GII GII !"
+label_en = "NEE GEE GEE GEE!"
+info = "Avec une direction : un glaçon lancé en l'air retombe sur l'adversaire"
+info_en = "With a direction: an icicle thrown up comes down on the opponent"
+startup_f = 26
+active_f = 4
+recovery_f = 14
+at_target = true
+reach = 200
+radius = 14
+damage = 46
+hitstun_f = 28
+knockback = 260
+hitstop_f = 8
+clashable = false
+fx = "icicle"
+anim = "special"
+
+# ASBR: "Ca-Caw! Cawww!" - six shards of ice that hunt them.
+[stances.base.moves.special]
+shout = "KYOOON !"
+label = "KYO KYOOON !"
+label_en = "CA-CAW! CAWWW!"
+info = "Six éclats de glace à tête chercheuse"
+info_en = "Six homing shards of ice"
+startup_f = 12
+active_f = 1
+recovery_f = 18
+anim = "special"
+
+[stances.base.moves.special.projectile]
+look = "ice"
+speed = 230
+radius = 3
+damage = 10
+lifetime_s = 1.6
+hitstun_f = 14
+knockback = 40
+hitstop_f = 2
+count = 6
+spread_deg = 70
+homing_deg_s = 150
+
+# ASBR: "Caw caw!" - he dives on them, and loops back up.
+[stances.base.moves.special_alt]
+shout = "KYO KYO !"
+label = "KYO KYO !"
+label_en = "CAW CAW!"
+info = "Avec une direction : il pique sur l'adversaire et remonte en boucle"
+info_en = "With a direction: he dives at the opponent and loops back up"
+startup_f = 12
+active_f = 5
+recovery_f = 18
+leap = 150
+leap_height = 0
+invincible_f = 8
+damage = 50
+reach = 0
+radius = 14
+hitstun_f = 28
+knockback = 320
+hitstop_f = 8
+wall_bounce = true
+anim = "dash"
+
+# Flight Mode: faster, the dive and the swipe ------------------------------------------
+
+[stances.flight]
+label = "EN VOL"
+label_en = "FLIGHT MODE"
+walk_speed_mult = 1.4
+
+[stances.flight.moves.light]
+label = "ATTAQUE EN PIQUÉ"
+label_en = "GLIDING ATTACK"
+info = "Il plonge en glissant, serres en avant"
+info_en = "He swoops down, talons first"
+startup_f = 7
+active_f = 5
+recovery_f = 14
+lunge = 160
+damage = 34
+reach = 14
+radius = 12
+hitstun_f = 22
+knockback = 160
+hitstop_f = 5
+cancel_on_hit = ["special"]
+anim = "dash"
+
+# ASBR throw: "Swipe".
+[stances.flight.moves.heavy]
+shout = "KREEE !"
+label = "COUP DE SERRES"
+label_en = "SWIPE"
+info = "Saisie imparable : les serres, et Horus"
+info_en = "Unblockable grab: the talons, and Horus"
+startup_f = 10
+active_f = 3
+recovery_f = 28
+damage = 110
+reach = 12
+radius = 10
+hitstun_f = 34
+knockback = 340
+hitstop_f = 12
+unblockable = true
+clashable = false
+anim = "grab"
+
+[stances.flight.moves.heavy_alt]
+shout = "NII GII GII GII !"
+label = "NII GII GII GII !"
+label_en = "NEE GEE GEE GEE!"
+info = "Avec une direction : un glaçon lancé en l'air retombe sur l'adversaire"
+info_en = "With a direction: an icicle thrown up comes down on the opponent"
+startup_f = 26
+active_f = 4
+recovery_f = 14
+at_target = true
+reach = 200
+radius = 14
+damage = 46
+hitstun_f = 28
+knockback = 260
+hitstop_f = 8
+clashable = false
+fx = "icicle"
+anim = "special"
+
+[stances.flight.moves.special]
+shout = "KYOOON !"
+label = "KYO KYOOON !"
+label_en = "CA-CAW! CAWWW!"
+info = "Six éclats de glace à tête chercheuse"
+info_en = "Six homing shards of ice"
+startup_f = 12
+active_f = 1
+recovery_f = 18
+anim = "special"
+
+[stances.flight.moves.special.projectile]
+look = "ice"
+speed = 230
+radius = 3
+damage = 10
+lifetime_s = 1.6
+hitstun_f = 14
+knockback = 40
+hitstop_f = 2
+count = 6
+spread_deg = 70
+homing_deg_s = 150
+
+[stances.flight.moves.special_alt]
+shout = "KYO KYO !"
+label = "KYO KYO !"
+label_en = "CAW CAW!"
+info = "Avec une direction : il pique sur l'adversaire et remonte en boucle"
+info_en = "With a direction: he dives at the opponent and loops back up"
+startup_f = 10
+active_f = 5
+recovery_f = 18
+leap = 180
+leap_height = 0
+invincible_f = 8
+damage = 54
+reach = 0
+radius = 14
+hitstun_f = 28
+knockback = 340
+hitstop_f = 8
+wall_bounce = true
+anim = "dash"
+
+# Super moves ----------------------------------------------------------------------------
+
+# Heart Heat Attack (1 bar): "Cawww!" - an icicle impales them, frozen; a bigger missile.
+[moves.hha]
+shout = "KYOOOOON !"
+label = "KYOOOOON !"
+label_en = "CAWWW!"
+info = "Un glaçon les empale, gelés sur place, puis un missile de glace plus gros"
+info_en = "An icicle impales them, frozen to the spot, then a bigger ice missile"
+startup_f = 16
+active_f = 10
+recovery_f = 24
+invincible_f = 16
+at_target = true
+reach = 220
+radius = 16
+hits = 2
+hit_every_f = 8
+damage = 60
+last_damage = 120
+hitstun_f = 30
+knockback = 40
+last_knockback = 380
+hitstop_f = 8
+freeze_f = 30
+clashable = false
+fx = "icicle"
+anim = "special"
+
+# Great Heat Attack (2 bars): "SKRAAAAAW" - he dives, perches on Horus, the ice closes on
+# them, and the missile.
+[moves.gha]
+shout = "SKRAAAAAW !"
+label = "SKRAAAAAW"
+label_en = "SKRAAAAAW"
+info = "Il pique, se pose sur Horus, la glace les enferme, et le missile de glace"
+info_en = "He dives, perches on Horus, the ice closes over them, and the ice missile"
+startup_f = 14
+active_f = 6
+recovery_f = 30
+invincible_f = 14
+leap = 160
+damage = 40
+reach = 0
+radius = 16
+hitstun_f = 40
+hitstop_f = 10
+clashable = false
+anim = "dash"
+cinematic = "horus_ice"
+cinematic_s = 4.5
+finish_damage = 308
+finish_hitstun_f = 50
+finish_knockback = 400
+finish_wall_bounce = true

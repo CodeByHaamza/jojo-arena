@@ -49,9 +49,11 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           if [ -n "$BASE_REF" ]; then
-            changed=$(git diff --name-only "origin/$BASE_REF"...HEAD -- 'jojo_arena/characters/*.toml' \
+            # glob magic: '*' stops at '/', so looks/ and lore/ stay out; balance.py
+            # still drops any name that is not a fighter (lines, roster, parts...).
+            changed=$(git diff --name-only "origin/$BASE_REF"...HEAD -- ':(glob)jojo_arena/characters/*.toml' \
               | xargs -r -n1 basename | sed 's/\.toml$//' \
-              | grep -vE '^(roster|parts|mannequin)$' || true)
+              | grep -vE '^(roster|parts|mannequin|lines)$' || true)
             echo "fighters=$(echo $changed)" >> "$GITHUB_OUTPUT"
           fi
 

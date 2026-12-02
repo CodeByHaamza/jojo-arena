@@ -94,6 +94,7 @@ class Rules:
     throw_radius: float
     throw_lifetime_f: int
     throw_hitstun_f: int
+    erased_respawn_mult: float  # an erased prop comes back this much more slowly
     throw_knockback: float  # px/frame
     throw_hitstop_f: int
     prop_swing: dict  # the generic move that swings a carried prop
@@ -110,6 +111,7 @@ class Rules:
     hamon_max: float
     hamon_start: float
     hamon_breath_per_f: float
+    hamon_hold_f: int
     hamon_boost_mult: float
     hamon_weak_natures: tuple[str, ...]
     hamon_vs_weak_mult: float
@@ -150,6 +152,7 @@ class Rules:
             hamon_max=data["hamon"]["max"],
             hamon_start=data["hamon"]["start"],
             hamon_breath_per_f=data["hamon"]["breath_per_s"] / HZ,
+            hamon_hold_f=seconds_to_frames(data["hamon"]["hold_s"]),
             hamon_boost_mult=data["hamon"]["boost_mult"],
             hamon_weak_natures=tuple(data["hamon"]["weak_natures"]),
             hamon_vs_weak_mult=data["hamon"]["vs_weak_mult"],
@@ -189,6 +192,7 @@ class Rules:
             throw_radius=data["throw"]["radius"],
             throw_lifetime_f=seconds_to_frames(data["throw"]["lifetime_s"]),
             throw_hitstun_f=data["throw"]["hitstun_f"],
+            erased_respawn_mult=data["throw"].get("erased_respawn_mult", 1.0),
             throw_knockback=per_frame(data["throw"]["knockback"]),
             throw_hitstop_f=data["throw"]["hitstop_f"],
             prop_swing=dict(data["prop_swing"]),
