@@ -1,0 +1,75 @@
+# Caesar as he first appears (chapter 18): a costume of looks/caesar.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Caesar Anthonio Zeppeli, "Costumes":
+#   Special Costume A, origin "Battle Tendency chapter 18" (https://jojowiki.com/Eyes_of_Heaven/Caesar_Anthonio_Zeppeli).
+# - The render EOH_Caesar_Anthonio_Zeppeli_Special_A.png: a striped jacket and striped
+#   trousers, a violet shirt, a tall checkered top hat instead of the headband. Tint A white
+#   with black stripes, tint B brown with orange stripes and a violet hat.
+
+base = "caesar"
+
+[costume]
+label = "Première apparition"
+label_en = "First appearance"
+source = "Eyes of Heaven et ASBR, costume spécial A : chapitre 18"
+
+[palette]
+jacket = "#ecebf2"
+trousers = "#ecebf2"
+shirt = "#8a5ab8"
+stripe = "#26222e"
+hat = "#26222e"
+check = ["#d5cbe3", "#f2f0f6", "#f5f4f8", "#f4f3f6"]
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "mane"
+volume = 7.3
+flare = 0.6
+fill = 0.45
+
+[[parts]]
+type = "top_hat"
+material = "hat"
+height = 7
+band = "hat"
+checker = "check"
+
+[[parts]]
+type = "coat"
+material = "jacket"
+length = 0.08
+open = true
+opening = 4
+collar = true
+
+[[parts]]
+type = "stripes"
+material = "stripe"
+on = ["arms", "legs"]
+every = 3
+
+[[parts]]
+type = "boots"
+material = "shoes"
+length = 0.18
+
+[colors.white]
+label = "Blanc"
+label_en = "White"
+source = "Eyes of Heaven, spécial A, couleur A : rayures blanches et noires"
+
+
+[colors.brown]
+label = "Brun"
+label_en = "Brown"
+source = "Eyes of Heaven, spécial A, couleur B : rayures brunes et orange, chapeau violet"
+
+[colors.brown.palette]
+jacket = "#8a4a2a"
+trousers = "#8a4a2a"
+stripe = "#e08040"
+hat = "#6a3a8a"
+

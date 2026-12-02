@@ -1,0 +1,68 @@
+# Speedwagon as he first appears, on Ogre Street: a costume of looks/speedwagon.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, All-Star Battle R / Eyes of Heaven ★ Robert E. O. Speedwagon, "Costumes":
+#   Special Costume A, origin "his initial appearance" (https://jojowiki.com/Eyes_of_Heaven/Robert_E._O._Speedwagon).
+# - The render EOH_Robert_E.O._Speedwagon_Special_A.png: the bowler hat, a long coat down
+#   to the shins, the vest and tie, forearms bound in wraps. Tint A a dark coat and a violet
+#   vest, tint B a maroon coat and a brown vest.
+
+base = "speedwagon"
+
+[costume]
+label = "Ogre Street"
+label_en = "Ogre Street"
+source = "ASBR et Eyes of Heaven, costume spécial A : sa première apparition"
+
+[palette]
+wraps = "#8a8494"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 7.6
+back_length = 6.5
+
+[[parts]]
+type = "top_hat"
+material = "hat"
+bowler = true
+band = "hat_band"
+height = 5.0
+
+[[parts]]
+type = "coat"
+material = "coat"
+length = 0.8
+open = true
+opening = 4
+collar = true
+
+[[parts]]
+type = "emblem"
+material = "tie"
+shape = "tie"
+on = "chest"
+
+[[parts]]
+type = "gloves"
+material = "wraps"
+length = 0.4
+
+[colors.night]
+label = "Nuit"
+label_en = "Night"
+source = "Eyes of Heaven, spécial A, couleur A : manteau sombre, gilet violet"
+
+
+[colors.maroon]
+label = "Bordeaux"
+label_en = "Maroon"
+source = "Eyes of Heaven, spécial A, couleur B : manteau bordeaux, gilet brun"
+
+[colors.maroon.palette]
+coat = "#5a1e2e"
+vest = "#7a5232"
+hat = "#3a1e26"
+
