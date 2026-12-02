@@ -58,11 +58,15 @@ chain = "light2"
 anim = "kick"
 label_en = "CHARIOT THRUST"
 
+# ASBR's "Sand Kick" (his Stand-off kick). It throws sand that stays on the floor: in
+# the manga Polnareff "used the sand in the room to track Cream's movements" (JoJo Wiki,
+# "Vanilla Ice"), "scattering sand inside the room and following the trail the devouring
+# sphere leaves" (JoJo Wiki, "Cream"), read on 02/12/2026.
 [stances.base.moves.light2]
-label = "CHASSÉ"
-label_en = "SIDE KICK"
-info = "S'enchaîne sur la savate"
-info_en = "Follows the savate"
+label = "COUP DE PIED DE SABLE"
+label_en = "SAND KICK"
+info = "S'enchaîne sur la savate. Le sable reste au sol : qui s'y cache dans le vide y laisse sa trace"
+info_en = "Follows the savate. The sand stays on the floor: whoever hides in a void inside it leaves a trail"
 startup_f = 5
 active_f = 3
 recovery_f = 10
@@ -75,6 +79,7 @@ hitstop_f = 5
 cancel_on_hit = ["light", "heavy", "special"]
 chain = "light3"
 anim = "kick"
+dust = { distance = 22, radius = 30, lifetime_s = 7, reveal_s = 0.4 }
 
 [stances.base.moves.light3]
 label = "FOUETTÉ"

@@ -68,6 +68,7 @@ class Attack:
     hamon: bool = False  # carries Hamon (burns vampires and Pillar Men)
     boost: float = 1.0  # damage multiplier: a Hamon-boosted move hits harder
     revealed: bool = False  # its `reveal_f` has been given to the opponent
+    dusted: bool = False  # its `dust` has been scattered
 
     @property
     def phase(self) -> int:
