@@ -1,0 +1,75 @@
+# Wamuu as he wakes in Rome: a costume of looks/wamuu.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Wamuu, "Costumes": Special Costume B,
+#   origin the "Caesar: A Lonely Youth" arc (https://jojowiki.com/Eyes_of_Heaven/Wamuu).
+# - The render EOH_Wamuu_Special_B.png: the horn and the headband, a bare chest crossed by
+#   a harness, wide gathered trousers, wrapped feet. Tint A violet trousers, tint B green.
+
+base = "wamuu"
+
+[costume]
+label = "Réveil à Rome"
+label_en = "Waking in Rome"
+source = "Eyes of Heaven et ASBR, costume spécial B : l'arc de Caesar, la jeunesse solitaire"
+
+[palette]
+trousers = "#7a3a8a"
+
+[body]
+torso = "skin"
+legs = "trousers"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "spiky"
+volume = 5.2
+
+[[parts]]
+type = "face_mark"
+material = "tattoo"
+shape = "bar"
+
+[[parts]]
+type = "horns"
+material = "horn"
+single = true
+size = 0.78
+tip = "crown"
+
+[[parts]]
+type = "headband"
+material = "crown"
+gem = "horn"
+
+[[parts]]
+type = "emblem"
+material = "wrist"
+shape = "diamond"
+on = "chest"
+
+[[parts]]
+type = "gloves"
+material = "wrist"
+studs = "crown"
+
+[[parts]]
+type = "belt"
+material = "wrist"
+buckle = "crown"
+
+[colors.violet]
+label = "Violet"
+label_en = "Violet"
+source = "Eyes of Heaven, spécial B, couleur A : pantalon violet"
+
+
+[colors.green]
+label = "Vert"
+label_en = "Green"
+source = "Eyes of Heaven, spécial B, couleur B : pantalon vert"
+
+[colors.green.palette]
+trousers = "#3a8a3a"
+

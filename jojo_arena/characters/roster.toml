@@ -169,6 +169,7 @@ part = 2
 name = "WAMUU"
 kit = "wamuu"
 sprite = "wamuu/wamuu"
+costumes = { warrior = "wamuu_warrior/wamuu_warrior", rome = "wamuu_venice/wamuu_venice" }
 role = "HOMME DU PILIER - VENT"
 role_en = "PILLAR MAN - WIND"
 blurb = "Un guerrier qui ne frappe pas un adversaire désarmé, et qui tue tous les autres. Le vent lui dit où tu es."
@@ -183,6 +184,7 @@ part = 2
 name = "ESIDISI"
 kit = "esidisi"
 sprite = "esidisi/esidisi"
+costumes = { warrior = "esidisi_warrior/esidisi_warrior" }
 role = "HOMME DU PILIER - FLAMME"
 role_en = "PILLAR MAN - FLAME"
 blurb = "Il pleure, il crie, et il te tire dessus avec son propre sang porté à cinq cents degrés."
@@ -197,6 +199,7 @@ part = 2
 name = "KARS"
 kit = "kars"
 sprite = "kars/kars"
+costumes = { first = "kars_first/kars_first", swiss = "kars_swiss/kars_swiss" }
 # The Ultimate Life Form is not the same body: wings, loose hair, white blades.
 body_sprites = { ultimate = "kars_ultimate/kars_ultimate" }
 role = "HOMME DU PILIER - LUMIERE"
@@ -260,7 +263,7 @@ part = 3
 name = "NORIAKI KAKYOIN"
 kit = "kakyoin"
 sprite = "kakyoin/kakyoin"
-costumes = { pajamas = "kakyoin_pajamas/kakyoin_pajamas" }
+costumes = { first = "kakyoin_first/kakyoin_first", pajamas = "kakyoin_pajamas/kakyoin_pajamas" }
 stand_sprite = "hierophant_green/hierophant_green"
 stand_name = "HIEROPHANT GREEN"
 role = "PIÉGEUR - MI-DISTANCE"
@@ -424,6 +427,7 @@ part = 3
 name = "IGGY"
 kit = "iggy"
 sprite = "iggy/iggy"
+costumes = { first = "iggy_first/iggy_first" }
 stand_sprite = "the_fool/the_fool"
 stand_name = "THE FOOL"
 role = "PETIT ET VIF - SABLE"
