@@ -179,39 +179,126 @@ class DesertRenderer(CairoNightRenderer):
             self._draw_rock(surface, rect, damaged)
 
     def _draw_helicopter(self, surface: pygame.Surface, rect: pygame.Rect, damaged: bool):
-        """The Foundation's helicopter on its side: the cabin, the tail boom snapped off at
-        an angle, a bent rotor blade, smoke."""
-        cabin = pygame.Rect(rect.x, rect.y + 4, rect.w * 5 // 9, rect.h - 6)
+        """The Foundation's helicopter, down on its side in the sand: the white cabin with
+        its blue band, the cracked bubble of the cockpit, the skids in the air, the main
+        rotor bent into the sand, the tail boom snapped off and lying apart, smoke."""
+        sand = self.palette["sand_dark"]
+        x, y, w, h = rect
+        # The furrow it ploughed coming down, and the sand heaped against it.
+        pygame.draw.ellipse(surface, self.palette["dune"], (x - 6, y + h - 9, w * 3 // 4, 10))
+        pygame.draw.ellipse(surface, sand, (x - 2, y + h - 6, w // 2, 6))
+        # The tail boom, broken off: the stump on the cabin, the rest a little further.
+        stump = [(x + 34, y + 12), (x + 46, y + 11), (x + 46, y + 16), (x + 34, y + 18)]
+        pygame.draw.polygon(surface, OUTLINE, stump)
+        pygame.draw.polygon(surface, HULL_DARK, [(px, py + 1) for px, py in stump[:2]] + stump[2:])
+        tail = [(x + 50, y + 8), (x + w - 6, y + 2), (x + w - 4, y + 6), (x + 52, y + 13)]
+        pygame.draw.polygon(surface, OUTLINE, [(px, py - 1) for px, py in tail])
+        pygame.draw.polygon(surface, HULL, tail)
+        surface.fill(STRIPE, (x + 54, y + 7, 6, 2))
+        fin = [(x + w - 8, y + 2), (x + w - 2, y - 6), (x + w, y - 4), (x + w - 3, y + 5)]
+        pygame.draw.polygon(surface, OUTLINE, fin)
+        pygame.draw.polygon(surface, HULL_DARK, [(px, py + 1) for px, py in fin])
+        pygame.draw.circle(surface, OUTLINE, (x + w - 3, y - 1), 4, 1)  # the tail rotor
+        # The cabin on its side: white, shaded underneath, the blue band along it.
+        cabin = pygame.Rect(x + 6, y + 4, 34, 20)
         pygame.draw.ellipse(surface, OUTLINE, cabin.inflate(2, 2))
         pygame.draw.ellipse(surface, HULL, cabin)
-        surface.fill(HULL_DARK, (cabin.x + 4, cabin.bottom - 6, cabin.w - 8, 4))
-        surface.fill(STRIPE, (cabin.x + 6, cabin.centery - 1, cabin.w - 12, 3))
-        surface.fill((70, 110, 140), (cabin.x + 4, cabin.y + 4, 9, 6))  # the cockpit glass
-        tail_a = (cabin.right - 2, cabin.centery)
-        tail_b = (rect.right - 2, rect.y + 2)
-        pygame.draw.line(surface, OUTLINE, tail_a, tail_b, 5)
-        pygame.draw.line(surface, HULL_DARK, tail_a, tail_b, 3)
-        pygame.draw.line(
-            surface, OUTLINE, (cabin.centerx - 18, rect.y), (cabin.centerx + 20, rect.y + 7), 3
-        )
-        pygame.draw.line(
-            surface, ROTOR, (cabin.centerx - 18, rect.y), (cabin.centerx + 20, rect.y + 7), 1
-        )
+        pygame.draw.ellipse(surface, HULL_DARK, cabin.inflate(-4, -10).move(1, 5))
+        surface.fill(STRIPE, (cabin.x + 6, cabin.centery - 1, cabin.w - 10, 3))
+        surface.fill(HULL, (cabin.x + 8, cabin.y + 2, cabin.w - 16, 2))
+        # The cockpit bubble at the front, cracked.
+        bubble = pygame.Rect(x, y + 6, 15, 14)
+        pygame.draw.ellipse(surface, OUTLINE, bubble.inflate(2, 2))
+        pygame.draw.ellipse(surface, (70, 110, 140), bubble)
+        pygame.draw.ellipse(surface, (150, 196, 220), (bubble.x + 3, bubble.y + 2, 5, 3))
+        for a, b in (((4, 5), (9, 10)), ((9, 10), (12, 7)), ((9, 10), (7, 13))):
+            pygame.draw.line(
+                surface,
+                (226, 236, 240),
+                (x + a[0], y + 6 + a[1] - 4),
+                (x + b[0], y + 6 + b[1] - 4),
+                1,
+            )
+        # The skids, up in the air now.
+        for k, dy in enumerate((0, 4)):
+            sx = cabin.x + 6 + k * 3
+            pygame.draw.line(
+                surface, OUTLINE, (sx, cabin.y - 2 - dy), (sx + 22, cabin.y - 4 - dy), 2
+            )
+            pygame.draw.line(surface, OUTLINE, (sx + 6, cabin.y + 1), (sx + 6, cabin.y - 2 - dy), 1)
+            pygame.draw.line(
+                surface, OUTLINE, (sx + 17, cabin.y + 1), (sx + 17, cabin.y - 3 - dy), 1
+            )
+        # The rotor: the mast, one blade bent down into the sand, one snapped off.
+        mast = (cabin.centerx + 2, cabin.bottom - 1)
+        pygame.draw.line(surface, OUTLINE, mast, (mast[0] + 2, mast[1] + 4), 3)
+        blade = [
+            (mast[0] + 2, mast[1] + 4),
+            (mast[0] - 14, mast[1] + 6),
+            (mast[0] - 24, mast[1] + 3),
+        ]
+        pygame.draw.lines(surface, OUTLINE, False, blade, 3)
+        pygame.draw.lines(surface, ROTOR, False, blade, 1)
+        loose = ((x + 18, y + h + 1), (x + 40, y + h - 2))
+        pygame.draw.line(surface, OUTLINE, *loose, 3)
+        pygame.draw.line(surface, ROTOR, *loose, 1)
         if damaged:
-            surface.fill(OUTLINE, (cabin.x + cabin.w // 2, cabin.y + 3, 6, 4))
-        tick = pygame.time.get_ticks() // 120
-        for k in range(3):
-            puff = (cabin.centerx - 4 + k * 3, cabin.y - 4 - ((tick + k * 3) % 9))
-            pygame.draw.circle(surface, (120, 112, 104), puff, 3)
+            for k in range(3):  # torn panels
+                surface.fill(OUTLINE, (cabin.x + 10 + k * 7, cabin.y + 5 + (k % 2) * 6, 4, 3))
+        # Smoke from the engine, and a lick of flame under it.
+        tick = pygame.time.get_ticks() // 110
+        for k in range(4):
+            rise = (tick + k * 4) % 14
+            puff = (cabin.centerx + 6 + k % 2 * 2 - rise // 3, cabin.y - 6 - rise)
+            pygame.draw.circle(surface, (112, 104, 98), puff, 3 + rise // 6)
+        if (tick // 2) % 3:
+            pygame.draw.polygon(
+                surface,
+                (255, 170, 60),
+                [
+                    (cabin.centerx + 6, cabin.y + 2),
+                    (cabin.centerx + 8, cabin.y - 4),
+                    (cabin.centerx + 10, cabin.y + 2),
+                ],
+            )
 
     def _draw_buggy(self, surface: pygame.Surface, rect: pygame.Rect):
-        """The group's buggy, sunk to its doors in the sand Geb soaked."""
-        body = rect.inflate(-2, -6).move(0, -2)
-        pygame.draw.rect(surface, OUTLINE, body.inflate(2, 2), border_radius=3)
-        pygame.draw.rect(surface, BUGGY, body, border_radius=3)
-        surface.fill(BUGGY_DARK, (body.x + 2, body.y + 2, body.w - 4, 3))
-        surface.fill((70, 100, 120), (body.x + 5, body.y + 5, body.w - 10, 3))
-        sand = pygame.Rect(rect.x - 3, rect.bottom - 7, rect.w + 6, 7)
+        """The group's car, sunk to its doors in the sand Geb soaked: the bonnet and its
+        lamps, the windscreen frame, the seats and the roll bar, the spare wheel at the
+        back, sand heaped against it."""
+        x, y, w, h = rect
+        body = pygame.Rect(x + 1, y + 2, w - 2, h - 8)
+        pygame.draw.rect(surface, OUTLINE, body.inflate(2, 2), border_radius=4)
+        pygame.draw.rect(surface, BUGGY, body, border_radius=4)
+        surface.fill(BUGGY_DARK, (body.x + 1, body.bottom - 3, body.w - 2, 3))
+        surface.fill((206, 96, 70), (body.x + 2, body.y + 1, body.w - 4, 1))
+        bonnet = pygame.Rect(body.right - 12, body.y + 1, 11, body.h - 4)
+        surface.fill(BUGGY_DARK, (bonnet.x - 1, bonnet.y, 1, bonnet.h))
+        for ly in (bonnet.y + 1, bonnet.bottom - 3):  # the headlamps
+            surface.fill((250, 236, 170), (bonnet.right - 2, ly, 2, 2))
+        # The cabin open to the sky: two seats, the windscreen frame, the roll bar.
+        surface.fill(OUTLINE, (body.x + 9, body.y + 2, 14, body.h - 5))
+        for sx in (body.x + 10, body.x + 16):
+            surface.fill((70, 58, 50), (sx, body.y + 3, 5, body.h - 7))
+        pygame.draw.line(
+            surface, OUTLINE, (bonnet.x - 2, body.y - 1), (bonnet.x - 2, body.bottom - 3), 2
+        )
+        pygame.draw.line(
+            surface, (150, 190, 210), (bonnet.x - 3, body.y), (bonnet.x - 3, body.bottom - 4), 1
+        )
+        pygame.draw.lines(
+            surface,
+            OUTLINE,
+            False,
+            [(body.x + 8, body.bottom - 3), (body.x + 8, body.y - 3), (body.x + 8, body.y - 3)],
+            2,
+        )
+        spare = (body.x - 1, body.centery)  # the spare wheel on the back
+        pygame.draw.circle(surface, OUTLINE, spare, 4)
+        pygame.draw.circle(surface, (50, 46, 52), spare, 3)
+        surface.set_at(spare, (140, 140, 150))
+        # Sunk: the wet sand closed round it.
+        sand = pygame.Rect(x - 5, y + h - 9, w + 10, 10)
         pygame.draw.ellipse(surface, self.palette["sinking"], sand)
         pygame.draw.ellipse(surface, self.palette["sand_dark"], sand, 1)
 
