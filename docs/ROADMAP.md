@@ -28,8 +28,10 @@ faites et fusionnées dans `develop` ; **on reprend à l'étape 3**.
      Hierophant Green, Silver Chariot.
    - [x] Les couleurs des parties 1 et 2 (17/11/2026) : les teintes d'ASBR, et pour Bruford,
      Tarkus, Straizo et Santana (dans aucun jeu) les « Color Schemes » de JoJo Wiki.
-   - [ ] D'autres costumes : ceux d'ASBR pour Kakyoin, Polnareff, Zeppeli, Joseph... et les
-     tenues du manga qui ne sont dans aucun jeu.
+   - [x] Les costumes spéciaux d'Eyes of Heaven (01/12/2026) : 24 de plus, dessinés d'après
+     leurs rendus, deux couleurs chacun ; 31 costumes en tout, 20 persos en ont au moins un.
+   - [ ] Les tenues du manga qui ne sont dans aucun jeu : Bruford, Tarkus, Straizo, Santana,
+     Vanilla Ice, Hol Horse, Mariah et Pet Shop n'ont aucun costume dans ASBR ni EoH.
 4. [ ] **Partie 3**, dans l'ordre de [PARTIE3.md](PARTIE3.md) : ~~Joseph âgé~~ (fait le
    15/11/2026, avant les costumes, à la demande du propriétaire), ~~le manoir de
    DIO (Nukesaku, rideaux)~~ (fait le 17/11/2026 ; reste sa sortie par le trou du mur), ~~Vanilla Ice~~, ~~Hol Horse (et J. Geil)~~, ~~Mariah~~, ~~N'Doul~~, ~~Anubis (exclusif)~~, ~~Iggy~~, ~~Pet Shop~~ (faits le 17/11/2026),

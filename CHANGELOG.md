@@ -8,6 +8,37 @@ des corrections seules une patch.
 
 ### Ajouté
 
+- **Une caméra qui vit.** Elle cadre les deux combattants, se rapproche quand ils sont
+  proches, zoome sur les gros coups, l'arrêt du temps, les ultimes et le K.O., et suit ce
+  qui vaut d'être suivi. Les pixels restent nets à tous les zooms et le HUD ne bouge pas.
+  Option « Caméra dynamique » pour la couper.
+- **Les balles d'Emperor font de la voltige.** « Tiens, bouffe ça ! » : elles s'écartent en
+  éventail, ondulent, contournent les étals et les murs, reviennent de tous les côtés, et la
+  caméra les suit jusqu'à la cible criblée. La balle pilotée contourne le décor elle aussi.
+- **Des coups qui bougent comme des coups.** Jab armé avec un pas en avant, direct lourd
+  enroulé puis fendu, genou monté avant le coup de pied, et une traînée sur chaque coup.
+  Hol Horse vise à hauteur d'épaule et son revolver remonte au recul, il tire en rafale et
+  frappe à la crosse de haut en bas ; un vrai coup de revolver et l'éclair au canon.
+- **Des rafales qui frappent comme des rafales** (ORA, MUDA, l'Overdrive) : de vrais poings
+  avec leurs traînées et leur profondeur, des lignes de vitesse vers l'impact, la caméra qui
+  se rapproche, moins de texte par-dessus. L'Overdrive brille de l'or du Hamon. Les clackers
+  de Joseph, le lance-flammes de Stroheim et les coups de pied de Vanilla Ice sont dessinés
+  comme ce qu'ils sont ; Silver Chariot crie « HORA ».
+- **Les fils de Hierophant Green brillent**, avec des éclats qui courent dessus.
+- **Les replays se regardent comme des films** : caméra plus proche, ralentis et bandes
+  noires sur les grands moments. La touche C le coupe.
+- **24 nouveaux costumes**, tirés des costumes spéciaux d'Eyes of Heaven, chacun en deux
+  couleurs : Kakyoin (première apparition, pyjama), Lisa Lisa (gondolière, Venise),
+  Polnareff (première tenue, souvenir), Joseph âgé (couverture 33, long manteau, débardeur),
+  Zeppeli, DIO (trois arcs de la partie 1), Speedwagon, Joseph déguisé, Caesar (première
+  apparition, guerrier), Wamuu (guerrier antique, réveil à Rome), Esidisi, Kars (première
+  tenue, en Suisse), Iggy et Stroheim en cyborg.
+
+### Corrigé
+
+- **Vanilla Ice roue l'adversaire de coups de pied lui-même** dans « Sale bête ! », comme il
+  l'a fait à Iggy, et non plus avec Cream.
+
 - **Nouveaux persos : Iggy et Pet Shop**, un chien et un faucon. Iggy, le Boston terrier, et
   The Fool, son Stand de sable : un dôme que rien ne traverse, un DIO de sable qui surgit
   sous l'adversaire, un deltaplane. Pet Shop vole sans jamais se poser : pics de glace qui
