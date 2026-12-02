@@ -57,6 +57,11 @@ celui qui le place en sent le claquement (moteur léger, plus court). Guard Brea
 gel, contre, arrêt du temps et ultimes ont chacun leur vibration. Sur une DualShock 4 ou une
 DualSense, la barre lumineuse prend la couleur du perso. Réglage **Vibration** dans Options.
 
+Les autres réglages d'Options : **Caméra dynamique** (la caméra cadre, zoome et suit ; « non »
+garde toute l'arène à l'écran) et **Musique de combat** (les thèmes d'ASBR des deux persos à
+tour de rôle, ceux de l'anime, ou la musique de l'arène ; les thèmes viennent du
+[pack de sons](#tes-propres-sons--le-pack-de-sons)).
+
 Pour changer les touches : `controls.json` dans `%APPDATA%\JoJoArena\`. Supprime-le pour
 revenir aux réglages par défaut.
 

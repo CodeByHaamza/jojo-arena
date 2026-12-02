@@ -12,7 +12,7 @@
 [**Télécharger le jeu**](../../releases/latest) · [Jouer depuis les sources](#jouer) · [Le guide](docs/GUIDE.md)
 
 [![CI](https://github.com/CodeByHaamza/jojo-arena/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-1915-2ea24a.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-1921-2ea24a.svg)](tests/)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab.svg)](https://www.python.org/)
 [![pygame-ce](https://img.shields.io/badge/pygame--ce-2.5-3d63c8.svg)](https://pyga.me/)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-f0c23c.svg)](LICENSE)

@@ -2,10 +2,11 @@
 
 Ce qui est fait, ce qui est en cours et ce qui vient ensuite. Le détail du game design est dans [GDD.md](GDD.md) ; ce fichier dit **dans quel ordre** on le construit. On coche au fur et à mesure.
 
-## Où on en est (15/11/2026)
+## Où on en est (02/12/2026)
 
-Plan décidé le 14/11/2026 avec le propriétaire, dans cet ordre. Les étapes 0 à 2 sont
-faites et fusionnées dans `develop` ; **on reprend à l'étape 3**.
+Plan décidé le 14/11/2026 avec le propriétaire. Les étapes 0 à 4 sont faites ; la suite
+(pack de sons à finir, revue des parties 1 et 2, puis la suite du jeu) est le plan proposé
+le 02/12/2026, à valider.
 
 0. [x] **Ménage git** : `develop` créée ; PR #2 à #5 (événements d'arène, St. Moritz, Air
    Supplena, Santana refait) et #7 (Avdol) fusionnées. Le feu d'Avdol passe sur
@@ -19,35 +20,33 @@ faites et fusionnées dans `develop` ; **on reprend à l'étape 3**.
    chargées une seule fois. Design : `docs/superpowers/specs/2026-11-15-poses-design.md`.
 3. [x] **Costumes et couleurs** (16/11/2026) : comme ASBR et EoH, un perso a plusieurs
    costumes et plusieurs couleurs par costume, choisis à l'écran de sélection avec les
-   poses ; en match miroir, le second prend une autre couleur. Premier lot : Jonathan
-   (torse nu, *JOESTAR The Inherited Soul*), Jotaro (sans manteau, *The Inherited Soul*),
-   DIO (dans l'ombre), Avdol (le « père d'Avdol ? »), et les couleurs de leurs Stands :
-   7 costumes, 32 couleurs, toutes sourcées. Design :
+   poses ; en match miroir, le second prend une autre couleur. Design :
    `docs/superpowers/specs/2026-11-15-costumes-couleurs-design.md`.
-   - [x] Les couleurs de toute la partie 3 (17/11/2026) : Kakyoin, Polnareff, Joseph âgé,
-     Hierophant Green, Silver Chariot.
-   - [x] Les couleurs des parties 1 et 2 (17/11/2026) : les teintes d'ASBR, et pour Bruford,
-     Tarkus, Straizo et Santana (dans aucun jeu) les « Color Schemes » de JoJo Wiki.
-   - [x] Les costumes spéciaux d'Eyes of Heaven (01/12/2026) : 24 de plus, dessinés d'après
-     leurs rendus, deux couleurs chacun ; 31 costumes en tout, 20 persos en ont au moins un.
+   - [x] Les couleurs de toute la partie 3 et des parties 1 et 2 (17/11/2026), toutes
+     sourcées (teintes d'ASBR ; « Color Schemes » de JoJo Wiki pour ceux qui ne sont dans
+     aucun jeu).
+   - [x] Les costumes spéciaux d'Eyes of Heaven (01/12/2026), puis Polnareff possédé
+     (02/12/2026) : 32 costumes, 20 persos en ont au moins un.
    - [ ] Les tenues du manga qui ne sont dans aucun jeu : Bruford, Tarkus, Straizo, Santana,
      Vanilla Ice, Hol Horse, Mariah et Pet Shop n'ont aucun costume dans ASBR ni EoH.
-4. [ ] **Partie 3**, dans l'ordre de [PARTIE3.md](PARTIE3.md) : ~~Joseph âgé~~ (fait le
-   15/11/2026, avant les costumes, à la demande du propriétaire), ~~le manoir de
-   DIO (Nukesaku, rideaux)~~ (fait le 17/11/2026 ; sa sortie par le trou du mur le 02/12/2026), ~~Vanilla Ice~~, ~~Hol Horse (et J. Geil)~~, ~~Mariah~~, ~~N'Doul~~, ~~Anubis (exclusif)~~, ~~Iggy~~, ~~Pet Shop~~ (faits le 17/11/2026),
-   ~~le désert~~ (fait le 02/12/2026), ~~les éveils de Jotaro et DIO~~ (faits le
-   01/12/2026), ~~les Situation Finishes (trou du mur du manoir, rouleau compresseur du
-   pont, château d'eau des toits)~~ et ~~l'horloge qui s'effondre~~ (faits le 02/12/2026).
-   Chaque perso arrive
-   avec ses poses, ses costumes et ses sons.
-5. [ ] **Sons** : bruitages réels sous licence CC0 (Kenney, OpenGameArt) avec crédits, et
-   un pack de voix **local**, hors du dépôt et ignoré par git (jamais de voix de l'anime
-   ou des jeux dans le dépôt).
+4. [x] **Partie 3** (détail dans [PARTIE3.md](PARTIE3.md)) : les 13 persos jouables
+   (Joseph âgé le 15/11, Vanilla Ice, Hol Horse, Mariah, N'Doul, Anubis, Iggy et Pet Shop
+   le 17/11), les éveils de Jotaro et DIO (01/12), et les arènes : le manoir de DIO, le
+   pont et les toits du Caire, le rêve de Death 13 (17/11), le désert (02/12, Geb dans le
+   point d'eau), l'horloge qui s'effondre et les Situation Finishes d'ASBR avec « To Be
+   Continued » (02/12).
+5. [ ] **Sons** : jamais de voix, de musique ou de son extrait des jeux ou de l'anime dans le
+   dépôt ; tout vit dans le pack **local** du joueur.
    - [x] **Le pack de sons** (15/11/2026) : le jeu lit `sound_pack/` à côté des réglages du
-     joueur (bruitages, musiques, voix), `tools/sound_pack.py` dit quoi y mettre
-     (271 emplacements), vérifie et coupe. Voir le README.
-   - [ ] Remplir le pack (au propriétaire de fournir les fichiers), et les bruitages CC0
-     par défaut.
+     joueur (bruitages, musiques, voix), `tools/sound_pack.py` dit quoi y mettre, vérifie et
+     coupe.
+   - [x] **Rempli depuis les jeux du propriétaire** (01/12/2026) : les voix et les bruitages
+     d'All-Star Battle R (sa copie Steam), N'Doul et les attaques à deux d'Eyes of Heaven.
+   - [x] **La musique suit les persos** (02/12/2026) : le thème de chacun (ASBR d'abord,
+     Eyes of Heaven sinon), celui de l'anime, et une musique sous « To Be Continued ».
+   - [ ] Les thèmes d'ASBR à identifier (le jeu ne les nomme pas), ceux de l'anime et
+     Roundabout (fichiers du propriétaire), les intros de N'Doul par adversaire, les voix
+     des cartes d'EoH ; des bruitages CC0 par défaut, dans le dépôt, avec leurs crédits.
 6. [ ] **Optimisation mesurée** : un test de budget (1000 pas de simulation), puis le
    profilage d'un combat chargé.
 
@@ -157,8 +156,8 @@ Ce que ça apporte au jeu, au-delà du roster : le Hamon et le soleil **servent 
 - [x] **Entraînement avancé** : action du mannequin choisie dans son kit avec délai réglable entre chaque répétition (0 = riposte à la frame près), enchaînement, rapprochement, garde entre deux ; enregistrer une action jouée par J2 et la rejouer en boucle ; frise des frames des deux persos avec l'avantage mesuré ; données de frames des deux côtés.
 - [x] **Réglage des touches dans le jeu** : Options, « Changer les touches » (échange si la touche est déjà prise, retour aux touches par défaut).
 - [x] **Vibration et barre lumineuse** de la manette, par événement de combat ; couleur du perso sur DualShock 4 / DualSense ; réglage de 0 à 10 dans Options.
-- [x] **Power Up : l'éveil** — la touche sert enfin. Un kit déclare un `[awakening]` : une posture où il bascule pour de bon contre des barres de Heart Heat, avec l'option de ne plus craindre le soleil. Kars l'utilise (Super Aja, forme de vie ultime). Reste à l'ouvrir aux autres (Jotaro : +1 s de temps arrêté).
-- [ ] **Partie 3, deuxième vague** : ~~Avdol~~ (fait : feu qui reste accroché, ankh posé au point visé, Crossfire Hurricane Special en cinématique), Joseph âgé, Iggy, Pet Shop, Vanilla Ice, Hol Horse, Mariah, N'Doul, le manoir de DIO et le désert. Notes, sources et ordre proposé dans [PARTIE3.md](PARTIE3.md).
+- [x] **Power Up : l'éveil** — la touche sert enfin. Un kit déclare un `[awakening]` : une posture où il bascule pour de bon contre des barres de Heart Heat, avec l'option de ne plus craindre le soleil. Kars l'utilise (Super Aja, forme de vie ultime) ; Jotaro (+1 s de temps arrêté, après en avoir vécu 2 s dans celui de l'adversaire) et DIO (le sang d'un Joestar, en cinématique) depuis le 01/12/2026.
+- [x] **Partie 3, deuxième vague** (17/11 au 02/12/2026) : Avdol, Joseph âgé, Iggy, Pet Shop, Vanilla Ice, Hol Horse, Mariah, N'Doul, Anubis, le manoir de DIO et le désert. Notes, sources et ordre proposé dans [PARTIE3.md](PARTIE3.md).
 - [ ] **Flèche** et Chariot Requiem.
 - [ ] **Vague 2** (JoJolion), **Vague 3** (Hamon), **Vague 4** (icônes) : voir les priorités du GDD.
 - [ ] **Histoire**, puis **en ligne** (la simulation déterministe le prépare).
