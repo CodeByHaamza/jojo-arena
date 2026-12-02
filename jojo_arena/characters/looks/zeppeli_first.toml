@@ -16,8 +16,8 @@ label_en = "First appearance"
 source = "ASBR et Eyes of Heaven, costume spécial A : chapitres 18 à 21"
 
 [palette]
-suit = "#c8d0c4"
-vest = "#b4bcb0"
+suit = "#b4bfb0"
+vest = "#8e9a8a"
 trim = "#8a9486"
 
 [[parts]]

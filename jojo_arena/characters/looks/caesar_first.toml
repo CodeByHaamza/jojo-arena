@@ -14,12 +14,15 @@ label = "Première apparition"
 label_en = "First appearance"
 source = "Eyes of Heaven et ASBR, costume spécial A : chapitre 18"
 
+[body]
+legs = "jacket"
+
 [palette]
 jacket = "#ecebf2"
-trousers = "#ecebf2"
+trousers = "#5a5a66"  # not worn here: kept apart from the white of the stripes
 shirt = "#8a5ab8"
-stripe = "#26222e"
-hat = "#26222e"
+stripe = "#2e2a3a"
+hat = "#1a1820"
 check = ["#d5cbe3", "#f2f0f6", "#f5f4f8", "#f4f3f6"]
 
 [[parts]]
@@ -69,7 +72,6 @@ source = "Eyes of Heaven, spécial A, couleur B : rayures brunes et orange, chap
 
 [colors.brown.palette]
 jacket = "#8a4a2a"
-trousers = "#8a4a2a"
 stripe = "#e08040"
 hat = "#6a3a8a"
 

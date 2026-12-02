@@ -15,8 +15,8 @@ label_en = "Disguised"
 source = "Eyes of Heaven, costume spécial F : son déguisement du chapitre 56 (épisode 12)"
 
 [palette]
-bodice = "#a858b8"
-skirt = "#a858b8"
+bodice = "#b464c4"
+skirt = "#9a48aa"
 shoes = "#7a3a8a"
 
 [body]
