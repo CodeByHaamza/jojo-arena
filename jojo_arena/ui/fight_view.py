@@ -1130,21 +1130,36 @@ class FightView:
             self._draw_projectile(surface, projectile, match)
         self._draw_carried_props(surface, match)
         for fighter in match.fighters:
-            # Putting the mask on: it closes over his face while he stands there.
             charge = fighter.awakening_charge
             if charge > 0:
                 view = self.fighter_views[fighter.index]
-                head = fighter.pos + Vec2(0, -view.height + 2)
-                vfx.draw_stone_mask(surface, head, 0.4 + 0.6 * charge)
+                if fighter.kit.awakening.flourish == "mask":
+                    # Putting the mask on: it closes over his face while he stands there.
+                    head = fighter.pos + Vec2(0, -view.height + 2)
+                    vfx.draw_stone_mask(surface, head, 0.4 + 0.6 * charge)
+                else:
+                    # Power welling up: the aura swells round the body as the gauge fills.
+                    aura = self.fighter_defs[fighter.index].aura
+                    radius = round(10 + 18 * charge)
+                    blit_glow(surface, radial_glow(radius, aura), fighter.pos + view.chest)
                 if (self.tick // 6) % 2 == 0:
                     self.words.menace(fighter.pos + self.chest(fighter.index), 1)
 
         if self.awaken_f and self.awaken_at < len(match.fighters):
-            # The mask and the Red Stone, growing over the one who put them on.
             user = match.fighters[self.awaken_at]
             grow = min(1.0, (AWAKEN_F - self.awaken_f) / 18)
-            head = user.pos + Vec2(0, -self.fighter_views[user.index].height - 10)
-            vfx.draw_stone_mask(surface, head, grow)
+            if user.kit.awakening is not None and user.kit.awakening.flourish == "mask":
+                # The mask and the Red Stone, growing over the one who put them on.
+                head = user.pos + Vec2(0, -self.fighter_views[user.index].height - 10)
+                vfx.draw_stone_mask(surface, head, grow)
+            else:
+                # The power let loose: rings of the aura sweeping out from the body.
+                aura = self.fighter_defs[user.index].aura
+                center = user.pos + self.chest(user.index)
+                for k in range(3):
+                    radius = round(8 + (AWAKEN_F - self.awaken_f) * (1.6 + k * 0.7))
+                    if radius < 140:
+                        pygame.draw.circle(surface, aura, center.as_ints(), radius, 2)
         self.renderer.draw_lights(surface, self.tick)
         for fighter in match.fighters:
             if fighter.state in (State.GUARD, State.BLOCKSTUN):

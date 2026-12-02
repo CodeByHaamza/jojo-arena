@@ -192,6 +192,9 @@ class Match:
         events += self._apply_statuses()
         events += self._update_hazards()
         events += self._update_awakenings()
+        for fighter in self.fighters:
+            if not fighter.frozen:
+                fighter.awakened_regen()
         events += self._update_cage()
         for fighter in self.fighters:
             if fighter.frozen:
@@ -215,7 +218,10 @@ class Match:
             move = attack.move
             if move.time_stop_f and (move.time_stop_at == "start" or attack.active):
                 attack.stopped_time = True
-                frames = max(1, round(move.time_stop_f * self.time_stop_mult))
+                stop_f = move.time_stop_f
+                if fighter.awakened and fighter.kit.awakening is not None:
+                    stop_f += fighter.kit.awakening.time_stop_bonus_f
+                frames = max(1, round(stop_f * self.time_stop_mult))
                 events += interactions.start_time_stop(self, fighter, frames)
         return events
 
@@ -839,6 +845,7 @@ class Match:
                 alive = host.alive
                 host.hurt(bite)
                 user.hp = min(user.max_hp, user.hp + round(bite * move.drain))
+                user.drank_from(host)
                 events.append(Event("drain", host.pos, host.index, bite))
                 if alive and not host.alive:
                     events.append(Event("ko", host.pos, host.index))
@@ -1423,6 +1430,7 @@ class Match:
             drained = round(damage * strike.drain)
             attacker.hp = min(attacker.max_hp, attacker.hp + drained)
             attacker.feed(drained)
+            attacker.drank_from(defender)
         attacker.gain_hh(damage * rules.hh_per_damage_dealt)
         defender.gain_hh(damage * rules.hh_per_damage_taken)
         if not defender.frozen:

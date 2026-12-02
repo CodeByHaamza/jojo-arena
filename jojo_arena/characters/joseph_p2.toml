@@ -17,6 +17,8 @@ style = { type = "hamon" }
 pose_counter = "foreseen"
 pose_counter_ready_s = 0.33
 
+tags = ["joestar"]  # the blood DIO drinks to awaken (see dio_p3.toml)
+
 [stances.base]
 label = "HAMON"
 

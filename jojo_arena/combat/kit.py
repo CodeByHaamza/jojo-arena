@@ -389,9 +389,12 @@ class MoveDef:
 class AwakeningDef:
     """What the Power Up key does for a character who has one.
 
-    It is one way, and once per round: the fighter moves into `stance` for good, the
-    style key can no longer take them out of it, and `sun_immune` says whether daylight
-    still means anything to them afterwards.
+    It is one way, and once per round: the fighter moves into `stance` for good (when it
+    names one), the style key can no longer take them out of it, and `sun_immune` says
+    whether daylight still means anything to them afterwards. An awakening may also leave
+    the moves as they are and change the fighter instead: stopped time that lasts longer,
+    wounds that close on their own. `needs_fed_on` makes it wait until the fighter has
+    drunk the blood of an opponent carrying that tag (DIO and a Joestar).
     """
 
     stance: str
@@ -404,11 +407,17 @@ class AwakeningDef:
     cinematic_f: int = 0
     sun_immune: bool = False
     label: str = ""  # what the HUD calls it while it is ready
+    time_stop_bonus_f: int = 0  # every time stop of theirs lasts this much longer
+    regen_per_f: float = 0.0  # life closing back, per frame, blood or not
+    needs_fed_on: str = ""  # a tag: only once they have drained someone carrying it
+    flourish: str = "mask"  # what the view draws as it lands: "mask" or "aura"
 
     @classmethod
     def from_data(cls, data: dict, hh_bar: float) -> AwakeningDef:
+        if "stance" not in data and not (data.get("time_stop_bonus_s") or data.get("regen_per_s")):
+            raise ValueError("an awakening needs a stance or an effect of its own")
         return cls(
-            stance=data["stance"],
+            stance=data.get("stance", ""),
             hh_cost=data.get("bars", 2) * hh_bar,
             charge_f=seconds_to_frames(data.get("charge_s", 0)),
             vulnerable_mult=data.get("vulnerable_mult", 1.0),
@@ -418,6 +427,10 @@ class AwakeningDef:
             cinematic_f=seconds_to_frames(data.get("cinematic_s", 0)),
             sun_immune=data.get("sun_immune", False),
             label=localized(data, "label"),
+            time_stop_bonus_f=seconds_to_frames(data.get("time_stop_bonus_s", 0)),
+            regen_per_f=data.get("regen_per_s", 0.0) / HZ,
+            needs_fed_on=data.get("needs_fed_on", ""),
+            flourish=data.get("flourish", "mask"),
         )
 
 
@@ -561,7 +574,7 @@ def parse_kit(data: dict, kit_id: str, source: str = "kit", hh_bar: float = 100.
     awakening = None
     if "awakening" in data:
         awakening = AwakeningDef.from_data(data["awakening"], hh_bar)
-        if awakening.stance not in stances:
+        if awakening.stance and awakening.stance not in stances:
             raise ValueError(f"{source}: awakening leads to unknown stance '{awakening.stance}'")
     walk = data.get("walk_speed")
     style = data.get("style", "none")

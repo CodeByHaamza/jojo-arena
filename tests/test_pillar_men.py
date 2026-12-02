@@ -347,11 +347,12 @@ def test_the_ultimate_moveset_is_its_own_thing():
     assert kit("kars").stance_tags["ultimate"]
 
 
-def test_nobody_else_awakens_yet():
+def test_who_awakens():
     from jojo_arena.characters import load_roster
 
-    with_awakening = [f.id for f in load_roster() if f.kit.awakening is not None]
-    assert with_awakening == ["kars"]
+    with_awakening = {f.id for f in load_roster() if f.kit.awakening is not None}
+    # Kars (the Ultimate Life Form), and the two time stoppers of Part 3's last fight.
+    assert with_awakening == {"kars", "jotaro_p3", "dio_p3"}
 
 
 def test_the_ultimate_life_form_has_what_the_ultimate_life_form_has():

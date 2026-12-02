@@ -357,3 +357,24 @@ finish_hitstun_f = 50
 finish_knockback = 420
 finish_wall_bounce = true
 at_target = true
+
+# Power Up: Joseph's blood. "DIO sucks Joseph's blood and becomes fully synced with
+# Jonathan's body, empowering him further. [...] Now DIO is able to stop time for nine
+# seconds" (https://jojowiki.com/Dio_Brando/History; The World: "a maximum of nine seconds
+# towards the end of Stardust Crusaders", https://jojowiki.com/The_World, read 01/12/2026).
+# A major awakening (GDD): only once his grab has drunk a Joestar this round, it takes 2.5 s
+# standing open (+25 % damage, a hard blow breaks it), then 5 s of stopped time become 9
+# and his wounds close on their own (the regeneration of PARTIE3.md; the wiki gives no
+# figure for it).
+[awakening]
+bars = 2
+charge_s = 2.5
+vulnerable_mult = 1.25
+break_hitstun_f = 20
+refund = 0.5
+needs_fed_on = "joestar"
+time_stop_bonus_s = 4.0
+regen_per_s = 4.0
+flourish = "aura"
+label = "LE SANG DES JOESTAR"
+label_en = "JOESTAR BLOOD"

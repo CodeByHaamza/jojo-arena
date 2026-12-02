@@ -151,6 +151,8 @@ class Fighter:
         self._pose_heal_left = 0.0
         self.in_sun = False
         self.awakened = False  # the Power Up key was used: there is no going back
+        self.fed_on: set[str] = set()  # tags of the bodies it drank from this round
+        self._awake_regen = 0.0  # fraction of a point of life healed by an awakening
         self.sun_f = 0  # frames of sunlight on the skin, with no shade to break it
         self.style = make_style(kit.style, kit.style_params)
         self.switch_target = self.stance
@@ -576,7 +578,7 @@ class Fighter:
         awakening = self.kit.awakening
         if awakening is None or self.awakened or "power_up" not in self.buffer:
             return None
-        if self.hh < awakening.hh_cost:
+        if self.hh < awakening.hh_cost or not self._fed_enough(awakening):
             return None
         del self.buffer["power_up"]
         self.hh -= awakening.hh_cost
@@ -591,13 +593,45 @@ class Fighter:
             return 0.0
         return min(1.0, self.state_f / awakening.charge_f)
 
+    @property
+    def stance_locked(self) -> bool:
+        """Awakened into a stance of its own: the style key cannot take it out again. An
+        awakening that names no stance (more stopped time, wounds that close) leaves the
+        Stand to come and go as before."""
+        awakening = self.kit.awakening
+        return self.awakened and awakening is not None and bool(awakening.stance)
+
+    def _fed_enough(self, awakening) -> bool:
+        return not awakening.needs_fed_on or awakening.needs_fed_on in self.fed_on
+
+    def drank_from(self, other: Fighter) -> None:
+        """Its blood is in this body now (DIO and a Joestar's)."""
+        self.fed_on |= other.kit.tags
+
     def complete_awakening(self) -> None:
-        """He got through it: the stance is his now, and there is no way back."""
+        """He got through it: the stance is his now (if it has one), and there is no way
+        back."""
         awakening = self.kit.awakening
         self.awakened = True
-        self.stance = awakening.stance
-        self.switch_target = awakening.stance
+        if awakening.stance:
+            self.stance = awakening.stance
+            self.switch_target = awakening.stance
         self.set_state(State.IDLE)
+
+    def awakened_regen(self) -> None:
+        """An awakening that heals: the wounds close on their own, a little each step."""
+        awakening = self.kit.awakening
+        if not self.awakened or awakening is None or not awakening.regen_per_f:
+            return
+        if not self.alive or self.statuses.blocks_regen or self.regen_wait > 0:
+            return
+        self._awake_regen += awakening.regen_per_f
+        whole = min(int(self._awake_regen), self.max_hp - self.hp)
+        if whole > 0:
+            self.hp += whole
+            self._awake_regen -= whole
+        elif self.hp >= self.max_hp:
+            self._awake_regen = 0.0
 
     def break_awakening(self) -> None:
         """Struck hard enough while open: the mask comes off, and half the gauge with it."""
@@ -617,7 +651,12 @@ class Fighter:
     def can_awaken(self) -> bool:
         """For the HUD: the Power Up key would do something right now."""
         awakening = self.kit.awakening
-        return awakening is not None and not self.awakened and self.hh >= awakening.hh_cost
+        return (
+            awakening is not None
+            and not self.awakened
+            and self.hh >= awakening.hh_cost
+            and self._fed_enough(awakening)
+        )
 
     def _try_super(self, frame: InputFrame, target: Vec2) -> list[Event] | None:
         """The Heart Heat key alone: Heart Heat Attack (1 bar). With a direction held:
