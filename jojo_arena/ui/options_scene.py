@@ -22,10 +22,11 @@ from jojo_arena.ui.labels import (
     set_pad_style,
 )
 from jojo_arena.ui.menu import Menu, MenuItem
+from jojo_arena.ui.music import FIGHT_MUSIC
 from jojo_arena.ui.widgets import DIM, GOLD, P1_COLOR, P2_COLOR, WHITE, draw_box, draw_hints
 
 WARNING = (240, 90, 90)
-TABLE = pygame.Rect(70, 118, 340, 122)
+TABLE = pygame.Rect(70, 126, 340, 112)
 COLUMNS = (TABLE.x + 10, TABLE.x + 190, TABLE.x + 282)  # action, J1, J2 (centers for J1/J2)
 
 
@@ -79,6 +80,12 @@ class OptionsScene(Scene):
                 ),
                 MenuItem("rumble", text.RUMBLE, [str(n) for n in range(11)], ctx.settings.rumble),
                 MenuItem("camera", text.CAMERA, [text.NO, text.YES], int(ctx.settings.camera)),
+                MenuItem(
+                    "fight_music",
+                    text.FIGHT_MUSIC,
+                    [text.FIGHT_MUSIC_ASBR, text.FIGHT_MUSIC_ANIME, text.FIGHT_MUSIC_STAGE],
+                    FIGHT_MUSIC.index(ctx.settings.fight_music),
+                ),
                 MenuItem("back", text.BACK),
             ]
         )
@@ -121,6 +128,9 @@ class OptionsScene(Scene):
             scene = OptionsScene(self.ctx)
             scene.menu.select(key)
             self.ctx.scenes.switch(scene)
+        elif kind == "change" and key == "fight_music":
+            self.ctx.settings.fight_music = FIGHT_MUSIC[self.menu.item("fight_music").index]
+            self.ctx.save_settings()
         elif kind == "change" and key == "camera":
             self.ctx.settings.camera = bool(self.menu.item("camera").index)
             self.ctx.save_settings()
@@ -168,7 +178,7 @@ class OptionsScene(Scene):
                 else:
                     key = action_label(player, action, self.ctx.inputs)
                 font.draw(surface, key, (COLUMNS[1 + i], y), WHITE, align="center")
-            y += 10
+            y += 9
 
         if preset.pads_needed() > len(self.ctx.inputs.pads):
             font.draw(

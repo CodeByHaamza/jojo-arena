@@ -55,6 +55,11 @@ des corrections seules une patch.
   l'immeuble voisin (et Kakyoin y tire son dernier Emerald Splash dans l'horloge). Le rouleau
   compresseur et les châteaux d'eau sont redessinés. Une GHA ailleurs, ou un K.O. par l'arène elle-même,
   fige l'image sous la flèche « To Be Continued ».
+- **La musique suit les persos.** Avec ton pack de sons, chaque perso peut avoir son thème
+  d'All-Star Battle R et son thème de l'anime : sur l'écran de sélection, celui du perso
+  survolé ; en combat, ceux des deux persos à tour de rôle, round après round (réglage
+  « Musique de combat » : thèmes ASBR, thèmes de l'anime ou musique de l'arène). Et une
+  musique sous « To Be Continued ».
 
 ### Corrigé
 

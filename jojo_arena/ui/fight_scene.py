@@ -31,7 +31,7 @@ from jojo_arena.ui.labels import action_label, menu_key
 from jojo_arena.ui.loadout import random_loadout, settle
 from jojo_arena.ui.menu import Menu, MenuItem
 from jojo_arena.ui.movelist import MoveListPanel
-from jojo_arena.ui.music import track_for_stage
+from jojo_arena.ui.music import TBC, fight_track
 from jojo_arena.ui.rumble import FightRumble, pad_slots
 from jojo_arena.ui.staging import WINNER_HOLD_F, WINNER_SILENT_F, Entrance, typed
 from jojo_arena.ui.widgets import DIM, GOLD, WHITE, draw_box, draw_toast, veil
@@ -78,7 +78,7 @@ class FightScene(Scene):
         # What the games give this pair to say (None: nothing): the winner's line, at the end.
         self.exchange = exchange_for(*fighter_ids)
         self.stage = load_stage(stage_id)
-        music.request(track_for_stage(stage_id))
+        self._music_round = 0  # the round whose music was asked for
         self.rules = load_rules()
         self.rounds_to_win = rounds_to_win
         self.sources = ctx.controls.active_preset.build_sources()
@@ -227,6 +227,7 @@ class FightScene(Scene):
             self._update_result()
             return
         self.toast_f = max(0, self.toast_f - 1)
+        self._update_music()
         if self._update_entrance():
             return
         if self.playback is not None:
@@ -272,6 +273,15 @@ class FightScene(Scene):
             else:
                 self.save_replay()
                 self.result_menu = Menu(self._result_items())
+
+    def _update_music(self) -> None:
+        """Each round its music: the fighters' themes in turn, or the arena's."""
+        number = getattr(self.rounds, "round_number", 1)  # training: one long round
+        if number == self._music_round:
+            return
+        self._music_round = number
+        prefer = getattr(self.ctx.settings, "fight_music", "asbr")
+        music.request(fight_track(self.fighter_ids, number, self.stage_id, prefer))
 
     # The fight ends in style ------------------------------------------------------------
 
@@ -321,6 +331,8 @@ class FightScene(Scene):
             else:
                 self.view.draw(world, self.rounds.match)
             self.tbc = ToBeContinued(world)
+            # The anime's cliffhanger: its music comes in on the freeze, or silence.
+            music.request(TBC if music.has(TBC) else None)
         self.tbc.draw(world)
         return True
 

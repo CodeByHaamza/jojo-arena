@@ -206,6 +206,9 @@ ligne `Controls file`).
 | --- | --- |
 | `sfx/<nom>.ogg` | un bruitage du jeu : `time_stop`, `time_resume`, `hamon`, `clash`, `ko`… |
 | `music/<piste>.ogg` | une musique : `menu`, ou le nom d'une arène (`cairo_night`, `swiss_castle`…) |
+| `music/theme_<perso>.ogg` | le thème d'un perso dans All-Star Battle R (sinon Eyes of Heaven) : `theme_jotaro_p3`… |
+| `music/anime_<perso>.ogg` | le thème d'un perso dans l'anime : `anime_dio_p3`… |
+| `music/tbc.ogg` | sous l'image figée « To Be Continued » de fin de combat |
 | `voices/<perso>/<emplacement>.ogg` | ce que dit un perso : le cri d'un coup (`stand.heavy`), ses ultimes (`hha`, `gha`), sa réplique pour un adversaire (`intro.dio_p3`, `victory.dio_p3`), `pose`, `win`, `ko` |
 
 ```

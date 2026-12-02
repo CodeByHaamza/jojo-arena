@@ -23,6 +23,7 @@ from jojo_arena.ui.icons import draw_icon, draw_part_tabs
 from jojo_arena.ui.labels import menu_key
 from jojo_arena.ui.loadout import Loadout, distinct, random_outfit, resolve_loadout
 from jojo_arena.ui.movelist import MoveListPanel
+from jojo_arena.ui.music import fighter_theme
 from jojo_arena.ui.portraits import FighterLook
 from jojo_arena.ui.widgets import (
     DIM,
@@ -61,6 +62,8 @@ class CharacterSelectScene(Scene):
     ) -> None:
         super().__init__()
         music.request("menu")
+        self.theme_of: str | None = None  # whose theme plays (the pack's, if it has one)
+        self.hover_f = 0  # how long the cursor has rested on this fighter
         if mode not in MODES:
             raise ValueError(f"unknown mode '{mode}'")
         self.ctx = ctx
@@ -180,6 +183,23 @@ class CharacterSelectScene(Scene):
 
     # Update -----------------------------------------------------------------------------
 
+    THEME_AFTER_F = 30  # rest on a fighter half a second, and their theme starts
+
+    def _play_hovered_theme(self) -> None:
+        """The hovered fighter's theme, once the cursor has rested on them a moment (no
+        theme flickering by while it runs over the grid). It keeps playing on an empty
+        cell; a fighter without one brings the menu's back."""
+        self.hover_f += 1
+        hovered = self._hovered()
+        if hovered is None or self.hover_f != self.THEME_AFTER_F:
+            return
+        if hovered.id == self.theme_of:
+            return
+        prefer = getattr(self.ctx.settings, "fight_music", "asbr")
+        theme = fighter_theme(hovered.id, prefer)
+        self.theme_of = hovered.id
+        music.request(theme or "menu")
+
     def update(self) -> None:
         self.tick += 1
         self.toast_f = max(0, self.toast_f - 1)
@@ -203,6 +223,8 @@ class CharacterSelectScene(Scene):
         )
         if self.cell != before or step:
             audio.play("menu_move")
+            self.hover_f = 0
+        self._play_hovered_theme()
         if frame.was_pressed("confirm"):
             self._pick()
         elif frame.was_pressed("back"):
