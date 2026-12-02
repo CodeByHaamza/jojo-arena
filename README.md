@@ -12,7 +12,7 @@
 [**Télécharger le jeu**](../../releases/latest) · [Jouer depuis les sources](#jouer) · [Le guide](docs/GUIDE.md)
 
 [![CI](https://github.com/CodeByHaamza/jojo-arena/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-1822-2ea24a.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-1915-2ea24a.svg)](tests/)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab.svg)](https://www.python.org/)
 [![pygame-ce](https://img.shields.io/badge/pygame--ce-2.5-3d63c8.svg)](https://pyga.me/)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-f0c23c.svg)](LICENSE)
@@ -40,6 +40,12 @@
 <td><b>Overdrive.</b> Les rafales de poings sont dessinées coup par coup, à la couleur de celui qui frappe : l'or du Hamon pour Jonathan.</td>
 <td><b>Emerald Splash 20 mètres.</b> Hierophant Green tend ses fils sur toute l'arène ; qui les touche déclenche un Emerald Splash.</td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/media/clips/finish.png" alt="DIO envoie Kakyoin par-dessus le bord des toits du Caire, dans le château d'eau de l'immeuble voisin ; son dernier Emerald Splash brise l'horloge, puis To Be Continued" width="100%"></td>
+</tr>
+<tr>
+<td colspan="2"><b>Situation Finish.</b> Gagne le combat d'un ultime lancé vers le bon endroit de l'arène, et l'adversaire y finit, comme dans All-Star Battle R : par le trou du mur du manoir de DIO, sous le rouleau compresseur du pont du Caire, ou ici par-dessus le bord des toits, dans un château d'eau, où Kakyoin tire son dernier Emerald Splash dans l'horloge. Puis l'image se fige : <i>To Be Continued</i>.</td>
+</tr>
 </table>
 
 ## Le roster
@@ -63,8 +69,13 @@ propre au jeu.
 - **Une caméra qui vit** : elle cadre les deux combattants, zoome sur les gros coups et suit
   ce qui vaut d'être suivi. Les pixels restent nets à tous les zooms. Elle se coupe dans
   les options.
-- **Neuf arènes** avec leurs événements : le manoir de DIO et ses rideaux, le pont du
-  Caire, les toits troués, le rêve de Death 13…
+- **Dix arènes** avec leurs événements : le manoir de DIO et ses rideaux, le pont du
+  Caire, les toits troués et leur horloge qui s'effondre, le rêve de Death 13, le désert
+  de N'Doul, son sable mou, sa tempête et Geb caché dans le point d'eau…
+- **Éveils** : Kars devient l'Être Ultime, Jotaro entre dans le temps arrêté, DIO boit le
+  sang d'un Joestar.
+- **Fins de combat** d'All-Star Battle R (les Situation Finishes) et la flèche
+  *To Be Continued*.
 - **Replays** de chaque combat (F9), rejoués à l'identique, et regardés **comme un film** :
   ralentis et bandes noires sur les grands moments.
 - **Mode entraînement** : données de frames, compteur de combo, mannequin programmable.

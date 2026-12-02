@@ -46,6 +46,7 @@ class Clip:
     every: int = 2  # ...one step out of this many
     gap: float = 34.0  # px between the two at the start
     meter: str = "max"  # their Heart Heat at the start: "max", "bar" or "none"
+    hp2: int = 0  # player 2's life at the start (0: untouched), for a fight-ending blow
 
 
 CLIPS = {
@@ -87,6 +88,21 @@ CLIPS = {
         frames=50,
         every=5,
         gap=60,
+    ),
+    # The Situation Finish of the rooftops: DIO's kick sends Kakyoin over the edge into
+    # the water tower of the next building, his last Emerald Splash breaks the clock, and
+    # the picture freezes under "To Be Continued".
+    "finish": Clip(
+        "dio_p3",
+        "kakyoin",
+        "cairo_rooftops",
+        {0: "heart_heat"},
+        start=10,
+        frames=84,
+        every=6,
+        gap=40,
+        meter="bar",
+        hp2=20,
     ),
     # THE WORLD: time stops, the knives hang in the air, time moves again.
     "time_stop": Clip(
@@ -138,7 +154,9 @@ def record(name: str, clip: Clip) -> Path:
     for step in range(4000):
         rounds = scene.rounds
         inputs = [idle, idle]
-        if rounds.phase == Phase.FIGHT and rounds.phase_f > 90:
+        # Once it has started, the clip runs on past a knockout: the end of a fight is
+        # worth filming too.
+        if t0 is not None or (rounds.phase == Phase.FIGHT and rounds.phase_f > 90):
             match = rounds.match
             if t0 is None:
                 t0 = step
@@ -146,6 +164,8 @@ def record(name: str, clip: Clip) -> Path:
                 middle = match.arena.bounds.rect.center
                 a.pos = Vec2(middle.x - clip.gap / 2, middle.y + 10)
                 b.pos = Vec2(middle.x + clip.gap / 2, middle.y + 10)
+                if clip.hp2:
+                    b.hp = clip.hp2
                 for fighter in match.fighters:
                     if clip.meter != "none":
                         fighter.hh = (
