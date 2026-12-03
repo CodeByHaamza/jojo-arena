@@ -32,14 +32,24 @@ class ProjectileDef:
     origin: str = "self"  # "self", or "ring": around the target, flying inward
     ring_radius: float = 0.0
     homing: float = 0.0  # radians per frame it turns toward the target (0 = straight)
+    homing_delay_f: int = 0  # flies its own way this long before it starts to home in
     # Radians per frame it turns toward where its owner aims now (mouse or right stick):
     # steered in flight, while the owner keeps moving. Flies straight with no free aim.
     steer: float = 0.0
+    # Acrobatics (Emperor's bullets): how far off its course it swings each way as it
+    # flies (radians), each shot of a volley on its own beat; and whether it steers round
+    # the props in its way instead of hitting them.
+    weave: float = 0.0
+    dodge: bool = False
     wall_bounce: bool = False  # what it hits rebounds off the walls
     bounces: int = 0  # times the shot itself comes off a wall and keeps going
     waves: int = 1  # volleys thrown one after the other...
     wave_every_f: int = 4  # ...this many frames apart (each volley offset a little)
     look: str = "orb"  # how the view draws it: "orb", "knife", "gem", "blade"
+    # What the view's camera does with it: "" nothing, "frame" keeps it in sight with the
+    # fighters, "follow" rides it to its target (a shot made to be watched).
+    camera: str = ""
+    sound: str = ""  # the effect played as each one is fired ("revolver"), if any
     returns: bool = False  # a boomerang: it comes back to its owner's hand
     explode_radius: float = 0.0  # a grenade: no hit on contact, it blows up when it runs out
     drag: float = 1.0  # speed kept each frame (below 1: it rolls to a stop)
@@ -68,12 +78,17 @@ class ProjectileDef:
             origin=data.get("origin", "self"),
             ring_radius=data.get("ring_radius", 0.0),
             homing=math.radians(data.get("homing_deg_s", 0.0)) / HZ,
+            homing_delay_f=seconds_to_frames(data.get("homing_delay_s", 0)),
             steer=math.radians(data.get("steer_deg_s", 0.0)) / HZ,
+            weave=math.radians(data.get("weave_deg", 0.0)),
+            dodge=data.get("dodge", False),
             wall_bounce=data.get("wall_bounce", False),
             bounces=data.get("bounces", 0),
             waves=data.get("waves", 1),
             wave_every_f=data.get("wave_every_f", 4),
             look=data.get("look", "orb"),
+            camera=data.get("camera", ""),
+            sound=data.get("sound", ""),
             returns=data.get("returns", False),
             explode_radius=data.get("explode_radius", 0.0),
             status=data.get("status", ""),
@@ -374,9 +389,12 @@ class MoveDef:
 class AwakeningDef:
     """What the Power Up key does for a character who has one.
 
-    It is one way, and once per round: the fighter moves into `stance` for good, the
-    style key can no longer take them out of it, and `sun_immune` says whether daylight
-    still means anything to them afterwards.
+    It is one way, and once per round: the fighter moves into `stance` for good (when it
+    names one), the style key can no longer take them out of it, and `sun_immune` says
+    whether daylight still means anything to them afterwards. An awakening may also leave
+    the moves as they are and change the fighter instead: stopped time that lasts longer,
+    wounds that close on their own. `needs_fed_on` makes it wait until the fighter has
+    drunk the blood of an opponent carrying that tag (DIO and a Joestar).
     """
 
     stance: str
@@ -389,11 +407,18 @@ class AwakeningDef:
     cinematic_f: int = 0
     sun_immune: bool = False
     label: str = ""  # what the HUD calls it while it is ready
+    time_stop_bonus_f: int = 0  # every time stop of theirs lasts this much longer
+    regen_per_f: float = 0.0  # life closing back, per frame, blood or not
+    needs_fed_on: str = ""  # a tag: only once they have drained someone carrying it
+    needs_stopped_time_f: int = 0  # only once caught this long in an opponent's stopped time
+    flourish: str = "mask"  # what the view draws as it lands: "mask" or "aura"
 
     @classmethod
     def from_data(cls, data: dict, hh_bar: float) -> AwakeningDef:
+        if "stance" not in data and not (data.get("time_stop_bonus_s") or data.get("regen_per_s")):
+            raise ValueError("an awakening needs a stance or an effect of its own")
         return cls(
-            stance=data["stance"],
+            stance=data.get("stance", ""),
             hh_cost=data.get("bars", 2) * hh_bar,
             charge_f=seconds_to_frames(data.get("charge_s", 0)),
             vulnerable_mult=data.get("vulnerable_mult", 1.0),
@@ -403,6 +428,11 @@ class AwakeningDef:
             cinematic_f=seconds_to_frames(data.get("cinematic_s", 0)),
             sun_immune=data.get("sun_immune", False),
             label=localized(data, "label"),
+            time_stop_bonus_f=seconds_to_frames(data.get("time_stop_bonus_s", 0)),
+            regen_per_f=data.get("regen_per_s", 0.0) / HZ,
+            needs_fed_on=data.get("needs_fed_on", ""),
+            needs_stopped_time_f=seconds_to_frames(data.get("needs_stopped_time_s", 0)),
+            flourish=data.get("flourish", "mask"),
         )
 
 
@@ -546,7 +576,7 @@ def parse_kit(data: dict, kit_id: str, source: str = "kit", hh_bar: float = 100.
     awakening = None
     if "awakening" in data:
         awakening = AwakeningDef.from_data(data["awakening"], hh_bar)
-        if awakening.stance not in stances:
+        if awakening.stance and awakening.stance not in stances:
             raise ValueError(f"{source}: awakening leads to unknown stance '{awakening.stance}'")
     walk = data.get("walk_speed")
     style = data.get("style", "none")

@@ -1,0 +1,71 @@
+# Lisa Lisa as she first appears, in Venice: a costume of looks/lisa_lisa.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Lisa Lisa, "Costumes": Special Costume B, origin the
+#   "Caesar: A Lonely Youth" arc; it was her default outfit before EoH made the one she wore
+#   against Kars her normal costume (https://jojowiki.com/Eyes_of_Heaven/Lisa_Lisa).
+# - The render EOH_Lisa_Lisa_Special_B.png: a fitted dress to the knee, long gloves, tall
+#   dark boots, and a long scarf falling to the floor behind her. Tint A navy blue with a
+#   red scarf, tint B magenta with a pink one.
+
+base = "lisa_lisa"
+
+[costume]
+label = "Venise"
+label_en = "Venice"
+source = "Eyes of Heaven, costume spécial B : sa tenue de l'arc Caesar, la jeunesse solitaire"
+
+[palette]
+dress = "#26305e"
+scarf = "#b02a3a"
+gloves = "#1e2242"
+
+[body]
+torso = "dress"
+arms = "skin"
+hands = "gloves"
+legs = "boots"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+length = 13
+volume = 8.0
+
+[[parts]]
+type = "earring"
+material = "gold"
+style = "stud"
+
+[[parts]]
+type = "gloves"
+material = "gloves"
+length = 0.6
+
+[[parts]]
+type = "scarf"
+material = "scarf"
+tail = 12
+
+[[parts]]
+type = "coat"
+material = "dress"
+length = 0.55
+open = false
+collar = false
+
+[colors.navy]
+label = "Bleu nuit"
+label_en = "Navy"
+source = "Eyes of Heaven, spécial B, couleur A : bleu nuit, écharpe rouge"
+
+[colors.magenta]
+label = "Magenta"
+label_en = "Magenta"
+source = "Eyes of Heaven, spécial B, couleur B : magenta, écharpe rose"
+
+[colors.magenta.palette]
+dress = "#b0306e"
+scarf = "#e070a8"
+gloves = "#7a1c4c"

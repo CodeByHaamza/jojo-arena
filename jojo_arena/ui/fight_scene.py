@@ -25,12 +25,13 @@ from jojo_arena.stages import load_stage
 from jojo_arena.stages.base import StageOptions
 from jojo_arena.ui import sound_pack, text
 from jojo_arena.ui.fight_view import FightView
+from jojo_arena.ui.finishes import ToBeContinued, make_finish
 from jojo_arena.ui.hud import Hud
 from jojo_arena.ui.labels import action_label, menu_key
 from jojo_arena.ui.loadout import random_loadout, settle
 from jojo_arena.ui.menu import Menu, MenuItem
 from jojo_arena.ui.movelist import MoveListPanel
-from jojo_arena.ui.music import track_for_stage
+from jojo_arena.ui.music import TBC, fight_track
 from jojo_arena.ui.rumble import FightRumble, pad_slots
 from jojo_arena.ui.staging import WINNER_HOLD_F, WINNER_SILENT_F, Entrance, typed
 from jojo_arena.ui.widgets import DIM, GOLD, WHITE, draw_box, draw_toast, veil
@@ -43,6 +44,12 @@ WINNER_LINE_Y = 44  # under the life bars, over the summary
 WINNER_LINE_W = 380
 TOAST_F = 90
 MOUSE_AIM_F = 60  # the mouse aims for a keyboard player if it moved in the last second
+
+
+# Replays as films: what they linger on, and for how many frames (half of them stepped).
+CINEMA_MOMENTS = ("ko", "time_stop", "hha", "clash_win", "guard_break", "cutscene_start")
+CINEMA_SLOW_F = {"ko": 90, "time_stop": 50, "hha": 40}
+CINEMA_BAR_H = 22  # px of each black bar at its widest
 
 
 class FightScene(Scene):
@@ -71,7 +78,7 @@ class FightScene(Scene):
         # What the games give this pair to say (None: nothing): the winner's line, at the end.
         self.exchange = exchange_for(*fighter_ids)
         self.stage = load_stage(stage_id)
-        music.request(track_for_stage(stage_id))
+        self._music_round = 0  # the round whose music was asked for
         self.rules = load_rules()
         self.rounds_to_win = rounds_to_win
         self.sources = ctx.controls.active_preset.build_sources()
@@ -83,8 +90,12 @@ class FightScene(Scene):
         if any(bots) and not self.demo:
             self.mode = "vs_cpu"
         self.view = FightView(
-            self.stage, self.fighter_defs, settle(self.fighter_defs, list(ctx.loadouts))
+            self.stage,
+            self.fighter_defs,
+            settle(self.fighter_defs, list(ctx.loadouts)),
+            ctx.display.internal_size,
         )
+        self.view.director.enabled = ctx.settings.camera
         for side, bot in enumerate(self.bots):
             if bot is not None:  # the computer strikes any of its poses, in what it wears
                 view = self.view.fighter_views[side]
@@ -111,18 +122,54 @@ class FightScene(Scene):
         # Replays: every fight is recorded; a replay given here is played back instead.
         self.playback: Replay | None = None
         self.playback_step = 0
+        # A replay watched as a film: the camera closer, the big moments in slow motion
+        # between black bars. Only how it is shown: the fight it replays is the same.
+        self.cinema = False
+        self.slow_f = 0  # frames of slow motion left (the fight steps every other one)
+        self.bars = 0.0  # how far the black bars are in, 0..1
         self.toast_f = 0
         self._new_rounds()
 
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
             self.view.debug = not self.view.debug  # show hit and hurt circles
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_c and self.playback is not None:
+            self.set_cinema(not self.cinema)
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F9 and self.playback is None:
             stamp = time.strftime("%Y%m%d-%H%M%S")
             self.save_replay(f"replay-{stamp}")
             self.toast_f = TOAST_F
 
     # Replays ----------------------------------------------------------------------------
+
+    def set_cinema(self, on: bool) -> None:
+        self.cinema = on
+        self.view.director.cinema = on
+        if not on:
+            self.slow_f = 0
+
+    def _cinema_pause(self) -> bool:
+        """In slow motion, every other frame shows the moment without moving the fight
+        on: True when this frame is one of those (the view still breathes)."""
+        self.bars += ((1.0 if self.slow_f > 0 else 0.0) - self.bars) * 0.2
+        if not self.cinema or self.slow_f <= 0:
+            return False
+        self.slow_f -= 1
+        if self.slow_f % 2 == 0:
+            return False
+        self.view.update(self.rounds.match)
+        self.hud.update(self.rounds)
+        return True
+
+    def _cinema_moments(self, events) -> None:
+        """The moments a film would linger on: a heavy blow, a K.O., time stopping, a
+        super going off, a clash won."""
+        if not self.cinema:
+            return
+        for event in events:
+            big_hit = event.kind == "hit" and event.value >= 80
+            if big_hit or event.kind in CINEMA_MOMENTS:
+                self.slow_f = max(self.slow_f, CINEMA_SLOW_F.get(event.kind, 36))
 
     def replay_meta(self) -> dict:
         return {
@@ -161,6 +208,10 @@ class FightScene(Scene):
         self.pause_menu = None
         self.result_menu = None
         self.replay = Replay(self.replay_meta())
+        self.finish_scene = None  # the Situation Finish being played
+        self.tbc: ToBeContinued | None = None  # the frozen "To Be Continued" picture
+        if hasattr(self, "view"):
+            self.view.absent.clear()
 
     # Update -----------------------------------------------------------------------------
 
@@ -176,12 +227,15 @@ class FightScene(Scene):
             self._update_result()
             return
         self.toast_f = max(0, self.toast_f - 1)
+        self._update_music()
         if self._update_entrance():
             return
         if self.playback is not None:
             menu = self.ctx.read_menu()
             if menu.was_pressed("pause") or menu.was_pressed("back"):
                 self._go_to_menu()
+                return
+            if self._cinema_pause():
                 return
         frames = self._read_frames()
         pauser = next((i for i, f in enumerate(frames) if f.was_pressed("pause")), None)
@@ -193,11 +247,13 @@ class FightScene(Scene):
         if self.playback is None:
             self.replay.record((frames[0], frames[1]))
         events = self.rounds.step((frames[0], frames[1]))
+        self._cinema_moments(events)
         self.rumble.on_events(events)
         self.on_step(events)
         self.view.on_events(events, self.rounds.match)
         self.hud.on_events(events, self.rounds)
         self.view.update(self.rounds.match)
+        self._update_finish()
         self.hud.update(self.rounds)
         won = self.rounds.phase == Phase.MATCH_OVER and self.rounds.phase_f >= WINNER_POSE_AFTER_F
         for side, fighter_view in enumerate(self.view.fighter_views):
@@ -217,6 +273,68 @@ class FightScene(Scene):
             else:
                 self.save_replay()
                 self.result_menu = Menu(self._result_items())
+
+    def _update_music(self) -> None:
+        """Each round its music: the fighters' themes in turn, or the arena's."""
+        number = getattr(self.rounds, "round_number", 1)  # training: one long round
+        if number == self._music_round:
+            return
+        self._music_round = number
+        prefer = getattr(self.ctx.settings, "fight_music", "asbr")
+        music.request(fight_track(self.fighter_ids, number, self.stage_id, prefer))
+
+    # The fight ends in style ------------------------------------------------------------
+
+    def _finish_f(self) -> int | None:
+        """Frames into the way the fight ends, while it plays (None the rest of the time)."""
+        rounds = self.rounds
+        finish = getattr(rounds, "finish", None)  # training rounds never end in style
+        if finish is None or rounds.phase != Phase.ROUND_OVER:
+            return None
+        f = rounds.phase_f - finish.start_f
+        return f if f >= 0 else None
+
+    def _update_finish(self) -> None:
+        f = self._finish_f()
+        if f is None:
+            self.finish_scene, self.tbc = None, None
+            return
+        finish = self.rounds.finish
+        self.view.director.reset()  # the scene frames itself; the freeze is the whole picture
+        if f < finish.length_f:
+            if self.finish_scene is None:
+                seed = self.rounds.round_number
+                self.finish_scene = make_finish(self.view, self.rounds.match, finish, seed)
+                if self.finish_scene is not None:
+                    self.view.absent.add(finish.loser)  # thrown out of the fight
+            if self.finish_scene is not None:
+                self.finish_scene.update(f + 1)
+        elif self.tbc is not None:
+            self.tbc.update()
+
+    def _draw_finish(self, world: pygame.Surface) -> bool:
+        """Draw the Situation Finish, or the frozen picture under "To Be Continued".
+        False when neither is on (the fight is drawn as usual)."""
+        f = self._finish_f()
+        if f is None:
+            return False
+        finish = self.rounds.finish
+        if f < finish.length_f:
+            if self.finish_scene is None:
+                return False
+            self.finish_scene.draw(world)
+            return True
+        if self.tbc is None:
+            # The last picture, frozen: the end of the scene, or the knockout itself.
+            if self.finish_scene is not None:
+                self.finish_scene.draw(world)
+            else:
+                self.view.draw(world, self.rounds.match)
+            self.tbc = ToBeContinued(world)
+            # The anime's cliffhanger: its music comes in on the freeze, or silence.
+            music.request(TBC if music.has(TBC) else None)
+        self.tbc.draw(world)
+        return True
 
     def _update_entrance(self) -> bool:
         """Play the entrance, once, before the first round. True while it is on."""
@@ -389,11 +507,19 @@ class FightScene(Scene):
     # Draw -------------------------------------------------------------------------------
 
     def draw(self, surface: pygame.Surface) -> None:
-        self.view.draw(surface, self.rounds.match)
-        self._draw_winner_moment(surface)
+        # The arena under the camera on `surface`; everything that stays put on screen
+        # (HUD, menus, texts) on the display's overlay, drawn over it unmoved.
+        display = self.ctx.display
+        display.camera = self.view.director.camera
+        world, surface = surface, display.begin_overlay()
+        finishing = self._draw_finish(world)
+        if not finishing:
+            self.view.draw(world, self.rounds.match)
+        self._draw_winner_moment(world)
         menus_open = self.pause_menu is not None or self.move_list is not None
         announcing = not menus_open and self.entrance is None and not self._winner_has_the_screen()
-        self.hud.draw(surface, self.rounds, announcements=announcing)
+        if not finishing:
+            self.hud.draw(surface, self.rounds, announcements=announcing)
         if self.entrance is not None:
             self.entrance.draw(surface, self.fighter_defs)
         if not menus_open and self.rounds.match.cutscene is None:
@@ -403,6 +529,10 @@ class FightScene(Scene):
                 template = text.REPLAY_OVER if over else text.REPLAY
                 label = template.format(key=menu_key("back", self.ctx.inputs))
                 font.draw(surface, label, (surface.get_width() // 2, 38), GOLD, align="center")
+                state = text.YES if self.cinema else text.NO
+                cinema = text.REPLAY_CINEMA.format(state=state)
+                font.draw(surface, cinema, (surface.get_width() // 2, 48), DIM, align="center")
+        self._draw_bars(surface)
         draw_toast(surface, text.REPLAY_SAVED, self.toast_f, y=60)
         center = surface.get_width() // 2
         self._draw_winner_line(surface, center)
@@ -424,6 +554,15 @@ class FightScene(Scene):
             self.result_menu.draw(surface, center, box.y + 9, spacing=15)
         if self.move_list is not None:
             self.move_list.draw(surface)
+
+    def _draw_bars(self, surface: pygame.Surface) -> None:
+        """The film's black bars, sliding in over a moment and out after it."""
+        height = round(CINEMA_BAR_H * self.bars)
+        if height <= 0:
+            return
+        width = surface.get_width()
+        surface.fill((0, 0, 0), (0, 0, width, height))
+        surface.fill((0, 0, 0), (0, surface.get_height() - height, width, height))
 
     def _draw_winner_line(self, surface: pygame.Surface, center: int) -> None:
         """The winner's line to this opponent, in its color, under the life bars."""

@@ -1,0 +1,126 @@
+# The Egyptian desert, where N'Doul waits (GDD: "Désert égyptien", for N'Doul and Iggy).
+#
+# Sources, read on 02/12/2026:
+# - JoJo Wiki, "N'Doul" (https://jojowiki.com/N%27Doul), History: he spies on the Joestar
+#   group "in the Egyptian desert" "from a nearby hill"; he "attacks their helicopter
+#   offscreen and causes it to crash" (the Speedwagon Foundation's), "hides Geb in a
+#   canteen", settles "nearly four kilometers away", and "makes the car sink in the sand".
+#   Appearance: "a drape to protect himself from the sun in the Sahara".
+# - JoJo Wiki, "Geb" (https://jojowiki.com/Geb): N'Doul "exploited the surrounding desert
+#   to hide Geb under the sand"; Geb "propel[s] sand into the air, acting as a sonar".
+# What is ours, not the manga's: the sandstorm (the GDD's event: 10 s of reduced sight) and
+# the soft sand that slows a walk (the GDD's "sable mou"); the manga has neither.
+# Coordinates are internal pixels (screen is 480 x 270). Rects are [x, y, width, height].
+
+name = "Le désert égyptien"
+name_en = "The Egyptian desert"
+part = 3
+outdoors = true
+
+[bounds]
+rect = [16, 50, 448, 200]
+corner_radius = 30
+
+[spawns]
+p1 = [150, 150]
+p2 = [330, 150]
+
+# Soft sand: the dunes drag at the feet. Where Geb sank the buggy, worse still.
+[[surfaces]]
+rect = [40, 190, 120, 50]
+pace = 0.78
+look = "dune"
+
+[[surfaces]]
+rect = [300, 60, 140, 40]
+pace = 0.78
+look = "dune"
+
+[[surfaces]]
+rect = [330, 176, 70, 44]
+pace = 0.55
+look = "sinking"
+
+# The arena's event (docs/PARTIE3.md, "Arènes et leurs événements"): a sandstorm, 10 s
+# in which nobody sees far. Only the sight changes; the "events" option turns it off.
+[[weather]]
+look = "sandstorm"
+first_s = 25
+every_s = 45
+last_s = 10
+
+# The rare water hole (docs/PARTIE3.md: "point d'eau rare"), and Geb in it when N'Doul
+# fights (the owner's call, 02/12/2026). Geb hides in water and strikes by sound: "a small,
+# shapeless mass of water (small enough to hide inside a canteen)", "a tentacle equipped
+# with a clawed hand" that "is strong enough to cut flesh" (JoJo Wiki, "Geb"). Make a
+# sound near the water and its claw comes out where you were heard; stand still, and it
+# loses you, as N'Doul does. Off with the "events" option.
+[[lurkers]]
+look = "geb"
+allies = ["ndoul"]
+spot = [236, 176]
+hears = 70
+radius = 15
+warning_s = 0.55
+rest_s = 6
+first_s = 6
+damage = 60
+hitstun_f = 30
+knockback = 230
+
+[prop_kinds.helicopter]
+hp = 520
+
+[prop_kinds.buggy]
+hp = 300
+
+[prop_kinds.rock]
+hp = 220
+
+[prop_kinds.canteen]
+hp = 20
+throwable = true
+throw_damage = 30
+respawn_s = 10
+
+# The Speedwagon Foundation's helicopter, crashed; the buggy half sunk in the sand.
+[[props]]
+kind = "helicopter"
+rect = [60, 84, 66, 28]
+
+[[props]]
+kind = "buggy"
+rect = [346, 186, 38, 20]
+
+[[props]]
+kind = "rock"
+rect = [228, 70, 24, 16]
+
+[[props]]
+kind = "rock"
+rect = [200, 214, 20, 14]
+
+[[props]]
+kind = "rock"
+rect = [410, 118, 18, 14]
+
+# The canteen Geb hid in.
+[[props]]
+kind = "canteen"
+rect = [262, 132, 7, 9]
+
+[[props]]
+kind = "canteen"
+rect = [118, 182, 7, 9]
+
+[palette]
+sand = [206, 170, 112]
+sand_light = [224, 192, 136]
+sand_dark = [184, 146, 92]
+dune = [194, 156, 100]
+sinking = [160, 124, 78]
+sky = [236, 206, 150]
+far_dune = [198, 158, 104]
+hill = [170, 132, 86]
+haze = [250, 228, 182]
+storm = [214, 176, 118]

@@ -1,0 +1,76 @@
+# Kars in his first outfit: a costume of looks/kars.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, All-Star Battle R / Eyes of Heaven ★ Kars, "Costumes": Special Costume A,
+#   "Kars's first outfit" (https://jojowiki.com/Eyes_of_Heaven/Kars).
+# - The render EOH_Kars_Special_A.png: a sleeveless top cropped above the waist with a
+#   high collar, short trunks, knee pads, sandals. Tint A navy, tint B olive green.
+
+base = "kars"
+
+[costume]
+label = "Première tenue"
+label_en = "First outfit"
+source = "ASBR et Eyes of Heaven, costume spécial A : la première tenue de Kars"
+
+[palette]
+cloth = "#262e5a"
+pad = "#3a4478"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+volume = 7.8
+back_length = 15
+curl = true
+
+[[parts]]
+type = "headband"
+material = "band"
+
+[[parts]]
+type = "top"
+material = "cloth"
+neckline = 1
+length = 0.7
+
+[[parts]]
+type = "gloves"
+material = "guard"
+long = true
+ringed = true
+
+[[parts]]
+type = "loincloth"
+material = "cloth"
+length = 0.25
+
+[[parts]]
+type = "boots"
+material = "pad"
+length = 0.35
+
+[[parts]]
+type = "arm_blade"
+material = "blade"
+length = 17
+width = 1.7
+curve = 6.5
+back = 8
+
+[colors.navy]
+label = "Bleu nuit"
+label_en = "Navy"
+source = "Eyes of Heaven, spécial A, couleur A : bleu nuit"
+
+
+[colors.olive]
+label = "Olive"
+label_en = "Olive"
+source = "Eyes of Heaven, spécial A, couleur B : vert olive"
+
+[colors.olive.palette]
+cloth = "#4a5a26"
+pad = "#6a7a36"
+

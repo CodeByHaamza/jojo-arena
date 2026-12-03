@@ -38,6 +38,7 @@ part = 1
 name = "WILL A. ZEPPELI"
 kit = "zeppeli"
 sprite = "zeppeli/zeppeli"
+costumes = { first = "zeppeli_first/zeppeli_first" }
 role = "MOBILITÉ - HAMON"
 role_en = "MOBILITY - HAMON"
 blurb = "Rapide et insaisissable : Zoom Punch, Hamon Cutter et grands bonds."
@@ -52,6 +53,7 @@ part = 1
 name = "DIO BRANDO"
 kit = "dio_p1"
 sprite = "dio_p1/dio_p1"
+costumes = { fireice = "dio_p1_fireice/dio_p1_fireice", mask = "dio_p1_mask/dio_p1_mask", overdrive = "dio_p1_overdrive/dio_p1_overdrive" }
 role = "BRUISER - VAMPIRE"
 blurb = "Il vole la vie, gèle ce qu'il touche et tire des yeux laser : seul le Hamon lui fait peur."
 blurb_en = "He steals life, freezes what he touches and fires eye beams: only Hamon scares him."
@@ -92,6 +94,7 @@ part = 1
 name = "SPEEDWAGON"
 kit = "speedwagon"
 sprite = "speedwagon/speedwagon"
+costumes = { ogre = "speedwagon_ogre/speedwagon_ogre" }
 # No Stand: the friends of Ogre Street, called in one after the other with the style key.
 stand_sprites = { tattoo = "tattoo/tattoo", amato = "amato/amato" }
 role = "BONUS - LA BANDE D'OGRE STREET"
@@ -110,6 +113,7 @@ part = 2
 name = "JOSEPH JOESTAR"
 kit = "joseph_p2"
 sprite = "joseph_p2/joseph_p2"
+costumes = { disguise = "joseph_p2_disguise/joseph_p2_disguise" }
 role = "TRICKSTER - HAMON"
 blurb = "Clackers qui reviennent, grenades et fils piégés : il prédit ton prochain coup."
 blurb_en = "Boomerang clackers, grenades and trip threads: he calls your next move."
@@ -123,6 +127,7 @@ part = 2
 name = "CAESAR ZEPPELI"
 kit = "caesar"
 sprite = "caesar/caesar"
+costumes = { first = "caesar_first/caesar_first", warrior = "caesar_warrior/caesar_warrior" }
 role = "ZONER - HAMON"
 blurb = "Des bulles chargées de Hamon : qui suivent, qui coupent, qui brûlent. Garde-toi à distance."
 blurb_en = "Bubbles charged with Hamon: they chase, they cut, they burn. Keep your distance."
@@ -136,6 +141,7 @@ part = 2
 name = "LISA LISA"
 kit = "lisa_lisa"
 sprite = "lisa_lisa/lisa_lisa"
+costumes = { gondolier = "lisa_lisa_gondolier/lisa_lisa_gondolier", venice = "lisa_lisa_venice/lisa_lisa_venice" }
 role = "CONTRÔLE - HAMON"
 role_en = "CONTROL - HAMON"
 blurb = "Son écharpe fouette de loin, se fait lance, et sa parade renvoie tout."
@@ -163,6 +169,7 @@ part = 2
 name = "WAMUU"
 kit = "wamuu"
 sprite = "wamuu/wamuu"
+costumes = { warrior = "wamuu_warrior/wamuu_warrior", rome = "wamuu_venice/wamuu_venice" }
 role = "HOMME DU PILIER - VENT"
 role_en = "PILLAR MAN - WIND"
 blurb = "Un guerrier qui ne frappe pas un adversaire désarmé, et qui tue tous les autres. Le vent lui dit où tu es."
@@ -177,6 +184,7 @@ part = 2
 name = "ESIDISI"
 kit = "esidisi"
 sprite = "esidisi/esidisi"
+costumes = { warrior = "esidisi_warrior/esidisi_warrior" }
 role = "HOMME DU PILIER - FLAMME"
 role_en = "PILLAR MAN - FLAME"
 blurb = "Il pleure, il crie, et il te tire dessus avec son propre sang porté à cinq cents degrés."
@@ -191,6 +199,7 @@ part = 2
 name = "KARS"
 kit = "kars"
 sprite = "kars/kars"
+costumes = { first = "kars_first/kars_first", swiss = "kars_swiss/kars_swiss" }
 # The Ultimate Life Form is not the same body: wings, loose hair, white blades.
 body_sprites = { ultimate = "kars_ultimate/kars_ultimate" }
 role = "HOMME DU PILIER - LUMIERE"
@@ -221,6 +230,7 @@ part = 2
 name = "STROHEIM"
 kit = "stroheim"
 sprite = "stroheim/stroheim"
+costumes = { cyborg = "stroheim_cyborg/stroheim_cyborg" }
 role = "HUMAIN AUGMENTE - ARTILLERIE"
 role_en = "AUGMENTED HUMAN - ARTILLERY"
 blurb = "Ni onde ni Mode : une mitrailleuse a la place du bras, et des lampes a ultraviolets pour le reste."
@@ -254,6 +264,7 @@ part = 3
 name = "NORIAKI KAKYOIN"
 kit = "kakyoin"
 sprite = "kakyoin/kakyoin"
+costumes = { first = "kakyoin_first/kakyoin_first", pajamas = "kakyoin_pajamas/kakyoin_pajamas" }
 stand_sprite = "hierophant_green/hierophant_green"
 stand_name = "HIEROPHANT GREEN"
 role = "PIÉGEUR - MI-DISTANCE"
@@ -287,6 +298,7 @@ part = 3
 name = "JEAN PIERRE POLNAREFF"
 kit = "polnareff"
 sprite = "polnareff/polnareff"
+costumes = { first = "polnareff_first/polnareff_first", flashback = "polnareff_flashback/polnareff_flashback" }
 stand_sprite = "silver_chariot/silver_chariot"
 stand_name = "SILVER CHARIOT"
 role = "GLASS CANNON - ESCRIME"
@@ -322,6 +334,7 @@ name = "JOSEPH JOESTAR ÂGÉ"
 name_en = "OLD JOSEPH JOESTAR"
 kit = "joseph_p3"
 sprite = "joseph_p3/joseph_p3"
+costumes = { cover = "joseph_p3_cover/joseph_p3_cover", coat = "joseph_p3_coat/joseph_p3_coat", stripes = "joseph_p3_stripes/joseph_p3_stripes" }
 stand_name = "HERMIT PURPLE"
 role = "GRAPPLER - STAND + HAMON"
 role_en = "GRAPPLER - STAND + RIPPLE"
@@ -399,7 +412,7 @@ part = 3
 name = "ANUBIS"
 kit = "anubis"
 sprite = "anubis/anubis"
-costumes = { khan = "anubis_khan/anubis_khan" }
+costumes = { khan = "anubis_khan/anubis_khan", polnareff = "anubis_polnareff/anubis_polnareff" }
 stand_name = "ANUBIS"
 role = "SABRE QUI APPREND"
 role_en = "THE SWORD THAT LEARNS"
@@ -415,6 +428,7 @@ part = 3
 name = "IGGY"
 kit = "iggy"
 sprite = "iggy/iggy"
+costumes = { first = "iggy_first/iggy_first" }
 stand_sprite = "the_fool/the_fool"
 stand_name = "THE FOOL"
 role = "PETIT ET VIF - SABLE"

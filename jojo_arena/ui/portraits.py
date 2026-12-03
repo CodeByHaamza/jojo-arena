@@ -38,8 +38,12 @@ class FighterLook:
     """A fighter's sprites, and its Stand's, posed for menus (idle animation), in the
     costume and the colour of `loadout` (its normal outfit when none is given)."""
 
+    # What a menu ever shows of a fighter: standing, and its poses. Only those are loaded
+    # (a whole sheet is ten times heavier, and the title screen shows the whole roster).
+    ANIMS = ("idle", "pose")
+
     def __init__(self, fighter_def: FighterDef, loadout: Loadout | None = None) -> None:
-        view = FighterView(fighter_def, loadout)
+        view = FighterView(fighter_def, loadout, only=self.ANIMS)
         self.fdef = fighter_def
         self.loadout = view.loadout  # what it wears and strikes, as its sheets allow
         self.sprites = view.sprites

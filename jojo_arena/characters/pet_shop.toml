@@ -29,6 +29,7 @@ name = "Pet Shop"
 max_hp = 800
 walk_speed = 112
 strength = 1.2
+tags = ["flies"]  # above the floor: soft sand, oil and ice do not touch him
 style = { type = "stance_toggle", off = "base", on = "flight" }
 
 # Perched in the air: Horus's ice ---------------------------------------------------------

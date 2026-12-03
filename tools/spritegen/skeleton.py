@@ -287,19 +287,61 @@ def animations(view: str, pose_name: str = "raise") -> AnimTable:
             Pose(bob=0, foot_r=(0, -2), hand_l=(0, -2 * fwd), hand_r=(0, 2 * fwd)),
             Pose(bob=-1),
         ]
-    light = [
-        Pose(lean=-1, hand_r=(-4, -6) if side else (0, -4), hand_l=(0, -3)),
-        punch(12),
-        punch(9),
-        Pose(lean=0.5, hand_r=(2, -4) if side else (-1, -2)),
-    ]
     if side:
+        # A jab: the fist chambered at the chest (elbow back), the guard hand up, a step
+        # in as the arm snaps out, the other shoulder pulled back, then back to guard.
+        light = [
+            Pose(lean=-1, hand_r=(1, -9), elbow_r=(-3, 1), hand_l=(4, -10), foot_l=(-2, 0)),
+            Pose(lean=0.5, hand_r=(7, -10), hand_l=(2, -10), foot_r=(2, 0), foot_l=(-2, 0)),
+            Pose(lean=2, hand_r=(13, -10), hand_l=(-1, -9), foot_r=(4, 0), foot_l=(-3, 0)),
+            Pose(lean=1.5, hand_r=(12, -9), hand_l=(0, -9), foot_r=(4, 0), foot_l=(-3, 0)),
+            Pose(lean=0.5, hand_r=(4, -9), elbow_r=(-2, 2), hand_l=(3, -10), foot_r=(2, 0)),
+            Pose(hand_r=(2, -7), elbow_r=(-1, 1), hand_l=(3, -8)),
+        ]
+    else:
+        light = [
+            Pose(lean=-1, hand_r=(-2, -7 if up else -5), hand_l=(3, -8)),
+            Pose(hand_r=(-4, -10 if up else -4), hand_l=(3, -8)),
+            punch(12),
+            punch(10),
+            Pose(lean=0.5, hand_r=(-2, -6 if up else -3), hand_l=(3, -7)),
+            Pose(hand_r=(-1, -4 if up else -2), hand_l=(2, -5)),
+        ]
+    if side:
+        # A straight thrown from the hip: the body coils back and down, the fist cocked
+        # behind (elbow up), the guard hand out front; then the lunge, the fist all the
+        # way out and the other hand snapped back to the hip; a long settle.
         heavy = [
-            Pose(lean=-2, bob=1, hand_r=(-7, -4), hand_l=(-5, -3), foot_l=(-3, 0)),
-            Pose(lean=-2.5, bob=1, hand_r=(-8, -6), hand_l=(-6, -4), foot_l=(-3, 0)),
-            Pose(lean=3, hand_r=(14, -7), hand_l=(10, -6), foot_r=(5, 0), foot_l=(-4, 0)),
-            Pose(lean=2.5, hand_r=(12, -6), hand_l=(8, -5), foot_r=(5, 0), foot_l=(-4, 0)),
-            Pose(lean=1, hand_r=(4, -3), hand_l=(2, -2), foot_r=(2, 0)),
+            Pose(lean=-2, bob=1, hand_r=(-5, -7), elbow_r=(-1, -3), hand_l=(5, -10)),
+            Pose(
+                lean=-3,
+                bob=2,
+                head=(-1, 0),
+                hand_r=(-8, -8),
+                elbow_r=(-2, -3),
+                hand_l=(6, -11),
+                foot_l=(-3, 0),
+                knee_r=(1, 1),
+            ),
+            Pose(
+                lean=3.5,
+                bob=-1,
+                hand_r=(15, -10),
+                hand_l=(-5, -4),
+                elbow_l=(-2, 1),
+                foot_r=(6, 0),
+                foot_l=(-5, 0),
+            ),
+            Pose(
+                lean=3,
+                hand_r=(14, -9),
+                hand_l=(-4, -4),
+                elbow_l=(-2, 1),
+                foot_r=(6, 0),
+                foot_l=(-5, 0),
+            ),
+            Pose(lean=1.5, hand_r=(6, -8), elbow_r=(-2, 2), hand_l=(1, -6), foot_r=(4, 0)),
+            Pose(lean=0.5, hand_r=(2, -6), elbow_r=(-1, 1), hand_l=(3, -8), foot_r=(1, 0)),
         ]
         special = [
             Pose(lean=-1, hand_r=(-4, -4), hand_l=(-5, -4)),
@@ -322,22 +364,29 @@ def animations(view: str, pose_name: str = "raise") -> AnimTable:
             Pose(lean=-2, head=(-1, 1), bob=1, hand_r=(-3, -5), hand_l=(-5, -4)),
         ]
     else:
+        # Facing or back to us: the fist drawn back past the hip and the body turned,
+        # then driven out (at us, foreshortened; away, high), the other hand to the hip.
         heavy = [
-            Pose(bob=1, lean=-1, hand_r=(2, -6 * fwd), hand_l=(0, -4 * fwd)),
-            Pose(bob=1, lean=-1.5, hand_r=(3, -8 * fwd), hand_l=(-1, -6 * fwd)),
+            Pose(bob=1, lean=-1, hand_r=(2, -3), hand_l=(3, -9)),
+            Pose(bob=2, lean=-1.5, hand_r=(3, -2), hand_l=(4, -10), foot_l=(-1, 0)),
             Pose(
                 bob=-1,
-                hand_r=(-8, -15 if up else -2),
-                hand_l=(8, -15 if up else -2),
+                lean=1.5,
+                hand_r=(-6, -17 if up else -4),
+                hand_l=(4, -2),
                 big_hand_r=not up,
+                foot_r=(1, 0),
             ),
             Pose(
                 bob=-1,
-                hand_r=(-7, -13 if up else -2),
-                hand_l=(7, -13 if up else -2),
+                lean=1,
+                hand_r=(-6, -16 if up else -4),
+                hand_l=(4, -2),
                 big_hand_r=not up,
+                foot_r=(1, 0),
             ),
-            Pose(hand_r=(-2, -3), hand_l=(2, -3)),
+            Pose(lean=0.5, hand_r=(-3, -8 if up else -3), hand_l=(2, -4)),
+            Pose(hand_r=(-1, -4 if up else -2), hand_l=(2, -4)),
         ]
         special = [
             Pose(bob=1, hand_r=(-3, -6), hand_l=(3, -6)),
@@ -364,8 +413,8 @@ def animations(view: str, pose_name: str = "raise") -> AnimTable:
     return {
         "idle": (6, True, None, idle),
         "walk": (10, True, None, walk),
-        "light": (12, False, [1, 1, 2], light),
-        "heavy": (12, False, [2, 1, 2], heavy),
+        "light": (12, False, [2, 2, 2], light),
+        "heavy": (12, False, [2, 2, 2], heavy),
         "special": (12, False, [2, 1, 1], special),
         "dash": (14, False, None, dash),
         "guard": (1, True, None, guard),
@@ -382,11 +431,17 @@ def combat_moves(view: str) -> AnimTable:
     side, up = view == "right", view == "up"
     fwd = -1 if up else 1
     if side:
+        # The knee comes up first (chambered), then the leg snaps out straight, the body
+        # leaning away and the arms out for balance; the knee folds back before landing.
         kick = [
-            Pose(lean=-1, foot_r=(3, -6), hand_r=(-2, -6), hand_l=(-3, -5)),
-            Pose(lean=-2.5, foot_r=(11, -8), hand_r=(-4, -7), hand_l=(-5, -5)),
-            Pose(lean=-2.5, foot_r=(10, -8), hand_r=(-4, -7), hand_l=(-5, -5)),
-            Pose(lean=-1, foot_r=(3, -2), hand_r=(-1, -4)),
+            Pose(lean=-1, foot_r=(2, -7), knee_r=(3, -2), hand_r=(1, -9), hand_l=(3, -10)),
+            Pose(
+                lean=-2, bob=-1, foot_r=(4, -10), knee_r=(4, -3), hand_r=(-2, -9), hand_l=(2, -10)
+            ),
+            Pose(lean=-3, foot_r=(12, -9), hand_r=(-5, -8), hand_l=(-3, -11)),
+            Pose(lean=-3, foot_r=(11, -9), hand_r=(-5, -8), hand_l=(-3, -11)),
+            Pose(lean=-1.5, foot_r=(4, -6), knee_r=(3, -2), hand_r=(-1, -8), hand_l=(2, -9)),
+            Pose(lean=-0.5, foot_r=(2, -1), hand_r=(1, -6), hand_l=(2, -7)),
         ]
         kick_high = [
             Pose(lean=-1.5, foot_r=(2, -8), hand_r=(-2, -9), hand_l=(-4, -6)),
@@ -435,10 +490,12 @@ def combat_moves(view: str) -> AnimTable:
         ]
     else:
         kick = [
-            Pose(foot_r=(1, -5), hand_r=(-2, -5), hand_l=(2, -5)),
-            Pose(bob=-1, foot_r=(2, -9), hand_r=(-3, -6), hand_l=(3, -6)),
-            Pose(bob=-1, foot_r=(2, -8), hand_r=(-3, -6), hand_l=(3, -6)),
-            Pose(foot_r=(1, -2)),
+            Pose(foot_r=(1, -5), hand_r=(-3, -7), hand_l=(3, -7)),
+            Pose(bob=-1, foot_r=(1, -8), hand_r=(-4, -8), hand_l=(4, -8)),
+            Pose(bob=-1, lean=-1, foot_r=(2, -11), hand_r=(-5, -6), hand_l=(5, -7)),
+            Pose(bob=-1, lean=-1, foot_r=(2, -10), hand_r=(-5, -6), hand_l=(5, -7)),
+            Pose(foot_r=(1, -5), hand_r=(-3, -6), hand_l=(3, -6)),
+            Pose(foot_r=(1, -2), hand_r=(-1, -4), hand_l=(1, -4)),
         ]
         kick_high = [
             Pose(lean=-1, foot_r=(2, -7), hand_r=(-3, -7)),
@@ -485,8 +542,15 @@ def combat_moves(view: str) -> AnimTable:
             Pose(bob=2, hand_r=(-2, -6), hand_l=(2, -6)),
             Pose(bob=3, hand_r=(-1, -5), hand_l=(1, -5)),
         ]
+    shoot, shoot_rapid, whip = gun_moves(view)
+    cross, hook = chain_punches(view)
     return {
-        "kick": (12, False, [1, 1, 2], kick),
+        "cross": (12, False, [2, 2, 2], cross),
+        "hook": (12, False, [2, 2, 2], hook),
+        "shoot": (12, False, [1, 1, 3], shoot),
+        "shoot_rapid": (12, False, [1, 10, 2], shoot_rapid),
+        "whip": (12, False, [1, 2, 2], whip),
+        "kick": (12, False, [2, 2, 2], kick),
         "kick_high": (12, False, [1, 1, 2], kick_high),
         "headbutt": (12, False, [2, 1, 2], headbutt),
         "sweep": (12, False, [1, 2, 1], sweep),
@@ -496,6 +560,97 @@ def combat_moves(view: str) -> AnimTable:
         "uppercut": (12, False, [1, 1, 2], uppercut),
         "tackle": (10, True, None, tackle),
     }
+
+
+def chain_punches(view: str) -> tuple[list[Pose], list[Pose]]:
+    """The blows that follow a jab in a chain: the cross (the other fist, the hips
+    turning into it) and the hook (a wide swing round from the side, the body following
+    it through)."""
+    side, up = view == "right", view == "up"
+    if side:
+        cross = [
+            Pose(lean=-0.5, sway=-1, hand_r=(3, -9), hand_l=(2, -10), elbow_l=(-2, 2)),
+            Pose(lean=1.5, sway=1, hand_l=(9, -11), hand_r=(1, -8), foot_r=(3, 0), foot_l=(-3, 0)),
+            Pose(
+                lean=2.5, sway=2, hand_l=(14, -10), hand_r=(-1, -8), foot_r=(4, 0), foot_l=(-3, 0)
+            ),
+            Pose(
+                lean=2, sway=1.5, hand_l=(13, -10), hand_r=(-1, -8), foot_r=(4, 0), foot_l=(-3, 0)
+            ),
+            Pose(lean=1, sway=0.5, hand_l=(5, -9), elbow_l=(-1, 2), hand_r=(2, -8), foot_r=(2, 0)),
+            Pose(hand_l=(3, -9), hand_r=(2, -7)),
+        ]
+        hook = [
+            Pose(lean=-1, hand_r=(-3, -10), elbow_r=(-2, -2), hand_l=(4, -10)),
+            Pose(lean=0.5, hand_r=(5, -14), elbow_r=(0, -4), hand_l=(3, -9), foot_r=(1, 0)),
+            Pose(
+                lean=2.5,
+                hand_r=(12, -11),
+                elbow_r=(1, -3),
+                hand_l=(0, -8),
+                foot_r=(3, 0),
+                foot_l=(-3, 0),
+            ),
+            Pose(lean=3, hand_r=(10, -8), hand_l=(-1, -7), foot_r=(3, 0), foot_l=(-3, 0)),
+            Pose(lean=1, hand_r=(4, -7), elbow_r=(-1, 1), hand_l=(2, -8), foot_r=(1, 0)),
+            Pose(hand_r=(2, -6), hand_l=(3, -8)),
+        ]
+    else:
+        reach = -17 if up else -5
+        cross = [
+            Pose(lean=-1, hand_r=(-3, -8), hand_l=(1, -6)),
+            Pose(lean=1, hand_r=(-2, -7), hand_l=(4, reach * 0.6)),
+            Pose(lean=1.5, bob=-1, hand_r=(-1, -6), hand_l=(6, reach)),
+            Pose(lean=1.5, bob=-1, hand_r=(-1, -6), hand_l=(6, reach + 1)),
+            Pose(lean=0.5, hand_r=(-2, -6), hand_l=(3, -6)),
+            Pose(hand_r=(-1, -4), hand_l=(2, -5)),
+        ]
+        hook = [
+            Pose(lean=-1, hand_r=(4, -10), hand_l=(3, -8)),
+            Pose(lean=0.5, hand_r=(1, -13 if up else -11), hand_l=(3, -7)),
+            Pose(lean=2, hand_r=(-7, -15 if up else -9), hand_l=(2, -6)),
+            Pose(lean=2.5, hand_r=(-9, -12 if up else -7), hand_l=(2, -6)),
+            Pose(lean=1, hand_r=(-3, -6), hand_l=(2, -6)),
+            Pose(hand_r=(-1, -4), hand_l=(2, -5)),
+        ]
+    return cross, hook
+
+
+def gun_moves(view: str) -> tuple[list[Pose], list[Pose], list[Pose]]:
+    """A gun in the near hand (a `pistol` part points along the forearm): a shot aimed
+    at shoulder height and its recoil, a rapid volley, and a blow with the gun butt."""
+    side, up = view == "right", view == "up"
+    if side:
+        draw = Pose(lean=-0.5, hand_r=(4, -7), elbow_r=(-2, 2), hand_l=(0, -2))
+        aim = Pose(hand_r=(10, -10.5), hand_l=(-1, -2), foot_r=(2, 0), foot_l=(-2, 0))
+        kick = Pose(
+            lean=-1, head=(-1, 0), hand_r=(8, -14.5), hand_l=(-1, -2), foot_r=(2, 0), foot_l=(-2, 0)
+        )
+        settle = Pose(lean=-0.5, hand_r=(10, -11), hand_l=(-1, -2), foot_r=(1, 0))
+        lower = Pose(hand_r=(6, -8), elbow_r=(-1, 2), hand_l=(0, -2))
+        whip = [
+            Pose(lean=-1.5, hand_r=(1, -21), elbow_r=(-2, -1), hand_l=(3, -9), foot_l=(-2, 0)),
+            Pose(lean=1.5, hand_r=(12, -14), hand_l=(0, -6), foot_r=(3, 0), foot_l=(-2, 0)),
+            Pose(lean=2.5, bob=1, hand_r=(11, -5), hand_l=(-2, -5), foot_r=(4, 0), foot_l=(-3, 0)),
+            Pose(lean=2.5, bob=1, hand_r=(10, -4), hand_l=(-2, -5), foot_r=(4, 0), foot_l=(-3, 0)),
+            Pose(lean=0.5, hand_r=(4, -6), elbow_r=(-1, 2), hand_l=(1, -6)),
+        ]
+    else:
+        draw = Pose(hand_r=(-1, -6 if up else -4), hand_l=(1, -1))
+        aim = Pose(hand_r=(-3, -16 if up else -8), hand_l=(1, -1))
+        kick = Pose(lean=-0.5, head=(0, -1), hand_r=(-3, -19 if up else -12), hand_l=(1, -1))
+        settle = Pose(hand_r=(-3, -16 if up else -9), hand_l=(1, -1))
+        lower = Pose(hand_r=(-2, -8 if up else -5), hand_l=(1, -1))
+        whip = [
+            Pose(hand_r=(-2, -22), hand_l=(3, -8)),
+            Pose(lean=1, hand_r=(-4, -17 if up else -12), hand_l=(2, -6)),
+            Pose(lean=1.5, bob=1, hand_r=(-4, -13 if up else -5), hand_l=(2, -5)),
+            Pose(lean=1.5, bob=1, hand_r=(-4, -12 if up else -4), hand_l=(2, -5)),
+            Pose(hand_r=(-2, -6 if up else -3), hand_l=(2, -5)),
+        ]
+    shoot = [draw, aim, kick, settle, lower]
+    shoot_rapid = [draw, *[aim, kick] * 5, settle, lower]
+    return shoot, shoot_rapid, whip
 
 
 # Signature poses: the JoJo pose of each character, picked by name in its look file

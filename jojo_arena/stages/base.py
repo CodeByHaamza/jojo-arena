@@ -5,16 +5,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from jojo_arena.combat.arena import Arena, Obstacle
+from jojo_arena.combat.arena import Arena, CollapseDef, FinishDef, Obstacle
 from jojo_arena.combat.hazards import (
     DropDef,
     ExitDef,
     Hazards,
+    LurkerDef,
     RoamerDef,
     SurfaceDef,
     TrapZoneDef,
     parse_exits,
     parse_hazards,
+    parse_lurkers,
     parse_roamers,
     parse_surfaces,
 )
@@ -31,6 +33,7 @@ class PropDef:
     throwable: bool = False
     throw_damage: int = 0
     respawn_f: int = 0
+    collapse: CollapseDef | None = None  # a tall prop that falls when beaten down
 
 
 SUN_MODES = ("off", "dawn", "day")  # no sun / dawn late in the round / full daylight
@@ -58,6 +61,38 @@ class StageOptions:
 
 
 @dataclass(frozen=True)
+class WeatherDef:
+    """Weather that comes and goes on a schedule (a sandstorm): only what the players
+    see changes, never the fight itself."""
+
+    look: str
+    first_f: int  # it comes this far into the round...
+    every_f: int  # ...then again this often
+    last_f: int  # and lasts this long each time
+
+    @classmethod
+    def from_data(cls, data: dict) -> WeatherDef:
+        return cls(
+            look=data["look"],
+            first_f=seconds_to_frames(data["first_s"]),
+            every_f=seconds_to_frames(data["every_s"]),
+            last_f=seconds_to_frames(data["last_s"]),
+        )
+
+    def active(self, tick: int) -> bool:
+        if tick < self.first_f:
+            return False
+        return (tick - self.first_f) % self.every_f < self.last_f
+
+    def strength(self, tick: int) -> float:
+        """0 to 1: it rises over a second, holds, and falls over a second."""
+        if not self.active(tick):
+            return 0.0
+        into = (tick - self.first_f) % self.every_f
+        return min(1.0, into / 60, (self.last_f - into) / 60)
+
+
+@dataclass(frozen=True)
 class StageDef:
     id: str
     name: str
@@ -79,7 +114,10 @@ class StageDef:
     surfaces: tuple[SurfaceDef, ...] = ()  # the floor itself (always there)
     exits: tuple[ExitDef, ...] = ()  # events: walls a body can be slammed through
     roamers: tuple[RoamerDef, ...] = ()  # events: what walks the arena on its own
+    lurkers: tuple[LurkerDef, ...] = ()  # events: what hides in it, for one side
     outdoors: bool = False  # no roof: the sun, once up, is everywhere
+    finish: FinishDef | None = None  # its Situation Finish (always there)
+    weather: tuple[WeatherDef, ...] = ()  # events: what the sky does now and then (seen only)
 
     @property
     def has_sun(self) -> bool:
@@ -87,7 +125,14 @@ class StageDef:
 
     @property
     def has_events(self) -> bool:
-        return bool(self.drops or self.trap_zones or self.exits or self.roamers)
+        return bool(
+            self.drops
+            or self.trap_zones
+            or self.exits
+            or self.roamers
+            or self.lurkers
+            or self.weather
+        )
 
     def build_arena(self, options: StageOptions | None = None) -> Arena:
         options = options or StageOptions()
@@ -99,6 +144,7 @@ class StageDef:
                 throwable=p.throwable,
                 throw_damage=p.throw_damage,
                 respawn_f=p.respawn_f,
+                collapse=p.collapse,
             )
             for p in self.props
         ]
@@ -121,8 +167,11 @@ class StageDef:
                 self.surfaces,
                 self.exits if events else (),
                 self.roamers if events else (),
+                self.lurkers if events else (),
             ),
             name=self.id,
+            weather=self.weather if events else (),
+            finish=self.finish,
             elsewhere=lambda stage_id: _load(stage_id).build_arena(options),
         )
 
@@ -149,6 +198,7 @@ def load_stage_def(path: Path, stage_id: str) -> StageDef:
                 throwable=kind.get("throwable", False),
                 throw_damage=kind.get("throw_damage", 0),
                 respawn_f=seconds_to_frames(kind.get("respawn_s", 0)),
+                collapse=CollapseDef.from_data(kind["collapse"]) if "collapse" in kind else None,
             )
         )
     sun = data.get("sun", {})
@@ -186,5 +236,8 @@ def load_stage_def(path: Path, stage_id: str) -> StageDef:
         surfaces=parse_surfaces(data),
         exits=parse_exits(data),
         roamers=parse_roamers(data),
+        lurkers=parse_lurkers(data),
+        finish=FinishDef.from_data(data["finish"]) if "finish" in data else None,
         outdoors=data.get("outdoors", False),
+        weather=tuple(WeatherDef.from_data(w) for w in data.get("weather", [])),
     )

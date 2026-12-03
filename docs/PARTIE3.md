@@ -1,8 +1,13 @@
 # Partie 3 : notes et idées pour la suite
 
-Notes du 24/10/2026. **Ce sont des propositions** ; le [GDD](GDD.md) fait foi. Les coups et les designs viennent des fiches JoJo Wiki et des listes de coups d'ASBR et d'EoH (sources en bas).
+Notes du 24/10/2026. **Ce sont des propositions** ; le [GDD](GDD.md) fait foi.
 
-Ce qui n'est pas sûr est marqué **à vérifier**. Une source manque, se contredit, ou n'a été lue qu'à travers un résumé de recherche : jojowiki.com est bloqué par le réseau de l'environnement. On ne comble pas le trou, on relit la fiche avant d'écrire le kit.
+> **État au 02/12/2026 : ce plan est fait.** Les 13 persos, leurs éveils, les arènes et leurs
+> événements, les Situation Finishes. Les kits (`characters/<id>.toml`) font foi : ils ont
+> tranché, sources à l'appui, la plupart des points marqués « à vérifier » plus bas. Ce qui
+> reste ouvert est dit à sa place (« Reste à faire »). Les coups et les designs viennent des fiches JoJo Wiki et des listes de coups d'ASBR et d'EoH (sources en bas).
+
+Ce qui n'est pas sûr est marqué **à vérifier**. Une source manque, se contredit, ou n'a été lue qu'à travers un résumé de recherche (le 24/10, jojowiki.com était bloqué par le réseau de l'environnement ; il s'ouvre depuis le 15/11). On ne comble pas le trou, on relit la fiche avant d'écrire le kit.
 
 ## Décisions du 24/10/2026
 
@@ -17,9 +22,9 @@ Ce qui n'est pas sûr est marqué **à vérifier**. Une source manque, se contre
 ## Où on en est
 
 - **Jouables** : Jotaro, Kakyoin, Polnareff, DIO, **Avdol** (fait le 24/10/2026), **Joseph âgé** (fait le 15/11/2026), **Vanilla Ice**, **Hol Horse**, **Mariah**, **N'Doul**, **Anubis**, **Iggy** et **Pet Shop** (faits le 17/11/2026).
-- **Arènes** : Le Caire, rue de nuit ; le manoir de DIO ; le pont du Caire (fait le 17/11/2026 : les couteaux de DIO en temps arrêté, sauf si DIO se bat, et le trou du tablier, d'après ASBR et EoH) ; les toits du Caire (faits le 17/11/2026, d'après EoH : l'enseigne « AIR », la tour de l'horloge, le château d'eau ; les trous dans le toit sont la demande du propriétaire, la fiche EoH n'en parle pas) ; le rêve de Death 13 (fait le 17/11/2026, d'après le « Nightmare World » d'EoH : Death 13 erre et fauche, avec sa propre vie).
+- **Arènes** : Le Caire, rue de nuit ; le manoir de DIO (sa sortie par le trou du mur, la Situation Finish d'ASBR, le 02/12/2026) ; le pont du Caire (fait le 17/11/2026 : les couteaux de DIO en temps arrêté, sauf si DIO se bat, et le trou du tablier, d'après ASBR et EoH) ; les toits du Caire (faits le 17/11/2026, d'après EoH : l'enseigne « AIR », la tour de l'horloge, le château d'eau ; les trous dans le toit sont la demande du propriétaire, la fiche EoH n'en parle pas) ; le rêve de Death 13 (fait le 17/11/2026, d'après le « Nightmare World » d'EoH : Death 13 erre et fauche, avec sa propre vie) ; le désert égyptien (fait le 02/12/2026 : sable mou, tempête de sable, Geb caché dans le point d'eau). Le 02/12/2026 aussi : l'horloge des toits qui s'effondre, et les Situation Finishes du manoir, du pont et des toits.
 - Le moteur **sait déjà** faire : Stand on/off, mode contrôle, temps arrêté, pièges, projectiles (`count`, `ring`), visée libre, saisies inbloquables, Hamon, vampire et soleil, `stance_cycle`, éveil, objets à lancer.
-- Il **ne sait pas encore** faire : vol, états qui s'accumulent. (Brûlure, Stand + Hamon, invisibilité et décor effacé : faits.)
+- Il sait aussi, depuis : le vol (Iggy, Pet Shop), les états qui s'accumulent (le magnétisme de Mariah), la brûlure, Stand + Hamon, l'invisibilité et le décor effacé, l'éveil sans posture (Jotaro, DIO), les sols qui ralentissent, la météo, les guetteurs, les objets qui s'effondrent, les fins de combat.
 
 ---
 
@@ -195,7 +200,7 @@ Le nom officiel du coup est entre guillemets. La forme de la hitbox suit la règ
 - **Décor effacé** : un objet traversé par le vide disparaît et revient deux fois plus
   lentement qu'un objet cassé (ta proposition, retenue le 17/11/2026).
 - **Révélé** (17/11/2026) : le Flaming Detector d'Avdol et « Hermit Purple! » de Joseph le
-  trouvent dans le vide pendant 2 s (`reveal_s`). Pas encore fait : la trace de sable de
+  trouvent dans le vide pendant 2 s (`reveal_s`). Reste à faire : la trace de sable de
   Polnareff.
 
 **Rôle** : assassin, invisible, inbloquable, lent à viser.
@@ -450,7 +455,7 @@ ASBR :
   pique), en cinématique.
 - Costumes : sa tenue normale (quatre couleurs d'EoH) et **sans cape** (le costume spécial
   A d'EoH, deux couleurs). Trois poses tirées de sa galerie du manga.
-- Pas encore fait : la pluie qui révèle les adversaires (« Not another step closer... »
+- Reste à faire : la pluie qui révèle les adversaires (« Not another step closer... »
   dans EoH) et la faiblesse de Geb au feu d'Avdol.
 
 **Rôle** : sniper aveugle. Il n'est que dans EoH.
@@ -546,14 +551,16 @@ Chaque événement suit sa fiche JoJo Wiki **avant** d'être codé, comme un per
 
 ## 7. Ordre
 
-1. ~~**Avdol**~~ : fait (feu qui reste accroché, ankh posé au point visé). L'état générique qui s'accumule reste à faire avec Mariah.
-2. **Joseph âgé** : Stand + Hamon.
-3. **Manoir de DIO**, avec Nukesaku et les rideaux.
-4. **Iggy** : le vol.
-5. **Pet Shop** : le vol réutilisé.
-6. **Vanilla Ice** : invisibilité, décor effacé.
-7. **Hol Horse** (J. Geil à Calcutta), **Mariah**, **N'Doul** avec le désert.
-8. **Éveils** de Jotaro et de DIO (la cinématique du sang).
+Tout est fait (24/10 au 02/12/2026), dans cet ordre :
+
+1. ~~**Avdol**~~ (feu qui reste accroché, ankh posé au point visé).
+2. ~~**Joseph âgé**~~ : Stand + Hamon.
+3. ~~**Manoir de DIO**~~, avec Nukesaku et les rideaux.
+4. ~~**Iggy**~~ : le vol.
+5. ~~**Pet Shop**~~ : le vol réutilisé.
+6. ~~**Vanilla Ice**~~ : invisibilité, décor effacé.
+7. ~~**Hol Horse**~~ (J. Geil), ~~**Mariah**~~ (l'état qui s'accumule : le magnétisme), ~~**N'Doul**~~ avec le désert.
+8. ~~**Éveils**~~ de Jotaro et de DIO (la cinématique du sang).
 
 Pour chaque perso : la liste du CLAUDE.md, une **fiche `looks/` écrite depuis l'« Apparence »** et relue avant les sprites, puis `jojo-balance`.
 
@@ -561,7 +568,7 @@ Pour chaque perso : la liste du CLAUDE.md, une **fiche `looks/` écrite depuis l
 
 ## Sources
 
-JoJo Wiki (lu à travers les résultats de recherche, le site étant bloqué ici) :
+JoJo Wiki (lu le 24/10 à travers les résultats de recherche, le site étant alors bloqué ici ; relu sur le site en écrivant chaque kit) :
 
 - Avdol : [ASBR Avdol](https://jojowiki.com/All-Star_Battle_R/Muhammad_Avdol), [Avdol](https://jojowiki.com/Mohammed_Avdol), [Magician's Red](https://jojowiki.com/Magician's_Red), [Crossfire Hurricane Special](https://jojowiki.com/Crossfire_Hurricane_Special).
 - Joseph âgé : [ASBR Old Joseph](https://jojowiki.com/ASBR/Old_Joseph_Joestar), [EoH Old Joseph](https://jojowiki.com/Eyes_of_Heaven/Old_Joseph_Joestar), [Joseph Joestar](https://jojowiki.com/Joseph_Joestar), [Hermit Purple (fr)](https://jojowiki.com/Hermit_Purple/fr), [Hermit Purple (pt)](https://jojowiki.com/Hermit_Purple/pt-br).

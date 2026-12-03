@@ -184,7 +184,7 @@ startup_f = 3
 active_f = 2
 recovery_f = 18
 invincible_f = 8
-anim = "special"
+anim = "shoot"
 
 [stances.base.moves.finger_bullets.projectile]
 look = "bullet"

@@ -86,6 +86,8 @@ def expected_slots(roster, exchanges, sfx_names, track_names) -> list[Slot]:
                     slots.append(Slot(name, "voices", move.shout))
         for kind in GENERIC_SLOTS:
             slots.append(Slot(generic_slot(fighter.id, kind), "voices", ""))
+        if kit.awakening is not None:
+            slots.append(Slot(generic_slot(fighter.id, "awaken"), "voices", kit.awakening.label))
     for exchange in exchanges.values():
         for who, line in exchange.intro:
             (other,) = exchange.fighters - {who}

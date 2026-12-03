@@ -1,0 +1,65 @@
+# Noriaki Kakyoin in his pajamas: a costume of looks/kakyoin.toml (it says only what
+# changes).
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Noriaki Kakyoin, "Costumes": Special Costume B, origin
+#   "his pajamas in the Death Thirteen arc" (https://jojowiki.com/Eyes_of_Heaven/Noriaki_Kakyoin).
+#   All-Star Battle R does not have it.
+# - The game's render of that costume (EOH_Noriaki_Kakyoin_Special_B.png), looked at for
+#   the shapes and the tones: a loose pajama shirt and trousers, thin vertical stripes all
+#   over, an open collar, barefoot. Tint A lavender with purple stripes, tint B a pale
+#   blue-grey with paler stripes.
+
+base = "kakyoin"
+
+[costume]
+label = "Pyjama"
+label_en = "Pajamas"
+source = "Eyes of Heaven, costume spécial B : son pyjama de l'arc Death 13"
+
+[palette]
+pajamas = "#b6a8d0"
+stripe = "#7a64a6"
+
+[body]
+torso = "pajamas"
+arms = "pajamas"
+legs = "pajamas"
+feet = "skin"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "swept"
+volume = 7.9
+back_length = 7
+bangs = "curl"
+bangs_side = "right"
+bangs_length = 9.0
+bangs_width = 1.5
+bangs_spread = -1.6
+
+[[parts]]
+type = "stripes"
+material = "stripe"
+direction = "vertical"
+every = 2
+
+[[parts]]
+type = "earring"
+material = "cherry"
+style = "cherry"
+
+[colors.lavender]
+label = "Lavande"
+label_en = "Lavender"
+source = "Eyes of Heaven, spécial B, couleur A : lavande à rayures violettes"
+
+[colors.grey]
+label = "Gris bleu"
+label_en = "Blue-grey"
+source = "Eyes of Heaven, spécial B, couleur B : gris bleuté à rayures claires"
+
+[colors.grey.palette]
+pajamas = "#c4ccd8"
+stripe = "#eef2f6"

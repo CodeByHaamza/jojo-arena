@@ -32,6 +32,25 @@ class Phase(StrEnum):
 
 
 @dataclass(frozen=True)
+class Finish:
+    """A fight that ends on a high note. `look` names the Situation Finish the view
+    plays (the loser thrown into the arena's spot), from `start_f` into the end of the
+    round for `length_f` frames; then the picture freezes under "To Be Continued" for
+    `hold_f`. An empty `look`: only the freeze."""
+
+    look: str
+    winner: int
+    loser: int
+    start_f: int
+    length_f: int
+    hold_f: int
+
+    @property
+    def end_f(self) -> int:
+        return self.start_f + self.length_f + self.hold_f
+
+
+@dataclass(frozen=True)
 class RoundResult:
     winners: tuple[int, ...]  # one index, or both for a draw
     reason: str  # "ko", "double_ko", "time"
@@ -59,6 +78,7 @@ class Rounds:
         self.round_number = 0
         self.sudden_death = False
         self.result: RoundResult | None = None
+        self.finish: Finish | None = None  # how this round ends the fight, on a high note
         self.winner: int | None = None  # of the whole fight
         self.awakened = [False, False]  # an awakening is for the whole fight, not a round
         self.stats = FightStats()  # what each of them did, for the screen at the end
@@ -91,6 +111,7 @@ class Rounds:
         self.phase = Phase.INTRO
         self.phase_f = 0
         self.result = None
+        self.finish = None
 
     def step(self, inputs: tuple[InputFrame, InputFrame]) -> list[Event]:
         self.phase_f += 1
@@ -109,7 +130,7 @@ class Rounds:
         # After the round: the simulation keeps running (bodies fly, dust settles),
         # but players no longer control anything.
         events = self.match.step((NEUTRAL, NEUTRAL))
-        if self.phase == Phase.ROUND_OVER and self.phase_f >= self.rules.round_outro_f:
+        if self.phase == Phase.ROUND_OVER and self.phase_f >= self.outro_f:
             events += self._next_round()
         return events
 
@@ -127,6 +148,7 @@ class Rounds:
             else:
                 result = RoundResult((1 if a.state == State.KO else 0,), "ko")
             match.slowmo = self.rules.ko_slowmo_f
+            self.finish = self._finish_for(result)
             return events + self._end_round(result)
         if self.timer_f == 0 and not self.sudden_death:
             ratio_a, ratio_b = a.hp / a.max_hp, b.hp / b.max_hp
@@ -136,6 +158,45 @@ class Rounds:
                 result = RoundResult((0,) if ratio_a > ratio_b else (1,), "time")
             return events + [Event("time_up")] + self._end_round(result)
         return events
+
+    @property
+    def outro_f(self) -> int:
+        """How long the end of the round lasts: longer when it ends the fight with a
+        finish."""
+        if self.finish is None:
+            return self.rules.round_outro_f
+        return max(self.rules.round_outro_f, self.finish.end_f)
+
+    def _decides(self, winner: int) -> bool:
+        """Would winning this round win the whole fight?"""
+        return self.sudden_death or self.wins[winner] + 1 >= self.rounds_to_win
+
+    def _finish_for(self, result: RoundResult) -> Finish | None:
+        """The way the fight ends, when the round that wins it is won in style. An
+        ultimate that sends the loser toward the arena's Situation Finish spot plays
+        it (All-Star Battle R's rule); a Great Heat Attack, or the arena itself, ends
+        it on "To Be Continued" (the GDD's dramatic finish)."""
+        blow = self.match.ko_blow
+        if result.draw or blow is None or self.training:
+            return None
+        winner = result.winners[0]
+        if not self._decides(winner) or blow.loser == winner:
+            return None
+        rules, loser = self.rules, self.match.fighters[blow.loser]
+        situation = self.match.arena.finish
+        ultimate = blow.by in ("hha", "gha")
+        if ultimate and situation is not None and situation.aimed(loser.pos, blow.push):
+            return Finish(
+                situation.look,
+                winner,
+                blow.loser,
+                rules.ko_slowmo_f,
+                situation.length_f,
+                rules.tbc_hold_f,
+            )
+        if blow.by in ("gha", "arena"):
+            return Finish("", winner, blow.loser, rules.ko_slowmo_f, 0, rules.tbc_hold_f)
+        return None
 
     def _end_round(self, result: RoundResult) -> list[Event]:
         self.result = result

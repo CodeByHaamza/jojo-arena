@@ -1,0 +1,65 @@
+# Joseph in disguise (chapter 56): a costume of looks/joseph_p2.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Joseph Joestar, "Costumes": Special Costume F, origin "his
+#   disguise from chapter 56 / Episode 12" (https://jojowiki.com/Eyes_of_Heaven/Joseph_Joestar).
+# - The render EOH_Joseph_Joestar_Special_F.png: a woman's dress, puffed short sleeves, a
+#   long skirt to the ankles, low shoes, his own hair and face. Tint A violet, tint B a
+#   green bodice over a red skirt.
+
+base = "joseph_p2"
+
+[costume]
+label = "Déguisé"
+label_en = "Disguised"
+source = "Eyes of Heaven, costume spécial F : son déguisement du chapitre 56 (épisode 12)"
+
+[palette]
+bodice = "#b464c4"
+skirt = "#9a48aa"
+shoes = "#7a3a8a"
+
+[body]
+torso = "bodice"
+arms = "skin"
+hands = "skin"
+legs = "skin"
+feet = "shoes"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 7.5
+bangs = "fringe"
+bangs_length = 3
+
+[[parts]]
+type = "sleeves"
+material = "bodice"
+length = 0.3
+
+[[parts]]
+type = "coat"
+material = "skirt"
+length = 0.95
+open = false
+collar = false
+flare = 2
+
+[colors.violet]
+label = "Violet"
+label_en = "Violet"
+source = "Eyes of Heaven, spécial F, couleur A : violet"
+
+
+[colors.green]
+label = "Vert et rouge"
+label_en = "Green and red"
+source = "Eyes of Heaven, spécial F, couleur B : corsage vert, jupe rouge"
+
+[colors.green.palette]
+bodice = "#4a9a3a"
+skirt = "#c83a3a"
+shoes = "#8a2a2a"
+

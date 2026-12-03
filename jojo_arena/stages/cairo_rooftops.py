@@ -22,6 +22,84 @@ TANK = (120, 130, 144)
 TANK_DARK = (86, 94, 108)
 TANK_LIGHT = (164, 174, 188)
 VENT = (138, 140, 150)
+TANK_INSIDE = (22, 30, 44)
+RUST = (126, 82, 56)
+
+
+def draw_water_tower(
+    surface: pygame.Surface,
+    foot: tuple[int, int],
+    width: int,
+    tank_h: int,
+    leg_h: int,
+    hole: pygame.Rect | None = None,
+) -> pygame.Rect:
+    """A rooftop water tower in three-quarter view, any size: four legs with cross
+    braces standing at `foot` (bottom centre), a round riveted tank `width` across with
+    its hoops, a conical roof. `hole`: where the tank is torn open (dark inside). Returns
+    the tank's rect."""
+    fx, fy = foot
+    curve = max(3, width // 5)  # depth of the round top and bottom of the tank
+    tank = pygame.Rect(fx - width // 2, fy - leg_h - tank_h, width, tank_h)
+    leg_w = max(1, width // 16)
+    # Legs: the two at the back, darker, then the two in front, splayed a little. Small,
+    # only the front ones and one brace: more would be a comb.
+    small = width < 40
+    legs = ((2, TANK),) if small else ((width // 4, TANK_DARK), (2, TANK))
+    for inset, color in legs:
+        for side in (-1, 1):
+            top = (fx + side * (width // 2 - inset), tank.bottom - 1)
+            bottom = (fx + side * (width // 2 - inset + max(1, width // 14)), fy)
+            pygame.draw.line(surface, OUTLINE, top, bottom, leg_w + 2)
+            pygame.draw.line(surface, color, top, bottom, leg_w)
+    for level in (0.5,) if small else (0.35, 0.75):  # cross braces between the front legs
+        y = round(tank.bottom + leg_h * level)
+        span = width // 2 + round(width / 14 * level) - (2 if small else 0)
+        rise = 0 if small else leg_h // 5
+        pygame.draw.line(surface, OUTLINE, (fx - span, y - rise), (fx + span, y), 1)
+        if not small:
+            pygame.draw.line(surface, OUTLINE, (fx + span, y - rise), (fx - span, y), 1)
+    # The tank: round bottom, body, hoops, light on the left and shade on the right.
+    pygame.draw.ellipse(
+        surface, OUTLINE, (tank.x - 1, tank.bottom - curve - 1, width + 2, curve * 2 + 2)
+    )
+    pygame.draw.ellipse(surface, TANK_DARK, (tank.x, tank.bottom - curve, width, curve * 2))
+    surface.fill(OUTLINE, (tank.x - 1, tank.y, width + 2, tank_h))
+    surface.fill(TANK, (tank.x, tank.y, width, tank_h))
+    surface.fill(TANK_LIGHT, (tank.x + max(1, width // 10), tank.y, max(1, width // 7), tank_h))
+    surface.fill(TANK_DARK, (tank.right - max(2, width // 5), tank.y, max(2, width // 5), tank_h))
+    hoops = max(1, tank_h // 12)
+    for k in range(1, hoops + 1):
+        y = tank.y + round(tank_h * k / (hoops + 1))
+        surface.fill(TANK_DARK, (tank.x, y, width, 1))
+        if width >= 40:
+            for rx in range(tank.x + 3, tank.right - 2, 6):  # rivets, a streak of rust
+                surface.set_at((rx, y - 1), TANK_LIGHT)
+                if (rx // 6) % 3 == 0:
+                    surface.fill(RUST, (rx, y + 1, 1, 3))
+    if hole is not None:
+        pygame.draw.ellipse(surface, OUTLINE, hole.inflate(2, 2))
+        pygame.draw.ellipse(surface, TANK_INSIDE, hole)
+    # The rim and the conical roof, lit on the left.
+    rim = pygame.Rect(tank.x, tank.y - curve, width, curve * 2)
+    pygame.draw.ellipse(surface, OUTLINE, rim.inflate(2, 2))
+    pygame.draw.ellipse(surface, TANK_LIGHT, rim)
+    roof_h = max(4, width // 4)
+    apex = (fx, rim.centery - roof_h)
+    left, right = (tank.x - 1, rim.centery), (tank.right, rim.centery)
+    pygame.draw.polygon(
+        surface, OUTLINE, [(left[0] - 1, left[1] + 1), apex, (right[0] + 1, right[1] + 1)]
+    )
+    pygame.draw.polygon(surface, TANK_DARK, [left, apex, right])
+    pygame.draw.polygon(surface, TANK, [left, apex, (fx, rim.centery)])
+    pygame.draw.line(surface, OUTLINE, apex, (apex[0], apex[1] - max(1, width // 20)), 1)
+    if width >= 40:  # the ladder up its right side
+        lx = tank.right - width // 8
+        for rail in (lx, lx + 4):
+            surface.fill(OUTLINE, (rail, tank.y + 2, 1, tank_h + leg_h - 2))
+        for ry in range(tank.y + 4, fy, 4):
+            surface.fill(OUTLINE, (lx, ry, 5, 1))
+    return tank
 
 
 class CairoRooftopsRenderer(CairoNightRenderer):
@@ -114,6 +192,35 @@ class CairoRooftopsRenderer(CairoNightRenderer):
 
     def draw_floor_details(self, surface: pygame.Surface, arena: Arena) -> None:
         super().draw_floor_details(surface, arena)
+        for obstacle in arena.obstacles:
+            if obstacle.broken and obstacle.fall_at is not None:
+                self._draw_fallen_tower(surface, obstacle)
+
+    def _draw_fallen_tower(self, surface: pygame.Surface, obstacle: Obstacle) -> None:
+        """The clock tower lying where it came down: blocks of stone strewn from its stump
+        to where its top hit the roof, and the clock face, cracked, at the end."""
+        base = obstacle.rect.center
+        top = obstacle.fall_at
+        rng = random.Random(round(base.x) * 13 + round(base.y))
+        stump = _to_pygame(obstacle.rect).inflate(-8, -12)
+        surface.fill(OUTLINE, stump.inflate(2, 2))
+        surface.fill(STONE_DARK, stump)
+        for i in range(9):
+            t = (i + 0.5) / 9
+            spot = base + (top - base) * t
+            w, h = rng.randint(5, 9), rng.randint(4, 6)
+            block = pygame.Rect(0, 0, w, h)
+            block.center = (round(spot.x) + rng.randint(-5, 5), round(spot.y) + rng.randint(-4, 4))
+            surface.fill(OUTLINE, block.inflate(2, 2))
+            surface.fill(STONE if i % 2 else STONE_LIGHT, block)
+            surface.fill(STONE_DARK, (block.x, block.bottom - 1, block.w, 1))
+        face = (round(top.x), round(top.y))
+        pygame.draw.circle(surface, OUTLINE, face, 8)
+        pygame.draw.circle(surface, CLOCK_FACE, face, 7)
+        pygame.draw.line(
+            surface, OUTLINE, (face[0] - 5, face[1] - 3), (face[0] + 4, face[1] + 5), 1
+        )
+        pygame.draw.line(surface, OUTLINE, face, (face[0] - 1, face[1] - 5), 1)
 
     def draw_obstacle(self, surface: pygame.Surface, obstacle: Obstacle) -> None:
         if obstacle.broken:
@@ -148,14 +255,8 @@ class CairoRooftopsRenderer(CairoNightRenderer):
                 pygame.draw.line(surface, OUTLINE, (x, body.bottom - 2), (x + 4, body.centery), 1)
 
     def _draw_water_tower(self, surface: pygame.Surface, rect: pygame.Rect) -> None:
-        """A water tower on its legs: the round tank, the struts."""
-        for x in (rect.left + 4, rect.right - 6):
-            surface.fill(OUTLINE, (x - 1, rect.centery, 4, rect.h // 2 + 1))
-            surface.fill(TANK_DARK, (x, rect.centery, 2, rect.h // 2))
-        tank = rect.inflate(-2, -12).move(0, -6)
-        pygame.draw.ellipse(surface, OUTLINE, tank.inflate(2, 2))
-        pygame.draw.ellipse(surface, TANK, tank)
-        pygame.draw.ellipse(surface, TANK_LIGHT, tank.inflate(-12, -10).move(-3, -2))
+        """A water tower on its legs: the round riveted tank, the conical roof."""
+        draw_water_tower(surface, (rect.centerx, rect.bottom), rect.w - 4, 12, 12)
 
     def _draw_vent(self, surface: pygame.Surface, rect: pygame.Rect) -> None:
         surface.fill(OUTLINE, rect.inflate(2, 2))

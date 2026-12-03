@@ -13,6 +13,8 @@ walk_speed = 94
 strength = 1.3  # 195 cm of rugby player: he throws hard
 style = { type = "hamon" }
 
+tags = ["joestar"]  # the blood DIO drinks to awaken (see dio_p3.toml)
+
 [stances.base]
 label = "HAMON"
 

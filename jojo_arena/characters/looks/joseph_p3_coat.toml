@@ -1,0 +1,62 @@
+# Old Joseph in a long coat: a costume of looks/joseph_p3.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, All-Star Battle R / Eyes of Heaven ★ Old Joseph Joestar, "Costumes":
+#   Special Costume B (ASBR gives no origin) (https://jojowiki.com/Eyes_of_Heaven/Old_Joseph_Joestar).
+# - The render EOH_Old_Joseph_Joestar_Special_B.png: a long open coat down to the boots
+#   over a green shirt, checked trousers, gloves, no hat. Tint A a red coat with brown
+#   trousers, tint B a teal coat with red checked trousers.
+
+base = "joseph_p3"
+
+[costume]
+label = "Long manteau"
+label_en = "Long coat"
+source = "ASBR et Eyes of Heaven, costume spécial B"
+
+[palette]
+coat = "#a8362c"
+shirt = "#3e6a3a"
+trousers = "#7a5232"
+check = "#4e3220"
+
+[body]
+arms = "coat"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 6.6
+
+[[parts]]
+type = "coat"
+material = "coat"
+length = 0.85
+open = true
+opening = 3
+lining = "shirt"
+collar = true
+
+[[parts]]
+type = "stripes"
+material = "check"
+on = ["legs"]
+direction = "vertical"
+every = 3
+
+[colors.red]
+label = "Rouge"
+label_en = "Red"
+source = "Eyes of Heaven, spécial B, couleur A : manteau rouge, pantalon brun"
+
+[colors.teal]
+label = "Bleu canard"
+label_en = "Teal"
+source = "Eyes of Heaven, spécial B, couleur B : manteau bleu canard, pantalon rouge à carreaux"
+
+[colors.teal.palette]
+coat = "#1e7a8a"
+shirt = "#4a5a3a"
+trousers = "#a8302a"
+check = "#e0a040"

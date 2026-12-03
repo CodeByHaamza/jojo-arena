@@ -225,6 +225,22 @@ def _draw_bullet(surface, pos: Vec2, d: Vec2) -> None:
     pygame.draw.line(surface, (255, 236, 160), _ints(head), _ints(pos), 1)
 
 
+def draw_trail(surface: pygame.Surface, points: list[Vec2], color, bright=(255, 250, 225)) -> None:
+    """The path a curving shot just flew: a ribbon that thins and fades behind it, so its
+    loops and swerves read at a glance. `points` go from the oldest to the newest."""
+    count = len(points)
+    if count < 2:
+        return
+    for i in range(1, count):
+        t = i / (count - 1)  # 0 at the tail, 1 at the head
+        mix = tuple(round(c + (b - c) * t * t) for c, b in zip(color, bright, strict=True))
+        faded = tuple(round(c * (0.35 + 0.65 * t)) for c in mix)
+        width = 2 if t > 0.55 else 1
+        pygame.draw.line(surface, faded, _ints(points[i - 1]), _ints(points[i]), width)
+    head = points[-1]
+    blit_glow(surface, radial_glow(6, tuple(c // 3 for c in color)), (head.x, head.y))
+
+
 def _draw_spark(surface, pos: Vec2, d: Vec2) -> None:
     """A Hamon spark running along a thread: a short zigzag of light."""
     blit_glow(surface, radial_glow(7, (90, 70, 10)), (pos.x, pos.y))
@@ -691,6 +707,58 @@ def draw_water_stand(surface: pygame.Surface, spot: Vec2, tick: int) -> None:
         pygame.draw.line(surface, WATER_SHEEN, _ints(hand), _ints(hand + Vec2(dx, -3)), 1)
 
 
+def draw_churning(surface: pygame.Surface, spot: Vec2, warning: float, tick: int) -> None:
+    """The floor where something in the water has heard you: wet rings widening on the
+    sand and drops thrown up, faster as the blow comes."""
+    for k in range(3):
+        grow = ((tick * (1 + warning) + k * 9) % 27) / 27
+        box = pygame.Rect(0, 0, round(8 + 22 * grow), round(4 + 9 * grow))
+        box.center = _ints(spot + Vec2(0, 3))
+        pygame.draw.ellipse(surface, WATER if grow < 0.6 else WATER_SHEEN, box, 1)
+    for i in range(round(2 + 4 * warning)):
+        angle = math.tau * i / 6 + tick * 0.3
+        lift = 3 + ((tick + i * 5) % 7) * warning
+        drop = spot + Vec2(math.cos(angle) * 7, math.sin(angle) * 3 - lift)
+        pygame.draw.circle(surface, OUTLINE, _ints(drop), 2)
+        surface.set_at(_ints(drop), WATER_SHEEN)
+
+
+def draw_water_lash(
+    surface: pygame.Surface, start: Vec2, end: Vec2, fade: float, tick: int
+) -> None:
+    """A Stand of water lashing out of its pool: a tentacle of water that arches from
+    the pool to where it heard someone, and the clawed hand at its end that cuts."""
+    if (end - start).length_sq() < 1:
+        return
+    side = _side((end - start).normalized())
+    length = (end - start).length()
+    steps = max(4, round(length / 4))
+    arch = min(26.0, length * 0.3) * fade
+    points = []
+    for i in range(steps + 1):
+        t = i / steps
+        wave = math.sin(t * 9 + tick * 0.6) * 1.6
+        points.append(
+            _ints(start + (end - start) * t + Vec2(0, -arch * math.sin(t * math.pi)) + side * wave)
+        )
+    width = max(2, round(4 * fade))
+    pygame.draw.lines(surface, OUTLINE, False, points, width + 2)
+    pygame.draw.lines(surface, WATER, False, points, width)
+    pygame.draw.lines(surface, WATER_SHEEN, False, points[::3], 1)
+    hand = end + Vec2(0, -6)
+    pygame.draw.circle(surface, OUTLINE, _ints(hand), 4)
+    pygame.draw.circle(surface, WATER, _ints(hand), 3)
+    for dx in (-3, 0, 3):  # the claws, raked down through the target
+        tip = hand + Vec2(dx, 8)
+        pygame.draw.line(surface, OUTLINE, _ints(hand + Vec2(dx * 0.5, 0)), _ints(tip), 3)
+        pygame.draw.line(surface, WATER_SHEEN, _ints(hand + Vec2(dx * 0.5, 0)), _ints(tip), 1)
+    for i in range(5):  # the splash where it lands
+        out = Vec2.from_angle(i * math.tau / 5 + tick * 0.2, 9 * (1.2 - fade))
+        drop = end + Vec2(out.x, out.y * 0.5 + 2)
+        pygame.draw.circle(surface, OUTLINE, _ints(drop), 2)
+        surface.set_at(_ints(drop), WATER_SHEEN)
+
+
 def draw_body_ablaze(
     surface: pygame.Surface, foot: Vec2, height: float, tick: int, seed: int
 ) -> None:
@@ -1084,6 +1152,42 @@ class Ember(Effect):
         blit_glow(surface, radial_glow(2, color, falloff=1.0), self.pos)
 
 
+class MuzzleFlash(Effect):
+    """The flash at the muzzle as a gun fires: a star stretched along the barrel, white
+    at the heart, gone in a few frames."""
+
+    def __init__(self, pos: Vec2, direction: Vec2, life: int = 4) -> None:
+        super().__init__(life)
+        self.pos = pos
+        self.d = direction.normalized() if direction.length_sq() else Vec2(1, 0)
+
+    def draw(self, surface: pygame.Surface) -> None:
+        d, side = self.d, Vec2(-self.d.y, self.d.x)
+        reach = 9 if self.age == 0 else 6
+        blit_glow(surface, radial_glow(8 if self.age < 2 else 5, (120, 90, 30)), self.pos)
+        tip = self.pos + d * reach
+        for a, b, color, width in (
+            (self.pos - d, tip, (255, 214, 120), 3),
+            (self.pos + side * 3, self.pos - side * 3, (255, 214, 120), 1),
+            (self.pos, tip - d * 2, (255, 255, 235), 1),
+        ):
+            pygame.draw.line(surface, color, _ints(a), _ints(b), width)
+        if self.age == 0:
+            surface.set_at(_ints(self.pos), (255, 255, 255))
+
+
+class Tracer(Effect):
+    """The streak a bullet leaves in the air for a frame or two."""
+
+    def __init__(self, start: Vec2, end: Vec2, life: int = 3) -> None:
+        super().__init__(life)
+        self.start, self.end = start, end
+
+    def draw(self, surface: pygame.Surface) -> None:
+        color = (255, 236, 170) if self.age == 0 else (200, 150, 70)
+        pygame.draw.line(surface, color, _ints(self.start), _ints(self.end), 1)
+
+
 class EffectsLayer:
     def __init__(self) -> None:
         self.effects: list[Effect] = []
@@ -1137,6 +1241,18 @@ class EffectsLayer:
             angle = rng.uniform(3.4, 6.0)  # mostly upward
             velocity = Vec2.from_angle(angle, rng.uniform(1.2, 3.2) * min(2.0, size / 30))
             self.add(Ember(center, velocity, rng.randint(18, 34)))
+
+    def muzzle_flash(self, pos: Vec2, velocity: Vec2) -> None:
+        """A gun going off at `pos`, firing along `velocity`: the flash, and a wisp of
+        smoke left hanging in front of the barrel."""
+        self._seed += 1
+        direction = velocity.normalized() if velocity.length_sq() else Vec2(1, 0)
+        self.add(MuzzleFlash(pos, direction))
+        drift = direction * 0.35 + Vec2(0, -0.25)
+        self.add(Smoke(pos + direction * 4, drift, 3.5, 22))
+
+    def tracer(self, start: Vec2, end: Vec2) -> None:
+        self.add(Tracer(start, end))
 
     def smoke_column(self, base: Vec2, size: float) -> None:
         """One more puff for smoke still rising off something burning."""
@@ -1381,6 +1497,32 @@ def draw_blood_jet(
     blit_glow(surface, radial_glow(10, (140, 60, 20)), points[-1])
 
 
+def draw_flame_jet(
+    surface: pygame.Surface, start: Vec2, aim: Vec2, length: float, tick: int
+) -> None:
+    """A flamethrower's jet: a cone of fire widening away from the nozzle, white-hot at
+    its root and orange at its ragged edge, licking and flickering the whole way."""
+    d = aim.normalized() if aim.length_sq() else Vec2(1, 0)
+    side = _side(d)
+    rng = random.Random(tick * 17 + round(start.x))
+    steps = max(5, round(length / 6))
+    for step in range(steps, -1, -1):  # the far, wide end first: the hot core on top
+        t = step / steps
+        spot = start + d * (length * t) + side * (math.sin(tick * 0.5 + t * 7) * 3 * t)
+        radius = 2 + 9 * t + rng.uniform(-1.5, 1.5) * t
+        outer, mid, core = FLAME
+        pygame.draw.circle(surface, OUTLINE, _ints(spot), round(radius) + 1)
+        pygame.draw.circle(surface, outer, _ints(spot), round(radius))
+        pygame.draw.circle(surface, mid, _ints(spot - d * 1.5), max(1, round(radius * 0.65)))
+        if t < 0.6:
+            pygame.draw.circle(surface, core, _ints(spot - d * 2), max(1, round(radius * 0.35)))
+    for _ in range(5):  # tongues of fire breaking off the edge
+        t = rng.uniform(0.4, 1.0)
+        spot = start + d * (length * t) + side * rng.uniform(-9, 9) * t - Vec2(0, rng.uniform(2, 7))
+        surface.set_at(_ints(spot), (255, 224, 112))
+    blit_glow(surface, radial_glow(16, (140, 60, 10)), start + d * (length * 0.5))
+
+
 def draw_gun(surface: pygame.Surface, start: Vec2, aim: Vec2, tick: int) -> None:
     """A submachine gun held out at the hip: body, drum, barrel, and the muzzle lit."""
     d = aim.normalized() if aim.length_sq() else Vec2(1, 0)
@@ -1399,6 +1541,52 @@ def draw_gun(surface: pygame.Surface, start: Vec2, aim: Vec2, tick: int) -> None
     if tick % 4 < 2:  # the muzzle flash, every other pair of frames
         blit_glow(surface, radial_glow(10, (150, 110, 30)), _ints(muzzle))
         pygame.draw.circle(surface, (255, 236, 170), _ints(muzzle + d * 2), 2)
+
+
+def draw_smear(
+    surface: pygame.Surface,
+    origin: Vec2,
+    aim: Vec2,
+    reach: float,
+    color,
+    t: float,
+    heavy: bool = False,
+) -> None:
+    """The smear of one blow, as animators draw it: a crescent swept by the fist or the
+    foot from behind the shoulder to the end of its reach. `t` goes from 0 (the blow
+    lands) to 1 (it is spent): the crescent thins and fades."""
+    if reach <= 2 or t >= 1:
+        return
+    d = aim.normalized() if aim.length_sq() else Vec2(1, 0)
+    sweep = math.radians(80 if heavy else 45)
+    outer = reach * (1.05 if heavy else 1.0)
+    inner = outer * (0.62 + 0.3 * t)
+    start, end = d.angle() - sweep, d.angle() + sweep * 0.18
+    steps = 9
+    arc_out = [origin + _flat(start + (end - start) * i / steps, outer) for i in range(steps + 1)]
+    arc_in = [origin + _flat(start + (end - start) * i / steps, inner) for i in range(steps + 1)]
+    pad = outer + 4
+    layer = pygame.Surface((round(pad * 2), round(pad * 2)), pygame.SRCALPHA)
+    corner = origin - Vec2(pad, pad)
+
+    def local(p: Vec2) -> tuple[int, int]:
+        return _ints(p - corner)
+
+    fade = 1 - t
+    body = tuple(min(255, c + 90) for c in color)
+    pygame.draw.polygon(
+        layer, (*body, round(95 * fade)), [local(p) for p in arc_out + arc_in[::-1]]
+    )
+    # The leading edge, bright where the fist is now (the end of the sweep).
+    for i in range(steps // 2, steps):
+        alpha = round(255 * fade * (i - steps // 2 + 1) / (steps - steps // 2))
+        pygame.draw.line(layer, (255, 255, 245, alpha), local(arc_out[i]), local(arc_out[i + 1]), 2)
+    surface.blit(layer, _ints(corner))
+
+
+def _flat(angle: float, radius: float) -> Vec2:
+    """A point on a circle seen from the game's slanted camera: a little flattened."""
+    return Vec2(math.cos(angle) * radius, math.sin(angle) * radius * 0.8)
 
 
 def draw_flurry(
@@ -1428,34 +1616,141 @@ def draw_flurry(
     def local(p: Vec2) -> tuple[int, int]:
         return _ints(p - offset)
 
+    fists: list[tuple[float, float, Vec2]] = []  # (depth, distance, tip), drawn back to front
     for _ in range(count):
         dist = rng.uniform(length * 0.35, length)
         lateral = rng.uniform(-1, 1) * dist * 0.5
         lift = rng.uniform(-7, 4) * size
         tip = origin + d * dist + side * lateral + Vec2(0, lift)
-        tail = tip - d * rng.uniform(7, 13) * size
+        if kind == "clackers":
+            _barrage_clacker(layer, local, rng, origin, tip, color, size)
+            continue
+        if kind == "stomps":
+            _barrage_stomp(layer, local, rng, origin, tip, d, color, size)
+            continue
         if kind == "blade":
             pygame.draw.line(layer, (*OUTLINE, 200), local(origin), local(tip), 2 * size + 1)
             pygame.draw.line(layer, (*STEEL, 230), local(origin), local(tip), size)
             pygame.draw.circle(layer, (255, 255, 255, 255), local(tip), size)
             continue
-        shoulder = origin + side * rng.choice((-3, -1, 1, 3)) * size
-        pygame.draw.line(layer, (*shade(color, -60), 120), local(tail), local(tip), size)
-        pygame.draw.line(layer, (*OUTLINE, 150), local(shoulder), local(tip), 4 * size)
-        pygame.draw.line(layer, (*shade(color, -25), 170), local(shoulder), local(tip), 2 * size)
-        radius = (3 if rng.random() < 0.4 else 2) * size
-        pygame.draw.circle(layer, (*OUTLINE, 255), local(tip), radius + size)
-        pygame.draw.circle(layer, (*color, 255), local(tip), radius)
-        x, y = local(tip)
-        pygame.draw.circle(layer, (*shade(color, 60), 255), (x - size, y - size), size)
+        fists.append((rng.random(), dist, tip))
+    for depth, dist, tip in sorted(fists, key=lambda f: f[0]):
+        _barrage_fist(layer, local, rng, origin, tip, d, side, color, depth, size)
+        if dist > length * 0.82 and depth > 0.45 and rng.random() < 0.55:
+            # It lands: a little star where the knuckles meet the body.
+            for k in range(4):
+                ray = Vec2.from_angle(rng.uniform(0, math.tau) + k * math.pi / 2, 4 * size)
+                pygame.draw.line(layer, (255, 255, 240, 230), local(tip), local(tip + ray), 1)
     surface.blit(layer, _ints(offset))
 
 
+def _barrage_clacker(layer, local, rng, origin, tip, color, size) -> None:
+    """One swing of Joseph's clackers: a cord bowed by the spin out of his hand, and the
+    steel ball at its end, lit gold by the Ripple it carries (`color`)."""
+    hand = origin + Vec2(rng.uniform(-3, 3), rng.uniform(-2, 2)) * size
+    bow = Vec2(-(tip - hand).y, (tip - hand).x) * rng.uniform(-0.35, 0.35)
+    mid = (hand + tip) * 0.5 + bow
+    pygame.draw.lines(layer, (*OUTLINE, 220), False, [local(hand), local(mid), local(tip)], size)
+    r = 3 * size
+    pygame.draw.circle(layer, (*shade(color, -40), 120), local(tip), r + 2 * size)  # the glow
+    pygame.draw.circle(layer, (*OUTLINE, 255), local(tip), r + size)
+    pygame.draw.circle(layer, (*STEEL_DARK, 255), local(tip), r)
+    x, y = local(tip)
+    layer.fill((*STEEL, 255), (x - size, y - size, size, size))
+    layer.fill((*shade(color, 60), 255), (x + size // 2, y, size, size))
+
+
+def _barrage_stomp(layer, local, rng, origin, tip, d, color, size) -> None:
+    """One stamp of a barrage of kicks: a leg driven down from the hip, the sole of the
+    foot landing flat where the blow hits, with a streak of the stamp above it."""
+    hip = origin + Vec2(rng.uniform(-3, 3), 4) * size
+    sole = tip + Vec2(0, rng.uniform(2, 8)) * size
+    axis = sole - hip
+    if axis.length_sq() < 1:
+        return
+    u = axis.normalized()
+    perp = Vec2(-u.y, u.x)
+    thigh, shin = 2.6 * size, 1.8 * size
+    leg = [hip + perp * thigh, sole + perp * shin, sole - perp * shin, hip - perp * thigh]
+    pygame.draw.polygon(layer, (*shade(color, -45), 170), [local(p) for p in leg])
+    toe = sole + d * 4 * size
+    heel = sole - d * 2 * size
+    pygame.draw.line(layer, (*OUTLINE, 255), local(heel), local(toe), 4 * size)
+    pygame.draw.line(layer, (*shade(color, 30), 255), local(heel), local(toe), 2 * size)
+    for k in (-1, 1):
+        a = sole + perp * (k * 2 * size) - u * 4 * size
+        pygame.draw.line(layer, (255, 255, 255, 110), local(a), local(a - u * 9 * size), 1)
+
+
+def _barrage_fist(layer, local, rng, origin, tip, d, side, color, depth, size) -> None:
+    """One arm of a barrage: a blurred arm tapering from the shoulder, streaks of speed
+    behind a solid fist with its knuckles catching the light. `depth` 0 is far (dark,
+    faint, small), 1 is near (bright, solid, big)."""
+    shoulder = origin + side * rng.uniform(-4, 4) * size + Vec2(0, rng.uniform(-2, 2))
+    axis = tip - shoulder
+    if axis.length_sq() < 1:
+        return
+    u = axis.normalized()
+    perp = Vec2(-u.y, u.x)
+    radius = (2.4 + 1.3 * depth) * size
+    wrist = tip - u * radius
+    near, far = 0.5 * size, (1.3 + 0.9 * depth) * size
+    arm = [shoulder + perp * near, wrist + perp * far, wrist - perp * far, shoulder - perp * near]
+    arm_color = shade(color, round(-55 + 45 * depth))
+    pygame.draw.polygon(layer, (*arm_color, round(60 + 130 * depth)), [local(p) for p in arm])
+    for k in (-1, 0, 1):
+        a = tip + perp * (k * far) - d * radius
+        b = a - d * rng.uniform(7, 15) * size
+        pygame.draw.line(layer, (255, 255, 255, round(40 + 90 * depth)), local(a), local(b), 1)
+    r = max(1, round(radius))
+    pygame.draw.circle(layer, (*OUTLINE, round(150 + 105 * depth)), local(tip), r + size)
+    pygame.draw.circle(layer, (*shade(color, round(-25 + 65 * depth)), 255), local(tip), r)
+    knuckles = tip + d * (r * 0.45)
+    for k in (-1, 1):
+        x, y = local(knuckles + perp * (k * r * 0.45))
+        layer.fill((*shade(color, 110), 255), (x, y, size, size))
+
+
+def draw_rush_backdrop(surface: pygame.Surface, center: Vec2, color, tick: int) -> None:
+    """Manga speed lines rushing in on the point a barrage pounds: the arena around it
+    darkens a little and streaks converge on it, a new spread every frame."""
+    width, height = surface.get_size()
+    layer = pygame.Surface((width, height), pygame.SRCALPHA)
+    layer.fill((8, 4, 18, 70))
+    rng = random.Random(tick * 31)
+    pale = shade(color, 80)
+    for _ in range(30):
+        angle = rng.uniform(0, math.tau)
+        inner = rng.uniform(34, 70)
+        outer = inner + rng.uniform(90, 260)
+        a = center + Vec2.from_angle(angle, inner)
+        b = center + Vec2.from_angle(angle, outer)
+        tone = (255, 255, 255, rng.randint(40, 95)) if rng.random() < 0.6 else (*pale, 70)
+        pygame.draw.line(layer, tone, _ints(a), _ints(b), rng.choice((1, 1, 2)))
+    surface.blit(layer, (0, 0))
+
+
 def draw_thread(surface: pygame.Surface, a: Vec2, b: Vec2, color, tick: int) -> None:
-    """A fine thread stretched between two points, with a glint running along it."""
-    pygame.draw.line(surface, shade(color, -70), _ints(a), _ints(b), 1)
-    t = ((tick * 0.03) + (a.x + b.y) * 0.01) % 1.0
-    blit_glow(surface, radial_glow(3, shade(color, -20)), a + (b - a) * t)
+    """A fine thread of a Stand stretched between two points: a bright strand in its
+    color over a faint halo, two glints running along it at their own pace, and now and
+    then a pixel catching the light."""
+    d = b - a
+    length = d.length()
+    if length < 1:
+        return
+    side = Vec2(-d.y, d.x) * (1 / length)
+    halo = shade(color, -55)
+    pygame.draw.line(surface, halo, _ints(a + side), _ints(b + side), 1)
+    core = shade(color, 35) if (tick // 8) % 2 else shade(color, 15)
+    pygame.draw.line(surface, core, _ints(a), _ints(b), 1)
+    seed = (a.x * 0.013 + b.y * 0.007) % 1.0
+    for speed, offset in ((0.03, 0.0), (0.019, 0.5)):
+        t = (tick * speed + seed + offset) % 1.0
+        spot = a + d * t
+        blit_glow(surface, radial_glow(4, shade(color, -10)), spot)
+        surface.set_at(_ints(spot), (255, 255, 240))
+    if (tick + int(seed * 97)) % 23 == 0:
+        surface.set_at(_ints(a + d * ((seed * 7.3) % 1.0)), (255, 255, 255))
 
 
 # Status effects: what a body looks like while something keeps working on it ------------

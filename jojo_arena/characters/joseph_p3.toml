@@ -56,6 +56,8 @@ style = { type = "stance_toggle", off = "base", on = "stand", breath = true }
 
 # Joseph alone: fists and the Ripple -----------------------------------------------------
 
+tags = ["joestar"]  # the blood DIO drinks to awaken (see dio_p3.toml)
+
 [stances.base]
 label = "SANS STAND"
 label_en = "NO STAND"

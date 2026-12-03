@@ -8,6 +8,64 @@ des corrections seules une patch.
 
 ### Ajouté
 
+- **Une caméra qui vit.** Elle cadre les deux combattants, se rapproche quand ils sont
+  proches, zoome sur les gros coups, l'arrêt du temps, les ultimes et le K.O., et suit ce
+  qui vaut d'être suivi. Les pixels restent nets à tous les zooms et le HUD ne bouge pas.
+  Option « Caméra dynamique » pour la couper.
+- **Les balles d'Emperor font de la voltige.** « Tiens, bouffe ça ! » : elles s'écartent en
+  éventail, ondulent, contournent les étals et les murs, reviennent de tous les côtés, et la
+  caméra les suit jusqu'à la cible criblée. La balle pilotée contourne le décor elle aussi.
+- **Des coups qui bougent comme des coups.** Jab armé avec un pas en avant, direct lourd
+  enroulé puis fendu, genou monté avant le coup de pied, et une traînée sur chaque coup.
+  Hol Horse vise à hauteur d'épaule et son revolver remonte au recul, il tire en rafale et
+  frappe à la crosse de haut en bas ; un vrai coup de revolver et l'éclair au canon.
+- **Des rafales qui frappent comme des rafales** (ORA, MUDA, l'Overdrive) : de vrais poings
+  avec leurs traînées et leur profondeur, des lignes de vitesse vers l'impact, la caméra qui
+  se rapproche, moins de texte par-dessus. L'Overdrive brille de l'or du Hamon. Les clackers
+  de Joseph, le lance-flammes de Stroheim et les coups de pied de Vanilla Ice sont dessinés
+  comme ce qu'ils sont ; Silver Chariot crie « HORA ».
+- **Les fils de Hierophant Green brillent**, avec des éclats qui courent dessus.
+- **Les replays se regardent comme des films** : caméra plus proche, ralentis et bandes
+  noires sur les grands moments. La touche C le coupe.
+- **24 nouveaux costumes**, tirés des costumes spéciaux d'Eyes of Heaven, chacun en deux
+  couleurs : Kakyoin (première apparition, pyjama), Lisa Lisa (gondolière, Venise),
+  Polnareff (première tenue, souvenir), Joseph âgé (couverture 33, long manteau, débardeur),
+  Zeppeli, DIO (trois arcs de la partie 1), Speedwagon, Joseph déguisé, Caesar (première
+  apparition, guerrier), Wamuu (guerrier antique, réveil à Rome), Esidisi, Kars (première
+  tenue, en Suisse), Iggy et Stroheim en cyborg. Et Anubis a un costume de plus :
+  Polnareff possédé, le sabre à la main et les yeux rouges.
+- **Jotaro et DIO s'éveillent.** Jotaro, après avoir vécu 2 secondes dans le temps arrêté
+  de l'adversaire, y gagne une seconde de plus à chaque arrêt du temps (« Star Platinum :
+  The World »). DIO, après avoir bu le sang d'un Joestar, joue la cinématique du sang des
+  Joestar (« ça s'accorde parfaitement ! ») : neuf secondes de temps arrêté, et ses
+  blessures se referment. Le HUD montre la jauge d'éveil.
+- **Nouvelle arène : le désert égyptien**, là où N'Doul attend. L'hélicoptère de la
+  Fondation Speedwagon écrasé, le buggy que Geb a fait couler, des gourdes à lancer ; les
+  dunes de sable mou ralentissent la marche, et le sable où le buggy a coulé encore plus.
+  Toutes les 45 secondes, une tempête de sable cache tout ce qui est loin des combattants.
+  Quand N'Doul se bat, Geb se cache dans le point d'eau : fais du bruit à côté, et sa griffe
+  sort de l'eau là où il t'a entendu. Reste immobile, il te perd.
+- **La tour de l'horloge des toits du Caire s'effondre** (comme dans Eyes of Heaven) : à force
+  de coups, elle tremble, son ombre s'étend, et elle s'abat sur le toit en écrasant qui se
+  trouve dessous, de n'importe quel camp.
+- **Les fins de combat d'All-Star Battle R.** Gagne le dernier round avec une HHA ou une GHA
+  qui envoie l'adversaire vers le bon endroit de l'arène, et il y finit : par le trou du mur
+  du manoir de DIO, en plein soleil (un vampire part en cendres), sous un rouleau compresseur
+  au bout du pont du Caire, par-dessus le bord des toits du Caire dans le château d'eau de
+  l'immeuble voisin (et Kakyoin y tire son dernier Emerald Splash dans l'horloge). Le rouleau
+  compresseur et les châteaux d'eau sont redessinés. Une GHA ailleurs, ou un K.O. par l'arène elle-même,
+  fige l'image sous la flèche « To Be Continued ».
+- **La musique suit les persos.** Avec ton pack de sons, chaque perso peut avoir son thème
+  d'All-Star Battle R et son thème de l'anime : sur l'écran de sélection, celui du perso
+  survolé ; en combat, ceux des deux persos à tour de rôle, round après round (réglage
+  « Musique de combat » : thèmes ASBR, thèmes de l'anime ou musique de l'arène). Et une
+  musique sous « To Be Continued ».
+
+### Corrigé
+
+- **Vanilla Ice roue l'adversaire de coups de pied lui-même** dans « Sale bête ! », comme il
+  l'a fait à Iggy, et non plus avec Cream.
+
 - **Nouveaux persos : Iggy et Pet Shop**, un chien et un faucon. Iggy, le Boston terrier, et
   The Fool, son Stand de sable : un dôme que rien ne traverse, un DIO de sable qui surgit
   sous l'adversaire, un deltaplane. Pet Shop vole sans jamais se poser : pics de glace qui

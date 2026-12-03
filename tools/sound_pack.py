@@ -36,12 +36,15 @@ from jojo_arena.controls import controls_path  # noqa: E402
 from jojo_arena.engine import i18n  # noqa: E402
 from jojo_arena.engine.audio import SOUND_FILES  # noqa: E402
 from jojo_arena.stages import STAGE_IDS  # noqa: E402
-from jojo_arena.ui.music import TRACKS  # noqa: E402
+from jojo_arena.ui.music import TBC, TRACKS, theme_names  # noqa: E402
 from jojo_arena.ui.sound_pack import Slot, expected_slots, pack_dir  # noqa: E402
 from jojo_arena.ui.sounds import build_sounds  # noqa: E402
 
 KINDS = {"sfx": "Bruitages", "music": "Musique", "voices": "Voix"}
-MUSIC_NOTES = {"menu": "les menus"}
+MUSIC_NOTES = {
+    "menu": "les menus",
+    TBC: "sous « To Be Continued », l'image figée de fin de combat (Roundabout, dans l'anime)",
+}
 VOICE_NOTES = {
     "pose": "sa provocation : la touche Pose, et son entrée en scène sans réplique",
     "win": "sa victoire, quand il n'a pas de réplique pour cet adversaire",
@@ -70,7 +73,8 @@ SFX_NOTES = {
     "wind": "le vent (Wamuu)",
     "splat": "de la chair (Santana)",
     "blade": "une lame",
-    "gunshot": "un coup de feu",
+    "gunshot": "une rafale de mitraillette (Stroheim, la Thompson de Joseph)",
+    "revolver": "un coup de revolver, une balle à la fois (Emperor de Hol Horse)",
     "stylish": "une esquive stylée, une prédiction juste",
     "menu_move": "menu : le curseur bouge",
     "menu_ok": "menu : valider",
@@ -99,11 +103,17 @@ def sfx_names() -> list[str]:
 def wanted() -> list[Slot]:
     """Every file a complete pack holds, with what goes in each. The lines two fighters
     exchange are given as the games say them (in English): that is what to look for."""
-    tracks = set(TRACKS) | set(STAGE_IDS)
+    roster = load_roster()
+    themes = {}
+    for fighter in roster:
+        game, anime = theme_names(fighter.id)
+        themes[game] = f"le thème de {fighter.name} dans All-Star Battle R (sinon Eyes of Heaven)"
+        themes[anime] = f"le thème de {fighter.name} dans l'anime"
+    tracks = set(TRACKS) | set(STAGE_IDS) | set(themes) | {TBC}
     language = i18n.language()
     i18n.set_language("en")
     try:
-        slots = expected_slots(load_roster(), load_exchanges(), sfx_names(), tracks)
+        slots = expected_slots(roster, load_exchanges(), sfx_names(), tracks)
     finally:
         i18n.set_language(language)
     noted = []
@@ -113,7 +123,7 @@ def wanted() -> list[Slot]:
         if slot.kind == "sfx":
             hint = SFX_NOTES.get(short, "")
         elif slot.kind == "music":
-            hint = MUSIC_NOTES.get(short, f"l'arène « {short} »")
+            hint = themes.get(short) or MUSIC_NOTES.get(short, f"l'arène « {short} »")
         elif not hint:
             hint = VOICE_NOTES.get(short.rsplit("/", 1)[-1], "")
         noted.append(Slot(slot.name, slot.kind, hint))

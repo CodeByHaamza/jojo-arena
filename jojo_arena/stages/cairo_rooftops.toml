@@ -50,8 +50,13 @@ knockback = 260
 min_speed = 100
 rearm_s = 1.0
 
+# Eyes of Heaven: "a clock tower in one corner of the stage has its own massive health bar
+# and can be attacked. Once it sustains enough damage, it begins to crumble and eventually
+# collapses, dealing heavy damage to anyone around the area" (JoJo Wiki, EoH stage data).
+# It falls toward the middle of the roof, on whoever stands there, either side.
 [prop_kinds.clock_tower]
 hp = 420
+collapse = { delay_s = 1.6, reach = 52, radius = 40, damage = 120, hitstun_f = 40, knockback = 280 }
 
 [prop_kinds.water_tower]
 hp = 260
@@ -98,6 +103,27 @@ pos = [380, 37]
 
 [[lanterns]]
 pos = [240, 254]
+
+# Situation Finish (read on 02/12/2026): JoJo Wiki, Eyes of Heaven stage data: "The defeated
+# combatant is sent crashing into a water tower, recreating Kakyoin's death scene as their
+# body remains there for the rest of the match. If Kakyoin himself is the combatant in
+# question, the manga panel showing his death briefly appears on-screen." All-Star Battle
+# R has it too, in its Cairo street (TheGamer, "Every Dramatic Finish"): aimed "toward the
+# water tower". Its trigger is All-Star Battle R's: an ultimate that wins the fight, aimed
+# at it.
+# No manga panel here (we show no page of the manga): for Kakyoin, his last Emerald Splash
+# goes into the clock tower's face instead, the message he left about The World (JoJo
+# Wiki, "Noriaki Kakyoin" and "Stardust Crusaders - Episode 46": sent flying into a water
+# tank by The World, "using the last of his strength, Kakyoin fires a final Emerald Splash
+# into a nearby clock tower, destroying it", so that Joseph understands its secret).
+# The water tower it ends in is on the next building, off the roof (the owner's call,
+# 02/12/2026): sent over the east edge, they come down into it. The one on this roof is
+# only part of the scenery.
+[finish]
+look = "water_tower"
+spot = [470, 146]
+cone_deg = 100
+length_s = 4.0
 
 [palette]
 frame = [18, 16, 30]

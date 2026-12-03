@@ -1,0 +1,60 @@
+# Zeppeli as he first appears (chapters 18 to 21): a costume of looks/zeppeli.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, All-Star Battle R ★ Will A. Zeppeli, "Costumes": Special Costume A, origin
+#   "his first appearance, Phantom Blood chapters 18-21"; Eyes of Heaven has it too
+#   (https://jojowiki.com/Eyes_of_Heaven/Will_Anthonio_Zeppeli).
+# - The render EOH_Will_A_Zeppeli_Special_A.png: one colour from head to foot, a long
+#   tailcoat closed over the chest, the tall striped top hat. Tint A a pale grey-green,
+#   tint B lavender.
+
+base = "zeppeli"
+
+[costume]
+label = "Première apparition"
+label_en = "First appearance"
+source = "ASBR et Eyes of Heaven, costume spécial A : chapitres 18 à 21"
+
+[palette]
+suit = "#b4bfb0"
+vest = "#8e9a8a"
+trim = "#8a9486"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 7.6
+back_length = 4
+
+[[parts]]
+type = "top_hat"
+material = "suit"
+height = 9
+band = "trim"
+checker = "check"
+
+[[parts]]
+type = "coat"
+material = "suit"
+length = 0.6
+open = false
+collar = true
+buttons = "trim"
+
+[colors.grey]
+label = "Gris"
+label_en = "Grey"
+source = "Eyes of Heaven, spécial A, couleur A : gris vert pâle"
+
+
+[colors.lavender]
+label = "Lavande"
+label_en = "Lavender"
+source = "Eyes of Heaven, spécial A, couleur B : lavande"
+
+[colors.lavender.palette]
+suit = "#a690c0"
+vest = "#9480ae"
+trim = "#6a5288"
+

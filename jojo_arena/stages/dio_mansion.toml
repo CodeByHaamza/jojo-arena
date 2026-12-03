@@ -8,7 +8,7 @@
 #   vampire.
 # - JoJo Wiki, All-Star Battle R ★ DIO's Mansion: its Stage Gimmick is Nukesaku, who
 #   "jumps down and attacks the players, returning an unlimited number of times"; its
-#   Situation Finish throws the loser out through the opening in the wall (not in yet).
+#   Situation Finish throws the loser out through the opening in the wall (below).
 # - JoJo Wiki, "Nukesaku": the small, pale vampire who lives there; Star Platinum sends
 #   him flying into the pillars.
 # The curtains are the GDD's: it is day outside (the Joestar group goes in by daylight),
@@ -130,6 +130,20 @@ pos = [140, 37]
 
 [[lanterns]]
 pos = [340, 37]
+
+# Situation Finish (read on 02/12/2026), TheGamer, "JoJo's Bizarre Adventure: All-Star Battle R - Every Dramatic Finish"
+# (https://www.thegamer.com/jojos-bizarre-adventure-asbr-dramatic-finish-easter-eggs-secret-finishing-moves/):
+# a Dramatic Finish plays when "the match-determining round" is won "with a Heart Heat Attack
+# or Great Heart Attack" and "the finishing attack must face a specific direction".
+# Here: "the loser flies out of the wall opening. If the character is a vampire, they will
+# disintegrate upon entering the daylight" - aimed "toward the wall opening". The opening
+# is in the north wall, between two windows; broad day behind it. What it recalls: Vanilla
+# Ice, knocked into the sunlight let in through the holes Cream bored in the walls.
+[finish]
+look = "wall_hole"
+spot = [163, 40]
+cone_deg = 100
+length_s = 3.2
 
 [palette]
 frame = [26, 16, 22]

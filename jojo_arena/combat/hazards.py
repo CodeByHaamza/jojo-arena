@@ -6,11 +6,13 @@ Three kinds, each described by a stage's data file and blind to who is fighting:
   that is marked a moment before (a shadow growing on the floor);
 - a **trap zone**: a patch of floor that springs when somebody is knocked into it;
 - a **surface**: a floor that does not grip, where a body keeps sliding the way it was
-  going (and gets carried further by a blow);
+  going (and gets carried further by a blow), or that drags at the feet (soft sand);
 - an **exit**: a stretch of wall that gives way when somebody is slammed into it, and
   the fight goes on in another arena (named by the stage, built by the stage layer);
 - a **roamer**: something that walks the arena on its own, raises its weapon and strikes
-  whoever it reaches; the fighters can beat it back, and it comes back later.
+  whoever it reaches; the fighters can beat it back, and it comes back later;
+- a **lurker**: something hidden in one spot (a pool of water) that belongs to one of the
+  fighters: when the other makes a sound near it, it lashes out at where they were heard.
 
 A kit style can be spared by a trap or a surface (`spare_style`): what that style
 means is the stage's business, the engine only compares names.
@@ -96,11 +98,13 @@ class TrapZoneDef:
 
 @dataclass(frozen=True)
 class SurfaceDef:
-    """A floor that does not grip: oil, ice, packed snow."""
+    """A floor that does not grip (oil, ice, packed snow), or that drags at the feet
+    (soft sand)."""
 
     rect: Rect | None  # None: the whole arena
     grip: float  # share of the wanted walking speed taken each step (1 = normal floor)
     slide: float  # multiplies the friction on a knocked-back body (below 1: slides further)
+    pace: float = 1.0  # share of the walking speed a body keeps on it (below 1: it drags)
     spare_style: str = ""  # bodies of this kit style walk on it as on a normal floor
     look: str = ""
 
@@ -109,8 +113,9 @@ class SurfaceDef:
         rect = data.get("rect")
         return cls(
             rect=Rect(*rect) if rect is not None else None,
-            grip=data["grip"],
+            grip=data.get("grip", 1.0),
             slide=data.get("slide", 1.0),
+            pace=data.get("pace", 1.0),
             spare_style=data.get("spare_style", ""),
             look=data.get("look", ""),
         )
@@ -165,6 +170,62 @@ class RoamerDef:
             banish_f=seconds_to_frames(data["banish_s"]),
             look=data.get("look", ""),
         )
+
+
+@dataclass(frozen=True)
+class LurkerDef:
+    """Something hidden in one spot of the arena that fights for one side: it is only
+    there while one of `allies` fights, and it strikes the others, never them."""
+
+    spot: Vec2  # where it hides
+    hears: float  # a sound made this close to it wakes it
+    radius: float  # how wide its blow lands
+    allies: tuple[str, ...]  # the kits it belongs to
+    warning_f: int  # the spot it marked churns this long before the blow
+    rest_f: int  # it waits this long after a blow
+    first_f: int  # it does nothing before this far into the round
+    damage: int
+    hitstun_f: int
+    knockback: float  # px/frame, away from where it hides
+    look: str = ""
+
+    @classmethod
+    def from_data(cls, data: dict) -> LurkerDef:
+        return cls(
+            spot=Vec2(*data["spot"]),
+            hears=data["hears"],
+            radius=data["radius"],
+            allies=tuple(data["allies"]),
+            warning_f=seconds_to_frames(data["warning_s"]),
+            rest_f=seconds_to_frames(data["rest_s"]),
+            first_f=seconds_to_frames(data.get("first_s", 0)),
+            damage=data["damage"],
+            hitstun_f=data["hitstun_f"],
+            knockback=data.get("knockback", 0) / HZ,
+            look=data.get("look", ""),
+        )
+
+
+@dataclass
+class Lurker:
+    """A lurker in play."""
+
+    defn: LurkerDef
+    rest: int = 0  # steps before it listens again
+    target: Vec2 | None = None  # marked: where its blow will land
+    countdown: int = 0  # steps until it does
+    lash: int = 0  # steps the blow is shown (for the view)
+    struck_at: Vec2 | None = None  # where the last blow landed (for the view)
+
+    def __post_init__(self) -> None:
+        self.rest = self.defn.first_f
+
+    @property
+    def warning(self) -> float:
+        """0 when nothing is coming, rising to 1 the moment it strikes (for the view)."""
+        if self.target is None or self.defn.warning_f <= 0:
+            return 0.0
+        return 1.0 - self.countdown / self.defn.warning_f
 
 
 @dataclass
@@ -230,6 +291,7 @@ class Hazards:
     surfaces: tuple[SurfaceDef, ...] = ()
     exits: tuple[ExitDef, ...] = ()
     roamers: list[Roamer] = field(default_factory=list)
+    lurkers: list[Lurker] = field(default_factory=list)
 
     @classmethod
     def build(
@@ -239,6 +301,7 @@ class Hazards:
         surfaces: tuple[SurfaceDef, ...] = (),
         exits: tuple[ExitDef, ...] = (),
         roamers: tuple[RoamerDef, ...] = (),
+        lurkers: tuple[LurkerDef, ...] = (),
     ) -> Hazards:
         return cls(
             [Drop(d) for d in drops],
@@ -246,7 +309,11 @@ class Hazards:
             surfaces,
             exits,
             [Roamer(r) for r in roamers],
+            [Lurker(lurker) for lurker in lurkers],
         )
+
+    def pace_at(self, pos: Vec2, styles: frozenset[str]) -> float:
+        return pace_of(self.surfaces, pos, styles)
 
     def grip_at(self, pos: Vec2, styles: frozenset[str]) -> tuple[float, float]:
         """(grip, slide) of the floor under `pos` for a body with these kit styles."""
@@ -256,6 +323,16 @@ class Hazards:
             if surface.rect is None or surface.rect.contains(pos):
                 return surface.grip, surface.slide
         return 1.0, 1.0
+
+
+def pace_of(surfaces, pos: Vec2, styles: frozenset[str]) -> float:
+    """How much of its walking speed a body keeps on the floor under `pos`."""
+    for surface in surfaces:
+        if surface.spare_style and surface.spare_style in styles:
+            continue
+        if surface.rect is None or surface.rect.contains(pos):
+            return surface.pace
+    return 1.0
 
 
 def parse_hazards(data: dict) -> tuple[tuple[DropDef, ...], tuple[TrapZoneDef, ...]]:
@@ -272,6 +349,13 @@ def parse_hazards(data: dict) -> tuple[tuple[DropDef, ...], tuple[TrapZoneDef, .
 
 def parse_roamers(data: dict) -> tuple[RoamerDef, ...]:
     return tuple(RoamerDef.from_data(r) for r in data.get("roamers", []))
+
+
+def parse_lurkers(data: dict) -> tuple[LurkerDef, ...]:
+    lurkers = tuple(LurkerDef.from_data(lurker) for lurker in data.get("lurkers", []))
+    if any(not lurker.allies for lurker in lurkers):
+        raise ValueError("a lurker belongs to someone: give it allies")
+    return lurkers
 
 
 def parse_exits(data: dict) -> tuple[ExitDef, ...]:

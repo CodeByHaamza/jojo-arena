@@ -1,0 +1,70 @@
+# Kakyoin as he first appears: a costume of looks/kakyoin.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Noriaki Kakyoin, "Costumes": Special
+#   Costume A, origin "his original appearance in the Noriaki Kakyoin arc"
+#   (https://jojowiki.com/Eyes_of_Heaven/Noriaki_Kakyoin).
+# - The render EOH_Noriaki_Kakyoin_Special_A.png: the long gakuran, and a long pale scarf
+#   over the shoulders falling to the knees. Tint A a green uniform with a white and violet
+#   scarf, tint B an olive-gold uniform with a pale green one.
+
+base = "kakyoin"
+
+[costume]
+label = "Première apparition"
+label_en = "First appearance"
+source = "Eyes of Heaven et ASBR, costume spécial A : l'arc Noriaki Kakyoin"
+
+[palette]
+scarf = "#ecebf2"
+scarf_stripe = "#9a6ac8"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "swept"
+volume = 7.9
+back_length = 7
+bangs = "curl"
+bangs_side = "right"
+bangs_length = 9.0
+bangs_width = 1.5
+bangs_spread = -1.6
+
+[[parts]]
+type = "coat"
+material = "uniform"
+length = 0.9
+open = false
+collar = true
+pins = "gold"
+buttons = "gold"
+cuffs = "gold"
+
+[[parts]]
+type = "scarf"
+material = "scarf"
+stripes = "scarf_stripe"
+tail = 10
+
+[[parts]]
+type = "earring"
+material = "cherry"
+style = "cherry"
+
+[colors.green]
+label = "Vert"
+label_en = "Green"
+source = "Eyes of Heaven, spécial A, couleur A : uniforme vert, écharpe blanche et violette"
+
+
+[colors.olive]
+label = "Olive"
+label_en = "Olive"
+source = "Eyes of Heaven, spécial A, couleur B : uniforme olive, écharpe vert pâle"
+
+[colors.olive.palette]
+uniform = "#7a6a26"
+scarf = "#c8e0b4"
+scarf_stripe = "#8ab47a"
+

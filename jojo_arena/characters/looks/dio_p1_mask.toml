@@ -1,0 +1,68 @@
+# Dio in "The Stone Mask" arc: a costume of looks/dio_p1.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Dio Brando, "Costumes": Special Costume B, origin "The
+#   Stone Mask" arc (https://jojowiki.com/Eyes_of_Heaven/Dio_Brando).
+# - The render EOH_Dio_Brando_Special_B.png: a suit of one colour, a long cape on the
+#   shoulders falling behind him, a green scarf, boots. Tint A an orange suit with a violet
+#   cape, tint B a dark red suit with a white cape.
+
+base = "dio_p1"
+
+[costume]
+label = "Le masque de pierre"
+label_en = "The Stone Mask"
+source = "Eyes of Heaven, costume spécial B : l'arc du masque de pierre"
+
+[palette]
+suit = "#e0782c"
+cape = "#6a3a8a"
+scarf = "#5a9a5a"
+
+[body]
+torso = "suit"
+arms = "suit"
+legs = "suit"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+length = 9
+volume = 8.6
+
+[[parts]]
+type = "scarf"
+material = "scarf"
+
+[[parts]]
+type = "coat"
+material = "cape"
+length = 0.85
+open = true
+opening = 8
+collar = true
+trail = 3
+lining = "suit"
+
+[[parts]]
+type = "boots"
+material = "boots"
+length = 0.42
+
+[colors.orange]
+label = "Orange"
+label_en = "Orange"
+source = "Eyes of Heaven, spécial B, couleur A : costume orange, cape violette"
+
+
+[colors.crimson]
+label = "Pourpre"
+label_en = "Crimson"
+source = "Eyes of Heaven, spécial B, couleur B : costume pourpre, cape blanche"
+
+[colors.crimson.palette]
+suit = "#8a1c24"
+cape = "#e4e2ea"
+scarf = "#3a8a5a"
+
