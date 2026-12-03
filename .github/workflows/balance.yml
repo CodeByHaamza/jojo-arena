@@ -53,7 +53,7 @@ jobs:
             # still drops any name that is not a fighter (lines, roster, parts...).
             changed=$(git diff --name-only "origin/$BASE_REF"...HEAD -- ':(glob)jojo_arena/characters/*.toml' \
               | xargs -r -n1 basename | sed 's/\.toml$//' \
-              | grep -vE '^(roster|parts|mannequin|lines)$' || true)
+              | grep -vE '^(roster|parts|mannequin|lines|journeys)$' || true)
             echo "fighters=$(echo $changed)" >> "$GITHUB_OUTPUT"
           fi
 

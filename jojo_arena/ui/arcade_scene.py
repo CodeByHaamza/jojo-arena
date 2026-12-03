@@ -4,12 +4,14 @@ opponent's own arena, up to a final boss. Losing offers to continue."""
 from __future__ import annotations
 
 import random
+from pathlib import Path
 
 import pygame
 
 from jojo_arena.characters import FighterDef, get_fighter, load_parts, load_roster
 from jojo_arena.context import GameContext
 from jojo_arena.engine import font, music
+from jojo_arena.engine.data import load_toml
 from jojo_arena.engine.scene import Scene
 from jojo_arena.engine.sprites import shade
 from jojo_arena.stages import load_stage, stage_for_part
@@ -30,8 +32,37 @@ ROUNDS_TO_WIN = 2
 CELL = 30
 
 
+JOURNEYS = Path(__file__).resolve().parents[1] / "characters" / "journeys.toml"
+
+
+def journey_of(player_id: str) -> dict | None:
+    """The story journey the player's fighter is a hero of (characters/journeys.toml)."""
+    for journey in load_toml(JOURNEYS).get("journeys", []):
+        if player_id in journey.get("heroes", []):
+            return journey
+    return None
+
+
+def arena_for(player_id: str, opponent: FighterDef) -> str:
+    """Where a rung is fought: the journey's arena for that enemy, else its part's."""
+    journey = journey_of(player_id)
+    if journey is not None:
+        if opponent.id == journey["boss"] and journey.get("boss_stage"):
+            return journey["boss_stage"]
+        for stop in journey["stops"]:
+            if stop["fighter"] == opponent.id and stop.get("stage"):
+                return stop["stage"]
+    return stage_for_part(opponent.part)
+
+
 def build_ladder(player_id: str, seed: int) -> list[str]:
-    """The opponents in order: the others shuffled, then the final boss."""
+    """The opponents in order: a hero of a story journey meets all its enemies in the
+    story's order (the whole journey, so a longer ladder) and its boss last; anyone else
+    meets the others shuffled, then the final boss."""
+    journey = journey_of(player_id)
+    if journey is not None:
+        stops = [s["fighter"] for s in journey["stops"] if s["fighter"] != player_id]
+        return stops + [journey["boss"]]
     boss = BOSS if player_id != BOSS else BOSS_STANDIN
     others = [f.id for f in load_roster() if f.selectable and f.id not in (player_id, boss)]
     random.Random(seed).shuffle(others)
@@ -122,7 +153,7 @@ class ArcadeScene(Scene):
             name_color = shade(fdef.color, 60)
             font.draw(surface, fdef.name, (x, 210), name_color, align="center")
             font.draw(surface, fdef.stand_name or fdef.role, (x, 221), color, align="center")
-        arena = load_stage(stage_for_part(self.opponent.part)).name.upper()
+        arena = load_stage(arena_for(self.player_id, self.opponent)).name.upper()
         level = text.LEVEL_NAMES[self.level]
         font.draw(surface, f"{text.STAGE} : {arena}", (width // 2, 236), DIM, align="center")
         font.draw(surface, f"{text.DIFFICULTY} : {level}", (width // 2, 246), DIM, align="center")
@@ -163,7 +194,7 @@ class ArcadeFight(FightScene):
             ctx,
             rounds_to_win=ROUNDS_TO_WIN,
             fighter_ids=(arcade.player_id, opponent.id),
-            stage_id=stage_for_part(opponent.part),
+            stage_id=arena_for(arcade.player_id, opponent),
             bots=(False, True),
             cpu_level=arcade.level,
             entrance=True,
