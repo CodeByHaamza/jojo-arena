@@ -60,8 +60,26 @@ des corrections seules une patch.
   survolé ; en combat, ceux des deux persos à tour de rôle, round après round (réglage
   « Musique de combat » : thèmes ASBR, thèmes de l'anime ou musique de l'arène). Et une
   musique sous « To Be Continued ».
+- **Un écran Crédits**, dans le menu principal : qui a fait le jeu, à qui est JoJo (un fan
+  game non officiel, gratuit), ce que le jeu dessine et joue lui-même, et d'où vient chaque
+  son de ton pack de sons, avec ses ayants droit (le pack le dit dans son `credits.toml`).
+- **L'arcade suit le voyage vers Le Caire.** Avec un Stardust Crusader, les ennemis arrivent
+  dans l'ordre de l'histoire : Kakyoin, Polnareff, Hol Horse, N'Doul dans le désert, Anubis,
+  Mariah, Pet Shop puis Vanilla Ice au manoir, et DIO pour finir, sur le pont du Caire.
+- **Le coup de pied de sable de Polnareff** (All-Star Battle R) laisse du sable au sol : qui
+  s'y cache dans le vide de Cream y laisse une trace, et Polnareff le voit.
 
 ### Corrigé
+
+- **Les portraits d'Iggy et de Pet Shop** se reconnaissent : la grille de sélection et
+  l'arcade les montrent de profil, la tête entière (les oreilles et le museau, le capuchon
+  et le bec), sur un fond doré pour Iggy et bleu glace pour Pet Shop au lieu de noir.
+- **Le jeu prend bien moins de mémoire** : les menus ne chargent que les poses dont ils ont
+  besoin, et la musique du pack de sons est lue depuis le disque au lieu d'être chargée en
+  entier.
+- **Les noms des coups suivent les jeux** : l'ultime d'Esidisi devient « Réduit en
+  cendres ! » et sa HHA « Roi de la flamme folle : la grande roue », la HHA de Kars les
+  « Lames d'os éclatantes » ; dix-huit persos des parties 1 à 3 citent leurs sources.
 
 - **Vanilla Ice roue l'adversaire de coups de pied lui-même** dans « Sale bête ! », comme il
   l'a fait à Iggy, et non plus avec Cream.
