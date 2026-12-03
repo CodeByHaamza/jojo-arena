@@ -47,8 +47,11 @@ le 02/12/2026, à valider.
    - [ ] Les thèmes d'ASBR à identifier (le jeu ne les nomme pas), ceux de l'anime et
      Roundabout (fichiers du propriétaire), les intros de N'Doul par adversaire, les voix
      des cartes d'EoH ; des bruitages CC0 par défaut, dans le dépôt, avec leurs crédits.
-6. [ ] **Optimisation mesurée** : un test de budget (1000 pas de simulation), puis le
-   profilage d'un combat chargé.
+6. [x] **Optimisation mesurée** (03/12/2026) : sur les arènes les plus chargées, un pas de
+   simulation coûte 0,1 ms en moyenne (0,4 ms au pire), une image dessinée 1 ms (3 ms au
+   pire) et l'agrandissement ×4 vers une fenêtre 1080p 0,8 ms, pour 16,7 ms par image :
+   rien à optimiser. `tests/test_budget.py` garde dix fois cette marge. La mémoire, elle, a
+   été réduite le 02/12 (menus de 800 à 85 Mo, pack de sons lu depuis le disque).
 
 Questions ouvertes : le feu commun doit-il s'éteindre au dash ou ne jamais tuer, comme
 celui qu'Avdol avait à l'origine ? Une commande `/jojo` pour Yasuho et l'annonce des
