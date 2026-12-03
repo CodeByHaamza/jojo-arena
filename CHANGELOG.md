@@ -71,6 +71,9 @@ des corrections seules une patch.
 - **La pluie de N'Doul** (Eyes of Heaven) : après « Pas un pas de plus... », l'eau que Geb a
   projetée retombe en pluie autour de l'endroit. Qui s'y tient est entendu, même immobile :
   rester sans bouger ne suffit plus pour lui échapper.
+- **Geb craint le feu.** Parti loin de N'Doul, Geb est hors d'atteinte, sauf du feu : les
+  flammes d'Avdol, d'Esidisi ou de Stroheim qui le touchent l'évaporent en partie, blessent
+  N'Doul et le font revenir.
 
 ### Corrigé
 

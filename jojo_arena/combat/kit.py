@@ -523,6 +523,9 @@ class Kit:
     # Blind, it aims by ear: where the opponent was when it last made a sound (walking,
     # dashing, striking, struck). Standing still, or only guarding, fools it.
     hears: bool = False
+    # A status ("burn") whose blows and shots reach its Stand away under remote control
+    # and wound the user through it (a Stand of water, and fire).
+    stand_weak_to: str = ""
     # It learns: each blow it takes is remembered, and, free to move, it parries a blow it
     # has taken before; each new one makes it stronger (`learn_damage`) and faster
     # (`learn_speed`), up to `learn_max` blows remembered.
@@ -618,6 +621,7 @@ def parse_kit(data: dict, kit_id: str, source: str = "kit", hh_bar: float = 100.
         nature=data.get("nature", "human"),
         tags=frozenset(data.get("tags", ())),
         hears=data.get("hears", False),
+        stand_weak_to=data.get("stand_weak_to", ""),
         learns="learn" in data,
         learn_damage=data.get("learn", {}).get("damage", 0.0),
         learn_speed=data.get("learn", {}).get("speed", 0.0),

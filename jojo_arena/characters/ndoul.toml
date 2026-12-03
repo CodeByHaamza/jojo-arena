@@ -39,6 +39,11 @@ max_hp = 900
 walk_speed = 82  # blind: a slow walk, feeling the way with his cane
 strength = 1.1
 hears = true
+# Geb is water, and "particularly vulnerable to heat: Magician's Red's flames could partially
+# evaporate it, wounding N'Doul" (JoJo Wiki, "Geb", fr and pl, read on 03/12/2026; "Weak to
+# heat" in its English page). A fire that reaches Geb far away wounds him, and Geb comes
+# back.
+stand_weak_to = "burn"
 style = { type = "stance_toggle", off = "base", on = "geb", remote = "geb", remote_range = 380, remote_speed = 190 }
 
 # N'Doul and his cane --------------------------------------------------------------------

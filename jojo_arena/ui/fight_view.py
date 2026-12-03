@@ -839,6 +839,10 @@ class FightView:
                 words.add(sfx.BOOM, event.pos + Vec2(0, -30), "impact", 3, 60, 0.25, 2)
             elif kind == "dust":
                 fx.dust(event.pos, 10, 1.8, 3, (206, 178, 120), 22)
+            elif kind == "stand_struck":
+                # What the Stand away is weak to reached it: Geb's water boils away.
+                fx.dust(event.pos, 14, 2.2, 4, (226, 232, 240), 30)
+                words.add(sfx.SIZZLE, event.pos + Vec2(0, -20), "impact", 2, 40, 0.3, 1)
             elif kind == "rain":
                 # The water Geb threw up comes back down.
                 fx.dust(event.pos + Vec2(0, -16), 14, 2.0, 3, (150, 190, 222), 26)

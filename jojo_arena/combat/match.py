@@ -209,6 +209,7 @@ class Match:
         events += self._update_webs()
         events += self._resolve_melee()
         events += self._resolve_projectile_hits()
+        events += self._strike_remote_stands()
         if self.arena.hazards.roamers and self.time_stop is None:
             events += self._strike_roamers()
         events += self._apply_sunlight()
@@ -1140,6 +1141,60 @@ class Match:
         step = roamer.facing * min(defn.speed, gap.length())
         roamer.pos, _, _ = self.arena.constrain(roamer.pos + step, defn.body)
         return []
+
+    def _strike_remote_stands(self) -> list[Event]:
+        """A Stand away under remote control is out of reach - except to what it is weak
+        to (kit `stand_weak_to`, a status: "burn" for a Stand of water). A blow or a shot
+        that leaves that status and touches it wounds its user, who is struck where they
+        stand; and struck, the Stand snaps back."""
+        events: list[Event] = []
+        body = self.rules.remote_body
+        for defender in self.fighters:
+            weak = defender.kit.stand_weak_to
+            if not weak or not defender.remote or not defender.alive:
+                continue
+            spot = defender.remote_pos
+            attacker = self.opponent(defender)
+            hit: tuple[int, int, int, Vec2] | None = None  # damage, hitstun, hitstop, where
+            attack = attacker.attack
+            if attack is not None and attack.move.status == weak:
+                for center, radius in attacker.hitboxes():
+                    reach = radius + body
+                    if (center - spot).length_sq() <= reach * reach:
+                        attack.connected = True  # spent on the Stand
+                        move = attack.move
+                        hit = (move.damage, move.hitstun_f, move.hitstop_f, center.copy())
+                        break
+            for projectile in self.projectiles:
+                if hit is not None:
+                    break
+                defn = projectile.defn
+                if projectile.owner != attacker.index or not projectile.alive:
+                    continue
+                if defn.status != weak:
+                    continue
+                reach = projectile.radius + body
+                if (projectile.pos - spot).length_sq() <= reach * reach:
+                    projectile.alive = False
+                    hit = (defn.damage, defn.hitstun_f, defn.hitstop_f, projectile.pos.copy())
+            if hit is None:
+                continue
+            damage, hitstun_f, hitstop_f, where = hit
+            events.append(Event("stand_struck", where, defender.index, damage))
+            strike = Strike(
+                damage=damage,
+                hitstun_f=hitstun_f,
+                blockstun_f=0,
+                knockback=Vec2(),
+                wall_bounce=False,
+                hitstop_f=hitstop_f,
+                source=defender.pos.copy(),
+                where=defender.pos.copy(),
+                unblockable=True,  # far from him: no guard reaches it
+            )
+            _, strike_events = self._strike(attacker, defender, strike)
+            events += strike_events
+        return events
 
     def _strike_roamers(self) -> list[Event]:
         """The fighters' blows and shots land on a roamer in their way."""
