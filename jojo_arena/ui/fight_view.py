@@ -839,6 +839,9 @@ class FightView:
                 words.add(sfx.BOOM, event.pos + Vec2(0, -30), "impact", 3, 60, 0.25, 2)
             elif kind == "dust":
                 fx.dust(event.pos, 10, 1.8, 3, (206, 178, 120), 22)
+            elif kind == "rain":
+                # The water Geb threw up comes back down.
+                fx.dust(event.pos + Vec2(0, -16), 14, 2.0, 3, (150, 190, 222), 26)
             elif kind == "lurker_warn":
                 # Heard: the floor where they stood starts to churn.
                 words.add(sfx.MENACE * 3, pos + Vec2(0, -26), "menace", 2, 34, 0.3, 1)
@@ -1199,6 +1202,11 @@ class FightView:
                     if radius < 140:
                         pygame.draw.circle(surface, aura, center.as_ints(), radius, 2)
         self.renderer.draw_lights(surface, self.tick)
+        for i, dust in enumerate(match.dusts):
+            if dust.defn.look == "rain":
+                fade = dust.life / max(1, dust.defn.lifetime_f)
+                seed = i * 17 + dust.owner
+                vfx.draw_rain(surface, dust.pos, dust.defn.radius, fade, self.tick, seed)
         draw_weather = getattr(self.renderer, "draw_weather", None)
         if draw_weather is not None:
             draw_weather(surface, match, match.tick)
@@ -1514,7 +1522,11 @@ class FightView:
                 vfx.draw_drop_shadow(surface, obstacle.fall_at, collapse.radius, warning)
         for i, dust in enumerate(match.dusts):
             fade = dust.life / max(1, dust.defn.lifetime_f)
-            vfx.draw_dust(surface, dust.pos, dust.defn.radius, fade, i * 17 + dust.owner)
+            seed = i * 17 + dust.owner
+            if dust.defn.look == "rain":
+                vfx.draw_rain_floor(surface, dust.pos, dust.defn.radius, fade, self.tick, seed)
+            else:
+                vfx.draw_dust(surface, dust.pos, dust.defn.radius, fade, seed)
         for lurker in hazards.lurkers:
             if lurker.target is not None:
                 vfx.draw_churning(surface, lurker.target, lurker.warning, self.tick)

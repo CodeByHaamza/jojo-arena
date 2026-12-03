@@ -68,6 +68,9 @@ des corrections seules une patch.
   Mariah, Pet Shop puis Vanilla Ice au manoir, et DIO pour finir, sur le pont du Caire.
 - **Le coup de pied de sable de Polnareff** (All-Star Battle R) laisse du sable au sol : qui
   s'y cache dans le vide de Cream y laisse une trace, et Polnareff le voit.
+- **La pluie de N'Doul** (Eyes of Heaven) : après « Pas un pas de plus... », l'eau que Geb a
+  projetée retombe en pluie autour de l'endroit. Qui s'y tient est entendu, même immobile :
+  rester sans bouger ne suffit plus pour lui échapper.
 
 ### Corrigé
 

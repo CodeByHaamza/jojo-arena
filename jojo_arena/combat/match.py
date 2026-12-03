@@ -979,7 +979,8 @@ class Match:
     def _update_dust(self) -> list[Event]:
         """A blow scatters its dust on its first active frame; dust lies there a while,
         and whoever hides from sight inside it is seen while they are in it, and a moment
-        after (the trail in the sand Polnareff follows)."""
+        after (the trail in the sand Polnareff follows). Rain that gives bodies away is
+        heard falling on whoever stands in it (N'Doul's rain)."""
         events: list[Event] = []
         for fighter in self.fighters:
             attack = fighter.attack
@@ -987,20 +988,26 @@ class Match:
                 continue
             attack.dusted = True
             defn = attack.move.dust
-            spot, _, _ = self.arena.constrain(
-                fighter.pos + fighter.facing * defn.distance, defn.radius * 0.5
+            where = (
+                attack.target
+                if attack.move.at_target
+                else fighter.pos + fighter.facing * defn.distance
             )
+            spot, _, _ = self.arena.constrain(where, defn.radius * 0.5)
             self.dusts.append(Dust(fighter.index, spot, defn, defn.lifetime_f))
-            events.append(Event("dust", spot.copy(), fighter.index, defn.radius))
+            kind = "rain" if defn.look == "rain" else "dust"
+            events.append(Event(kind, spot.copy(), fighter.index, defn.radius))
         if self.time_stop is not None:
             return events
         for dust in self.dusts:
             dust.life -= 1
             other = self.fighters[1 - dust.owner]
-            if other.attack is None or not other.attack.move.vanish:
-                continue  # only someone hiding leaves a trail worth reading
             if (other.pos - dust.pos).length() > dust.defn.radius:
                 continue
+            if dust.defn.heard:
+                self.heard[other.index] = other.pos.copy()  # the rain on them
+            if other.attack is None or not other.attack.move.vanish:
+                continue  # only someone hiding leaves a trail worth reading
             if other.revealed_f <= 0:
                 events.append(Event("revealed", other.pos.copy(), other.index))
             other.revealed_f = max(other.revealed_f, dust.defn.reveal_f)
