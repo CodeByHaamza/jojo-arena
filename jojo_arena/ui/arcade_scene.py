@@ -22,7 +22,7 @@ from jojo_arena.ui.icons import draw_icon
 from jojo_arena.ui.labels import menu_key
 from jojo_arena.ui.loadout import Loadout
 from jojo_arena.ui.menu import MenuItem
-from jojo_arena.ui.portraits import FighterLook
+from jojo_arena.ui.portraits import FighterLook, cell_ground
 from jojo_arena.ui.widgets import DIM, FAINT, GOLD, P1_COLOR, P2_COLOR, WHITE, draw_hints
 
 LADDER_LENGTH = 6
@@ -166,7 +166,7 @@ class ArcadeScene(Scene):
         x = surface.get_width() // 2 - (count * CELL + (count - 1) * gap) // 2
         for i, (fdef, look) in enumerate(zip(self.opponents, self.opponent_looks, strict=True)):
             rect = pygame.Rect(x, 48, CELL, CELL)
-            surface.fill(shade(fdef.color, -90), rect)
+            surface.fill(cell_ground(fdef), rect)
             face = pygame.transform.scale_by(look.face(15), 2)
             surface.blit(face, face.get_rect(midbottom=(rect.centerx, rect.bottom)))
             part = self.parts.get(fdef.part)

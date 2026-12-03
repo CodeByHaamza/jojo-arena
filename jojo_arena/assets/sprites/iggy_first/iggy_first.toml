@@ -5,6 +5,7 @@ anchor = [32, 60]
 chest = 12
 height = 26
 directions = ["down", "up", "right"]
+face = { view = "right", at = [43, 36] }
 
 [costume]
 label = "Première apparition"

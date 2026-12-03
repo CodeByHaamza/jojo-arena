@@ -146,6 +146,9 @@ class SpriteSet:
     anchor: tuple[int, int] = (24, 44)
     chest: int = 16  # pixels above the feet where hits and effects should appear
     height: int = 38  # pixels above the feet to the top of the head
+    # Where a portrait is cut: (view, x, y) of the head's centre in a cell. None: the front
+    # view, just under the top of the head (a body known by its face).
+    face: tuple[str, int, int] | None = None
     poses: dict[str, PoseInfo] = NO_POSES  # in the order of the look file; read only
     colors: dict[str, ColorInfo] = NO_COLORS  # the first one is the sheet as it is drawn
     costume: tuple[str, str, str] = ("", "", "")  # its name in both languages, its source
@@ -164,6 +167,9 @@ class SheetSprites(SpriteSet):
         self.chest = spec_data.get("chest", SpriteSet.chest)
         self.height = spec_data.get("height", SpriteSet.height)
         self.directions = list(spec_data["directions"])
+        face = spec_data.get("face")
+        if face and face.get("view") in self.directions:
+            self.face = (face["view"], int(face["at"][0]), int(face["at"][1]))
         self.poses = {
             pose_id: PoseInfo(
                 pose_id,

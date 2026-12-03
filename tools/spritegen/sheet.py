@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pygame
 
-from .beast import beast_heights, beast_parts
+from .beast import beast_face, beast_heights, beast_parts
 from .body import body_parts
 from .look import NAMED, Look
 from .parts import PART_TYPES
@@ -130,6 +130,9 @@ def build_sheet(look: Look) -> tuple[pygame.Surface, str]:
         f"height = {height}",
         'directions = ["down", "up", "right"]',
     ]
+    if look.body_plan != "human":
+        view, fx, fy = beast_face(look.body_plan, cell)
+        lines.append(f'face = {{ view = "{view}", at = [{fx}, {fy}] }}')
     if look.costume is not None:
         lines += ["", "[costume]"]
         lines += [f"{key} = {_text(getattr(look.costume, key))}" for key in NAMED]

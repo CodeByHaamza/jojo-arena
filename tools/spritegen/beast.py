@@ -51,6 +51,21 @@ def beast_heights(plan: str) -> tuple[int, int]:
     return 12, 26
 
 
+def beast_face(plan: str, cell: int) -> tuple[str, int, int]:
+    """Where a portrait of it is cut: (view, x, y) of the centre of its head in a cell.
+
+    A human is known by its face, seen from the front; a beast by its profile - the dog's
+    tall ears and muzzle, the bird's crest and hooked beak - so its portrait is the head
+    of the profile at rest (where _dog and _bird put it), shifted to frame the ears or the
+    crest above it and the muzzle or the beak in front."""
+    cx, feet = cell / 2, feet_line(cell)
+    if plan == "bird":
+        head = (cx + 4 + 3, feet - 18 - 6)  # chest_x + 3, body_y - 6
+        return "right", round(head[0]), round(head[1] - 3)  # the hood's feathers above
+    head = (cx + 6 + 4, feet - 8 - 4 - 7)  # chest_x + 4, body_y - 7
+    return "right", round(head[0] + 1), round(head[1] - 3)  # the ears above, muzzle ahead
+
+
 # A dog ------------------------------------------------------------------------------------
 
 

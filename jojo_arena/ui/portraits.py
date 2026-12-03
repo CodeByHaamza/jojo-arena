@@ -8,7 +8,7 @@ import pygame
 
 from jojo_arena.characters import FighterDef
 from jojo_arena.engine.effects import blit_glow, blit_shadow, radial_glow
-from jojo_arena.engine.sprites import frame_index
+from jojo_arena.engine.sprites import frame_index, shade
 from jojo_arena.ui.fight_view import STAND_ALPHA, FighterView
 from jojo_arena.ui.loadout import Loadout
 
@@ -32,6 +32,19 @@ def stand_feet(
     ahead, aside = offset
     forward = -1 if flip else 1
     return x + forward * ahead * scale, y + (aside * 0.5 - STAND_RISE) * scale
+
+
+CELL_DARKEN = 90  # a face's cell is the fighter's colour this much darker
+
+
+def cell_ground(fighter_def: FighterDef) -> tuple[int, int, int]:
+    """The ground of a fighter's face in a grid: its colour, darkened. A fighter whose
+    colour is so dark it would turn black (Iggy, Pet Shop) has its aura instead: on black,
+    a black outline - a black dog - would vanish."""
+    ground = shade(fighter_def.color, -CELL_DARKEN)
+    if sum(ground) < 40:
+        ground = shade(fighter_def.aura, -CELL_DARKEN)
+    return ground
 
 
 class FighterLook:
@@ -98,11 +111,19 @@ class FighterLook:
         self._blit(surface, self.sprites, image, (x, y), scale, flip)
 
     def face(self, size: int = 15) -> pygame.Surface:
-        """Head close-up for the character grid (front view, first idle frame)."""
-        if self._face is None:
-            image = self._frame(self.sprites, 0, "down", False)
-            ax, ay = self.sprites.anchor
-            top = max(0, ay - self.height - 1)
-            rect = pygame.Rect(ax - size // 2, top, size, size).clip(image.get_rect())
-            self._face = image.subsurface(rect).copy()
+        """Head close-up for the character grid, from the first idle frame: the front view
+        under the top of the head, or where the sheet says its head is best seen (a dog or
+        a bird in profile)."""
+        if self._face is None or self._face.get_width() != size:
+            spot = getattr(self.sprites, "face", None)
+            if spot is not None:
+                view, x, y = spot
+                image = self._frame(self.sprites, 0, view, False)
+                rect = pygame.Rect(x - size // 2, y - size // 2, size, size)
+            else:
+                image = self._frame(self.sprites, 0, "down", False)
+                ax, ay = self.sprites.anchor
+                top = max(0, ay - self.height - 1)
+                rect = pygame.Rect(ax - size // 2, top, size, size)
+            self._face = image.subsurface(rect.clip(image.get_rect())).copy()
         return self._face

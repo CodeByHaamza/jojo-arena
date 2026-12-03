@@ -5,6 +5,7 @@ anchor = [32, 60]
 chest = 26
 height = 40
 directions = ["down", "up", "right"]
+face = { view = "right", at = [39, 31] }
 
 [costume]
 label = "Pet Shop"
