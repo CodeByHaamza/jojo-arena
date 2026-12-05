@@ -2,6 +2,20 @@
 # life (1150), short-range Hamon. Sunlight Yellow Overdrive (his ultimate), a flurry of Hamon
 # thrusts with his sword Luck & Pluck, and a barrage of fists that clashes with ORA ORA. Frames (_f) are at 60 per second; speeds and knockback in px per second.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Jonathan Joestar" (https://jojowiki.com/Jonathan_Joestar): Ripple attacks named on the page:
+#   Overdrive, Zoom Punch, Sendo Ripple Overdrive, Scarlet Overdrive, Turquoise Blue
+#   Overdrive, Overdrive Barrage, Metal Silver Overdrive, Sunlight Yellow Overdrive.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Jonathan_Joestar): 1000 HP, Ripple
+#   Breathing; skills Sendo Overdrive (a low wave along the ground), Overdrive Barrage,
+#   Scarlet Overdrive, The Sword of Luck and Pluck; Zoom Punch and Tackle as command moves;
+#   HHA "Who'll be the last one standing?!" (a flaming dive into a Scarlet Overdrive); GHA
+#   "Sunlight Yellow Overdrive"; throw "I will protect my father!".
+# - Ours, and why: the GHA is ASBR's. The HHA is the sword (ASBR's skill "The Sword of
+#   Luck and Pluck") rather than ASBR's flaming dive: the sword is his, from Bruford, and
+#   reads at a glance from above. "Passing Ripple" is the frog lesson (the Ripple goes
+#   through what it strikes), shown by Zeppeli in the manga.
+#
 # Style key held: Hamon breathing (the gauge fills, he stands still). Moves with a
 # hamon_cost spend it when there is enough, and strike harder; without, they stay plain.
 # Hamon burns vampires and Pillar Men: double damage.

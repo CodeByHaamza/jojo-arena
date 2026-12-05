@@ -44,6 +44,8 @@ TAR_SHEEN = (92, 84, 116)
 MAGNET = (176, 96, 236)  # a body made a magnet: purple ripples round its feet
 OUTLET, OUTLET_RIM = (232, 226, 186), (86, 128, 70)  # Bastet: a cream plate, a green rim
 WATER = (86, 120, 156)  # a puddle of water on the floor
+SAND = (206, 178, 120)  # sand thrown on the floor
+SAND_DARK = (150, 124, 82)
 WATER_SHEEN = (176, 206, 230)
 BANDAGE = (206, 194, 168)  # Hanged Man's wrappings
 
@@ -705,6 +707,18 @@ def draw_water_stand(surface: pygame.Surface, spot: Vec2, tick: int) -> None:
     hand = points[-1]
     for dx in (-2, 0, 2):  # the claws
         pygame.draw.line(surface, WATER_SHEEN, _ints(hand), _ints(hand + Vec2(dx, -3)), 1)
+
+
+def draw_dust(surface: pygame.Surface, center: Vec2, radius: float, fade: float, seed: int):
+    """Sand scattered on the floor: grains thrown in a ragged patch, thinning as it ages."""
+    rng = random.Random(seed)
+    count = round(46 * max(0.15, fade))
+    for _ in range(count):
+        angle = rng.uniform(0, math.tau)
+        dist = radius * math.sqrt(rng.random())
+        x = round(center.x + math.cos(angle) * dist)
+        y = round(center.y + math.sin(angle) * dist * 0.55)
+        surface.set_at((x, y), SAND if rng.random() < 0.7 else SAND_DARK)
 
 
 def draw_churning(surface: pygame.Surface, spot: Vec2, warning: float, tick: int) -> None:

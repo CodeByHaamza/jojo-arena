@@ -229,6 +229,18 @@ jamais une erreur : le jeu garde son propre son.
 Le pack reste **chez toi** : il ne fait partie ni du dépôt ni du `.exe`, et un test vérifie
 qu'aucun fichier son n'entre dans le jeu.
 
+**Les droits et les sources.** Les fichiers de ton pack appartiennent à leurs ayants droit
+(les éditeurs des jeux, les studios de l'anime, les musiciens). Dis d'où ils viennent dans
+`credits.toml`, à la racine du pack : l'écran **Crédits** du jeu l'affiche. Un groupe de
+fichiers par entrée :
+
+```toml
+[[sources]]
+what = "Les voix des persos"            # et what_en
+source = "All-Star Battle R, ma copie"  # et source_en : d'où viennent les fichiers
+rights = "Bandai Namco, CyberConnect2"  # et rights_en : à qui ils appartiennent
+```
+
 ## Créer ou modifier l'apparence d'un perso
 
 Les sprites sont **générés à partir d'une fiche de données**, sans dessin à la main.

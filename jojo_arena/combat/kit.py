@@ -133,6 +133,26 @@ class TrapDef:
 
 
 @dataclass(frozen=True)
+class DustDef:
+    """Dust scattered on the floor by a blow: it lies there a while, and whoever is
+    hidden from sight (`vanish`) and passes through it leaves a trail that shows them."""
+
+    distance: float  # scattered this far in front of the user
+    radius: float
+    lifetime_f: int
+    reveal_f: int  # a hidden body found in it stays seen this long after it leaves
+
+    @classmethod
+    def from_data(cls, data: dict) -> DustDef:
+        return cls(
+            distance=data.get("distance", 20),
+            radius=data["radius"],
+            lifetime_f=seconds_to_frames(data["lifetime_s"]),
+            reveal_f=seconds_to_frames(data.get("reveal_s", 0.3)),
+        )
+
+
+@dataclass(frozen=True)
 class WebDef:
     """Threads stretched over the whole arena: touching one fires at the toucher."""
 
@@ -219,6 +239,7 @@ class MoveDef:
     time_stop_f: int = 0  # stops time for this long...
     time_stop_at: str = "active"  # ...from the first "active" frame, or from the "start"
     trap: TrapDef | None = None
+    dust: DustDef | None = None  # scattered on the floor when it strikes
     disarm_f: int = 0  # the Stand's own moves are unavailable this long afterwards
     buff: str = ""  # name of a buff (kit [buffs]) started by this move
     boosted: str = ""  # with a charge (buff with `charge`) on, this move comes out instead
@@ -333,6 +354,7 @@ class MoveDef:
             time_stop_f=seconds_to_frames(data.get("time_stop_s", 0)),
             time_stop_at=data.get("time_stop_at", "active"),
             trap=TrapDef.from_data(trap) if trap else None,
+            dust=DustDef.from_data(data["dust"]) if "dust" in data else None,
             disarm_f=seconds_to_frames(data.get("disarm_s", 0)),
             buff=data.get("buff", ""),
             boosted=data.get("boosted", ""),

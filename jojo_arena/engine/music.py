@@ -116,12 +116,15 @@ def render(track: Track, seed: int = 1) -> array:
 
 @dataclass
 class MusicPlayer:
-    """Keeps one track looping; renders tracks in the background."""
+    """Keeps one track looping; renders tracks in the background. A track read from a
+    folder (a player's sound pack) is streamed from its file, never decoded whole: a
+    four-minute theme would weigh some forty megabytes in memory, and a pack has dozens."""
 
     tracks: dict[str, Track]
     volume: float = 0.5
     _sounds: dict[str, pygame.mixer.Sound] = field(default_factory=dict)
-    _files: dict[str, pygame.mixer.Sound] = field(default_factory=dict)  # from a folder
+    _files: dict[str, Path] = field(default_factory=dict)  # from a folder, streamed
+    _streaming: bool = False  # the track playing is a file (pygame.mixer.music)
     _wanted: str | None = None
     _playing: str | None = None
     _channel: pygame.mixer.Channel | None = None
@@ -154,22 +157,19 @@ class MusicPlayer:
                 self._sounds[name] = sound
 
     def load_folder(self, folder: Path) -> list[str]:
-        """Read every music file of `folder`: each one is the track of its file name, in
-        place of the rendered one if there is one. Returns the names read, sorted."""
+        """Note every music file of `folder`: each one is the track of its file name, in
+        place of the rendered one if there is one. Returns the names, sorted. The files
+        are only opened when played (a broken one is dropped then)."""
         if self._channel is None or not folder.is_dir():
             return []
-        loaded = []
+        found = []
         for path in sorted(folder.iterdir()):
             if path.suffix.lower() not in SOUND_FILES or not path.is_file():
                 continue
-            try:
-                sound = pygame.mixer.Sound(str(path))
-            except pygame.error:
-                continue
             with self._lock:
-                self._files[path.stem] = sound
-            loaded.append(path.stem)
-        return loaded
+                self._files[path.stem] = path
+            found.append(path.stem)
+        return found
 
     def has(self, name: str) -> bool:
         return name in self.tracks or name in self._files
@@ -178,20 +178,49 @@ class MusicPlayer:
         """Ask for a track (None: silence); it starts as soon as it is rendered."""
         self._wanted = name
 
+    def _stop(self) -> None:
+        if self._streaming:
+            pygame.mixer.music.fadeout(400)
+            self._streaming = False
+        elif self._channel is not None:
+            self._channel.fadeout(400)
+
     def tick(self) -> None:
         """Once per frame: switch to the wanted track when it is ready."""
-        if self._channel is None or self._wanted == self._playing:
-            if self._channel is not None:
+        if self._channel is None:
+            return
+        if self._wanted == self._playing:
+            if self._streaming:
+                pygame.mixer.music.set_volume(self.volume)
+            else:
                 self._channel.set_volume(self.volume)
             return
         if self._wanted is None:
-            self._channel.fadeout(400)
+            self._stop()
             self._playing = None
             return
         with self._lock:
-            sound = self._files.get(self._wanted) or self._sounds.get(self._wanted)
+            path = self._files.get(self._wanted)
+            sound = None if path is not None else self._sounds.get(self._wanted)
+        if path is not None:
+            try:
+                pygame.mixer.music.load(str(path))
+            except pygame.error:
+                with self._lock:
+                    del self._files[self._wanted]  # not music after all: the game's own
+                return
+            if not self._streaming:
+                self._channel.fadeout(400)
+            pygame.mixer.music.set_volume(self.volume)
+            pygame.mixer.music.play(loops=-1, fade_ms=600)
+            self._streaming = True
+            self._playing = self._wanted
+            return
         if sound is None:
             return  # still rendering
+        if self._streaming:
+            pygame.mixer.music.fadeout(400)
+            self._streaming = False
         self._channel.set_volume(self.volume)
         self._channel.play(sound, loops=-1, fade_ms=600)
         self._playing = self._wanted

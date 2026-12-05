@@ -2,6 +2,19 @@
 # "Homme du Pilier - Lames de lumière": the longest reach of the cast, blades that come
 # out of his arms and legs and bounce off the walls. Frames (_f) are at 60 per second.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Kars" (https://jojowiki.com/Kars): Light Blades (Kisai Katto, "brilliant bone blades"), Light
+#   Body; as the Ultimate Thing, his own Ripple and every animal's body.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Kars): 850 HP, Light Mode; skills
+#   "Cruel and beautiful violence!", "Behold, frozen brilliance!" (a reaching multi-slash),
+#   "Shatter against the wall!", "Victory is everything!"; as the Ultimate Thing "The power
+#   of supreme genes!", "Feast your eyes on my Ripple!", "This cannot be!" (a tentacle that
+#   pulls); HHA "Brilliant Bone Blades"; GHA "Kars, the Ultimate Thing, is born!" (the
+#   transformation, which is his Power Up awakening here).
+# - Ours, and why: the HHA and the multi-slash take ASBR's names (renamed on 02/12/2026).
+#   The GHA "Deluge of Light" is our own name for a sheet of light blades: ASBR's GHA is
+#   the transformation, which the awakening already is (asked of the owner).
+#
 # Nature "pillar_man": the Ripple burns him double, and so does the sun - which is
 # exactly what he spent a hundred thousand years trying to be free of.
 # Style key: Light Mode. The blades come out, every blow gains reach, and his walk
@@ -200,11 +213,11 @@ wall_bounce = true
 cancel_on_hit = ["special"]
 anim = "heavy"
 
-# Brilliant Bone Blades: the whole arm sweeps in one movement.
+# ASBR's "Behold, frozen brilliance!": the whole arm sweeps in one movement.
 [stances.light.moves.heavy]
 shout = "KISAI KATTO !"
-label = "LAMES ÉCLATANTES"
-label_en = "BRILLIANT BONE BLADES"
+label = "CONTEMPLE CET ÉCLAT FIGÉ !"
+label_en = "BEHOLD, FROZEN BRILLIANCE!"
 info = "Huit tranches en un seul mouvement du bras ; la dernière envoie au mur"
 info_en = "Eight cuts in one movement of the arm; the last one hits the wall"
 shape = "line"
@@ -503,8 +516,8 @@ homing_deg_s = 120
 
 [moves.hha]
 shout = "KISAI KATTO !"
-label = "ORAGE DE LAMES"
-label_en = "BLADE STORM"
+label = "LAMES D'OS ÉCLATANTES"
+label_en = "BRILLIANT BONE BLADES"
 info = "Toutes les lames à la fois, sur toute la portée ; invincible au démarrage"
 info_en = "Every blade at once, over the whole reach; invincible on startup"
 shape = "line"

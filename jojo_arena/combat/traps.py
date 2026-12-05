@@ -4,8 +4,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from jojo_arena.combat.kit import TrapDef, WebDef
+from jojo_arena.combat.kit import DustDef, TrapDef, WebDef
 from jojo_arena.engine.geometry import Rect, Vec2
+
+
+@dataclass
+class Dust:
+    """Dust lying on the floor (see kit.DustDef)."""
+
+    owner: int
+    pos: Vec2
+    defn: DustDef
+    life: int
 
 
 @dataclass

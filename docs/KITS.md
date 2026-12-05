@@ -82,6 +82,7 @@ Traductions : `label_en`, `info_en` et `shout_en` donnent le texte anglais (de m
 | `steer` | Avec `lunge` : pendant le démarrage et les images actives, l'élan va où le joueur pousse (la direction tenue), et tourne avec lui (le vide de Cream) |
 | `vanish` | Pendant le démarrage et les images actives, le perso a disparu : ni dessiné (un frémissement au sol, tout au plus) ni touchable. Il réapparaît pour la récupération, et là on peut le frapper |
 | `reveal_s` | Utilisé, le coup trouve un adversaire caché (`vanish`) : pendant ce temps, on le voit et on peut le frapper (le Flaming Detector d'Avdol, la divination d'Hermit Purple) |
+| `dust` | Le coup répand de la poussière au sol (`distance`, `radius`, `lifetime_s`) : un adversaire caché (`vanish`) qui la traverse y laisse sa trace, on le voit et on peut le frapper (`reveal_s` après en être sorti). Le coup de pied de sable de Polnareff |
 | `erase` | Avec `lunge` : ce qui est solide sur son passage est détruit au lieu de l'arrêter (caisses, piliers, rideaux) |
 | `leap_to` | Vers l'adversaire (`target`, s'arrête à côté de lui) ou vers le point visé (`cursor` : souris, sinon stick droit, sinon direction tenue) |
 | `leap_height` | Hauteur du saut à l'écran (0 = glisse au sol, comme un grappin) |

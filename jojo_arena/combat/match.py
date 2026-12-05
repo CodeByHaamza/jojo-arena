@@ -19,7 +19,7 @@ from jojo_arena.combat.fighter import SUPER_MOVES, Attack, Fighter, State
 from jojo_arena.combat.kit import ATTACK_SLOTS, Kit, MoveDef, ProjectileDef
 from jojo_arena.combat.projectile import GOLDEN_ANGLE, Projectile
 from jojo_arena.combat.rules import Rules, per_frame
-from jojo_arena.combat.traps import Trap, Web, web_layout
+from jojo_arena.combat.traps import Dust, Trap, Web, web_layout
 from jojo_arena.engine.actions import InputFrame
 from jojo_arena.engine.geometry import Rect, Vec2, circles_overlap
 
@@ -75,6 +75,7 @@ class Match:
             fighter.foe_tags = self.fighters[1 - fighter.index].kit.tags
         self.projectiles: list[Projectile] = []
         self.traps: list[Trap] = []
+        self.dusts: list[Dust] = []  # dust scattered on the floor
         self.webs: list[Web] = []
         self._last_prop_pos: dict[int, Vec2] = {}
         # Training can stretch or shorten stopped time; a real fight leaves it at 1.
@@ -170,6 +171,7 @@ class Match:
                     self.hitstop = max(self.hitstop, self.rules.flash_cancel_freeze_f)
                 events.append(event)
         events += self._trigger_time_stops()
+        events += self._update_dust()
         for fighter in self.fighters:
             attack = fighter.attack
             if attack is not None and attack.move.reveal_f and not attack.revealed:
@@ -972,6 +974,37 @@ class Match:
             events += self._update_roamer(roamer)
         for lurker in hazards.lurkers:
             events += self._update_lurker(lurker)
+        return events
+
+    def _update_dust(self) -> list[Event]:
+        """A blow scatters its dust on its first active frame; dust lies there a while,
+        and whoever hides from sight inside it is seen while they are in it, and a moment
+        after (the trail in the sand Polnareff follows)."""
+        events: list[Event] = []
+        for fighter in self.fighters:
+            attack = fighter.attack
+            if attack is None or attack.move.dust is None or attack.dusted or not attack.active:
+                continue
+            attack.dusted = True
+            defn = attack.move.dust
+            spot, _, _ = self.arena.constrain(
+                fighter.pos + fighter.facing * defn.distance, defn.radius * 0.5
+            )
+            self.dusts.append(Dust(fighter.index, spot, defn, defn.lifetime_f))
+            events.append(Event("dust", spot.copy(), fighter.index, defn.radius))
+        if self.time_stop is not None:
+            return events
+        for dust in self.dusts:
+            dust.life -= 1
+            other = self.fighters[1 - dust.owner]
+            if other.attack is None or not other.attack.move.vanish:
+                continue  # only someone hiding leaves a trail worth reading
+            if (other.pos - dust.pos).length() > dust.defn.radius:
+                continue
+            if other.revealed_f <= 0:
+                events.append(Event("revealed", other.pos.copy(), other.index))
+            other.revealed_f = max(other.revealed_f, dust.defn.reveal_f)
+        self.dusts = [d for d in self.dusts if d.life > 0]
         return events
 
     def _update_collapses(self) -> list[Event]:

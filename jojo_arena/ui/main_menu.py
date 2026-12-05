@@ -38,12 +38,13 @@ ENTRIES = (
     ("online", "MENU_ONLINE", "DESC_ONLINE", False),
     ("glossary", "MENU_GLOSSARY", "DESC_GLOSSARY", True),
     ("options", "MENU_OPTIONS", "DESC_OPTIONS", True),
+    ("credits", "MENU_CREDITS", "DESC_CREDITS", True),
     ("quit", "QUIT", "DESC_QUIT", True),
 )
 SHOWCASE_F = 300  # each fighter stays in the showcase this long
 SLIDE_F = 14
 TOAST_F = 90
-MENU_BOX = pygame.Rect(14, 58, 196, len(ENTRIES) * 16 + 10)
+MENU_BOX = pygame.Rect(14, 56, 196, len(ENTRIES) * 14 + 10)
 
 
 class MainMenuScene(Scene):
@@ -100,6 +101,10 @@ class MainMenuScene(Scene):
             from jojo_arena.ui.options_scene import OptionsScene
 
             self.ctx.scenes.switch(OptionsScene(self.ctx))
+        elif key == "credits":
+            from jojo_arena.ui.credits_scene import CreditsScene
+
+            self.ctx.scenes.switch(CreditsScene(self.ctx))
         elif key == "quit":
             self.ctx.scenes.quit()
 
@@ -110,7 +115,7 @@ class MainMenuScene(Scene):
         font.draw(surface, text.DISCLAIMER, (16, 42), FAINT)
 
         draw_box(surface, MENU_BOX)
-        self.menu.draw(surface, MENU_BOX.x + 14, MENU_BOX.y + 8, spacing=16, align="left")
+        self.menu.draw(surface, MENU_BOX.x + 14, MENU_BOX.y + 7, spacing=14, align="left")
         desc_box = draw_box(surface, (MENU_BOX.x, MENU_BOX.bottom + 6, MENU_BOX.width, 34))
         item = self.menu.selected
         color = WHITE if item.enabled else DIM

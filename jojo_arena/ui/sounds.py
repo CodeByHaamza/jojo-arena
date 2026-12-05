@@ -379,6 +379,7 @@ EVENT_SOUNDS: dict[str, Callable[[Event], str]] = {
     "hazard_drop": lambda e: "boom",
     "hazard_spikes": lambda e: "blade",
     "lurker_warn": lambda e: "splat",
+    "dust": lambda e: "whoosh",
     "crumble": lambda e: "chain",
     "collapse": lambda e: "boom",
     "lurker_strike": lambda e: "blade",

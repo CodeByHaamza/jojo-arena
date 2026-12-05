@@ -3,6 +3,18 @@
 # eye beams to keep them away. Ultimate: Absorption, a grab that drains a big share of
 # life. Frames (_f) are at 60 per second; speeds and knockback in px per second.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Dio Brando" (https://jojowiki.com/Dio_Brando): vampiric abilities on the page include
+#   Superhuman Strength, Blood Sucking, Regeneration, Vaporization Freezing Technique, Space
+#   Ripper Stingy Eyes, Flesh Buds.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Dio_Brando): 900 HP, Vampirism;
+#   skills Vaporizing Freeze, "Frozen in your tracks!" (a counter that freezes), "KUA!",
+#   "How feeble!" (a grab that drains blood), "USELESS, USELESS, USELESS!", "I'll suck you
+#   dry!"; HHA "Space Ripper Stingy Eyes!" (a beam across the whole stage); GHA "I'll give
+#   them all a good show!" (freeze, a barrage, the frozen body shattered).
+# - Ours, and why: the HHA is ASBR's. The GHA is Absorption (the fingers drinking a body,
+#   ASBR's "How feeble!" grab made an ultimate), the vampire's power the manga shows most.
+#
 # Style key: Vaporization Freezing on or off. It needs some blood, burns it while it
 # lasts, and ends when the blood runs dry. Blood fills by draining; untouched, Dio heals
 # on it. Hamon burns him (double damage, no healing for a while); so does the sun.

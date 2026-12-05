@@ -5,6 +5,7 @@ anchor = [32, 60]
 chest = 12
 height = 26
 directions = ["down", "up", "right"]
+face = { view = "right", at = [43, 36] }
 
 [recolor]
 sand = [[106, 106, 116], [168, 168, 180], [208, 208, 216], [240, 240, 246]]

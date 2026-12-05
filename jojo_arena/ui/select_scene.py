@@ -24,7 +24,7 @@ from jojo_arena.ui.labels import menu_key
 from jojo_arena.ui.loadout import Loadout, distinct, random_outfit, resolve_loadout
 from jojo_arena.ui.movelist import MoveListPanel
 from jojo_arena.ui.music import fighter_theme
-from jojo_arena.ui.portraits import FighterLook
+from jojo_arena.ui.portraits import FighterLook, cell_ground
 from jojo_arena.ui.widgets import (
     DIM,
     FAINT,
@@ -455,7 +455,7 @@ class CharacterSelectScene(Scene):
             if cell < len(grid):
                 index = grid[cell]
                 fdef = self.roster[index]
-                surface.fill(shade(fdef.color, -90), rect)
+                surface.fill(cell_ground(fdef), rect)
                 face = pygame.transform.scale_by(self.looks[index].face(FACE), 2)
                 surface.blit(face, face.get_rect(midbottom=(rect.centerx, rect.bottom)))
                 surface.fill(fdef.color, (rect.x, rect.bottom - 2, rect.width, 2))
