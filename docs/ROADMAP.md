@@ -2,11 +2,14 @@
 
 Ce qui est fait, ce qui est en cours et ce qui vient ensuite. Le détail du game design est dans [GDD.md](GDD.md) ; ce fichier dit **dans quel ordre** on le construit. On coche au fur et à mesure.
 
-## Où on en est (02/12/2026)
+## Où on en est (05/12/2026)
 
-Plan décidé le 14/11/2026 avec le propriétaire. Les étapes 0 à 4 sont faites ; la suite
-(pack de sons à finir, revue des parties 1 et 2, puis la suite du jeu) est le plan proposé
-le 02/12/2026, à valider.
+Plan décidé le 14/11/2026 avec le propriétaire. Les étapes 0 à 4 sont faites, et le plan
+du 02/12/2026 (livrer, le son, la revue des parties 1 et 2, les restes de la partie 3),
+validé par le propriétaire, aussi, sauf ce qui attend ses fichiers ou ses choix : les
+thèmes d'ASBR et de l'anime, les intros de N'Doul, les bruitages CC0 et les tenues du
+manga. La revue des parties 1 et 2 : les sources de 18 kits (02/12) et une passe
+d'équilibrage du roster entier (03/12, voir le journal du GDD).
 
 0. [x] **Ménage git** : `develop` créée ; PR #2 à #5 (événements d'arène, St. Moritz, Air
    Supplena, Santana refait) et #7 (Avdol) fusionnées. Le feu d'Avdol passe sur
