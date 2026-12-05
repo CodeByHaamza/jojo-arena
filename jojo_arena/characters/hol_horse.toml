@@ -37,7 +37,9 @@
 #   "Even my bullets..." goes round props too, and the camera keeps it in sight.
 # - "I'll be right back!" (he runs off) is left out: the dash already steps back.
 # - Normals: ASBR names none. Emperor's butt, a kick, and the point-blank shot the wiki
-#   gives Emperor ("instant summoning enables sneak attacks").
+#   gives Emperor ("instant summoning enables sneak attacks"). The kick is ASBR's
+#   medium attack ("Hol Horse hops forward and kicks straight out"); its light one is
+#   a jab ("Hol Horse performs a jab"), Emperor's butt here (see Animations below).
 # Animations: he aims Emperor at shoulder height and it kicks up on each shot ("shoot",
 # "shoot_rapid" for Eat this!), and the butt comes down from overhead ("whip"): a gun
 # held like a gun, not a fist (owner's request, 01/12/2026).
