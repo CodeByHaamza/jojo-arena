@@ -51,7 +51,10 @@ style = { type = "stance_toggle", off = "base", on = "stand", stand_body = true 
 label = "SANS CREAM"
 label_en = "NO CREAM"
 
-# A back-fist, a kick, then Cream's kicks: the same button three times.
+# A back-fist, a kick, then Cream's kicks: the same button three times. ASBR names none
+# of its normals: the back-fist is its light attack without Cream ("Vanilla Ice attacks
+# outward with the back of his fist"), the kick its medium one ("Vanilla Ice moves
+# forward and kicks straight out").
 [stances.base.moves.light]
 label = "REVERS"
 label_en = "BACKHAND"

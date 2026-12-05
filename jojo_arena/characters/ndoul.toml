@@ -39,6 +39,11 @@ max_hp = 900
 walk_speed = 82  # blind: a slow walk, feeling the way with his cane
 strength = 1.1
 hears = true
+# Geb is water, and "particularly vulnerable to heat: Magician's Red's flames could partially
+# evaporate it, wounding N'Doul" (JoJo Wiki, "Geb", fr and pl, read on 03/12/2026; "Weak to
+# heat" in its English page). A fire that reaches Geb far away wounds him, and Geb comes
+# back.
+stand_weak_to = "burn"
 style = { type = "stance_toggle", off = "base", on = "geb", remote = "geb", remote_range = 380, remote_speed = 190 }
 
 # N'Doul and his cane --------------------------------------------------------------------
@@ -125,13 +130,18 @@ cooldown_s = 6
 fx = "water_shell"
 anim = "guard"
 
-# EoH: "Not another step closer..." - Geb comes up out of the floor where he heard them.
+# EoH: "Not another step closer..." - Geb comes up out of the floor where he heard them,
+# and the water it threw up rains back down there a while: "Water will temporarily rain
+# down in a radius around the area the skill was performed", "automatically highlighting
+# any opponents even if they are airborne or standing still" (JoJo Wiki, Eyes of Heaven
+# N'Doul, https://jojowiki.com/Eyes_of_Heaven/N%27Doul, read on 03/12/2026). For a blind
+# man, highlighted is heard: whoever stands in the rain is heard, even standing still.
 [stances.base.moves.special]
 shout = "PAS UN PAS DE PLUS..."
 label = "PAS UN PAS DE PLUS..."
 label_en = "NOT ANOTHER STEP CLOSER..."
-info = "Geb jaillit du sol en geyser là où il les a entendus pour la dernière fois, et les envoie en l'air"
-info_en = "Geb bursts out of the floor in a water spout where he last heard them, and throws them up"
+info = "Geb jaillit du sol en geyser là où il les a entendus pour la dernière fois, et les envoie en l'air. L'eau retombe en pluie : qui s'y tient est entendu, même immobile"
+info_en = "Geb bursts out of the floor in a water spout where he last heard them, and throws them up. The water rains back down: whoever stands in it is heard, even standing still"
 startup_f = 22
 active_f = 6
 recovery_f = 18
@@ -145,6 +155,7 @@ hitstop_f = 8
 clashable = false
 fx = "tentacle"
 anim = "special"
+dust = { look = "rain", radius = 52, lifetime_s = 4, heard = true, reveal_s = 0.4 }
 
 # EoH: "No need to hold back!" - Geb lashes round that spot, eight times, and flings them.
 [stances.base.moves.special_alt]
@@ -277,8 +288,8 @@ anim = "heavy"
 shout = "PAS UN PAS DE PLUS..."
 label = "PAS UN PAS DE PLUS..."
 label_en = "NOT ANOTHER STEP CLOSER..."
-info = "Geb jaillit du sol en geyser là où il les a entendus, et les envoie en l'air"
-info_en = "Geb bursts out of the floor in a water spout where he heard them, and throws them up"
+info = "Geb jaillit du sol en geyser là où il les a entendus, et les envoie en l'air. L'eau retombe en pluie : qui s'y tient est entendu, même immobile"
+info_en = "Geb bursts out of the floor in a water spout where he heard them, and throws them up. The water rains back down: whoever stands in it is heard, even standing still"
 startup_f = 22
 active_f = 6
 recovery_f = 18
@@ -292,6 +303,7 @@ hitstop_f = 8
 clashable = false
 fx = "tentacle"
 anim = "special"
+dust = { look = "rain", radius = 52, lifetime_s = 4, heard = true, reveal_s = 0.4 }
 
 [stances.geb.moves.special_alt]
 shout = "PAS BESOIN DE ME RETENIR !"

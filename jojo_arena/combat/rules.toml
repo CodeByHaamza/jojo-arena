@@ -69,6 +69,7 @@ freeze_f = 10                # both freeze when a counter catches a blow
 # Remote control of a long-range Stand (GDD "Mode contrôle").
 hold_s = 0.5                 # hold the Stand key this long to take control
 break_stun_s = 0.8           # hit while controlling: the Stand snaps back, stunned
+stand_body = 12              # px: how big a Stand away is, to what can reach it (kits' stand_weak_to)
 
 [infiltration]
 # A body that gets inside another one (Santana). The host walks where the intruder

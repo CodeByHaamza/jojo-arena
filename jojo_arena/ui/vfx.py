@@ -721,6 +721,47 @@ def draw_dust(surface: pygame.Surface, center: Vec2, radius: float, fade: float,
         surface.set_at((x, y), SAND if rng.random() < 0.7 else SAND_DARK)
 
 
+def _rain_drops(center: Vec2, radius: float, fade: float, seed: int, count: int):
+    """Where the drops of a patch of rain land, each with its own beat: (x, y, period,
+    offset). Fewer as the rain thins out."""
+    rng = random.Random(seed)
+    for _ in range(round(count * max(0.2, fade))):
+        angle = rng.uniform(0, math.tau)
+        dist = radius * math.sqrt(rng.random())
+        period = 10 + rng.randrange(8)
+        x = center.x + math.cos(angle) * dist
+        y = center.y + math.sin(angle) * dist * 0.55
+        yield x, y, period, rng.randrange(period)
+
+
+def draw_rain_floor(
+    surface: pygame.Surface, center: Vec2, radius: float, fade: float, tick: int, seed: int
+) -> None:
+    """Rain on the floor: the ground darkened where it is wet, and rings widening where
+    the drops land."""
+    wet = pygame.Surface((round(radius * 2), round(radius * 1.1)), pygame.SRCALPHA)
+    pygame.draw.ellipse(wet, (40, 60, 96, round(60 * max(0.2, fade))), wet.get_rect())
+    surface.blit(wet, wet.get_rect(center=_ints(center)))
+    for x, y, period, offset in _rain_drops(center, radius, fade, seed, 16):
+        grow = ((tick + offset) % period) / period
+        box = pygame.Rect(0, 0, round(2 + 6 * grow), round(1 + 3 * grow))
+        box.center = (round(x), round(y))
+        pygame.draw.ellipse(surface, WATER_SHEEN if grow < 0.5 else WATER, box, 1)
+
+
+def draw_rain(
+    surface: pygame.Surface, center: Vec2, radius: float, fade: float, tick: int, seed: int
+) -> None:
+    """Rain falling over a patch of floor: short slanted streaks, drawn over the fighters
+    standing in it."""
+    for x, y, period, offset in _rain_drops(center, radius, fade, seed + 1, 30):
+        fall = 1.0 - ((tick + offset) % period) / period
+        top = y - 44 * fall
+        tail, head = (round(x - 1), round(top - 4)), (round(x), round(top))
+        pygame.draw.line(surface, WATER, tail, head)
+        surface.set_at(head, WATER_SHEEN)
+
+
 def draw_churning(surface: pygame.Surface, spot: Vec2, warning: float, tick: int) -> None:
     """The floor where something in the water has heard you: wet rings widening on the
     sand and drops thrown up, faster as the blow comes."""
