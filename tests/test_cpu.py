@@ -344,3 +344,40 @@ def test_arcade_from_the_menu_to_the_ending(ctx):
     start(ctx, last.advanced())
     keys(ctx, "Return")
     assert isinstance(ctx.scenes.current, MainMenuScene)
+
+
+@pytest.mark.parametrize(("fighter", "zoner"), [("jotaro_p3", False), ("hol_horse", True)])
+def test_only_a_zoner_fights_from_afar(fighter, zoner):
+    match = make_duel(fighter, "jonathan", p1=(80, 130), p2=(300, 130))
+    me = match.fighters[0]
+    near = []
+    play(match, CpuPlayer(3, seed=2), 600, lambda me, foe: near.append((foe.pos - me.pos).length()))
+    assert CpuPlayer._far_moves(me) >= 3 if zoner else CpuPlayer._far_moves(me) < 2
+    assert min(near) < 60 or zoner
+
+
+def test_a_cooldown_does_not_turn_a_zoner_into_a_brawler():
+    me = make_duel("hol_horse", "jonathan").fighters[0]
+    before = CpuPlayer._far_moves(me)
+    for move in me.kit.stances[me.stance].moves.values():
+        me.cooldowns[move] = 60
+    assert CpuPlayer._far_moves(me) == before
+
+
+def test_the_computer_varies_after_a_blow_that_failed():
+    match = make_duel("jotaro_p3", "jonathan", p1=(150, 100), p2=(172, 100))
+    me, foe = match.fighters
+    cpu = CpuPlayer(3, seed=1)
+
+    def share():
+        picks = [cpu._best_slot(me, 22, ranged=False) for _ in range(2000)]
+        return picks.count(("heavy", False)) / len(picks)
+
+    fresh = share()
+    me.start_attack(me.kit.move(me.stance, "heavy"), foe.pos, slot="heavy")
+    foe.pos = Vec2(400, 200)
+    for _ in range(60):
+        cpu._watch_own_blow(me)
+        match.step((InputFrame(), InputFrame()))
+    assert cpu.stale == ("heavy", False)
+    assert share() < fresh * 0.6

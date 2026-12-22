@@ -91,10 +91,13 @@ STYLE_MOVE_CHANCE = 0.06  # few steps are free ones: at each, now or never
 FREEZE_RANGE, FREEZE_CHANCE = 110.0, 0.04  # the freezing stance: to touch, not to wait
 COUNTER_CHANCE = 0.3  # instead of guarding, when a blow is coming
 CANCEL_CHANCE = 0.25  # of cancelling a blow that left it open
-SEND_RANGE, SEND_CHANCE = 100.0, 0.004  # sending the Stand away
+SEND_RANGE, SEND_CHANCE = 100.0, 0.02  # sending the Stand away
 SENT_F, BODY_ALARM = 300, 55.0  # it comes back after this long, or if they reach the body
 FETCH_RANGE, FETCH_CHANCE, FETCH_F = 80.0, 0.006, 70  # going for a prop
 THROW_RANGE, THROW_CHANCE = 190.0, 0.08
+FAR = 100.0  # a move that reaches further strikes from afar
+POKE = (0.15, 0.15, 0.5, 1.0)  # readiness to strike from afar, by number of such moves
+STALE = 0.25  # weight of the blow that just failed, next to the others
 HIDDEN_DODGE = 0.03  # an opponent gone from sight: do not stay in one place
 
 
@@ -144,6 +147,7 @@ class CpuPlayer:
         self.fetch: Obstacle | None = None  # the prop it is walking to
         self.fetch_f = 0
         self.awaken_wait = 0
+        self.stale: tuple[str, bool] | None = None  # the button that just failed
 
     # Seeing --------------------------------------------------------------------------
 
@@ -184,8 +188,26 @@ class CpuPlayer:
                     options.append((slot, variant, reach))
         if not options:
             return None
-        slot, variant, _ = self.rng.choice(options)
+        # What just failed is no longer a surprise: another blow, if there is one.
+        weights = [STALE if (s, v) == self.stale else 1.0 for s, v, _ in options]
+        slot, variant, _ = self.rng.choices(options, weights)[0]
         return slot, variant
+
+    def _watch_own_blow(self, me: Fighter) -> None:
+        """Remember the last button whose blow was guarded or hit nothing."""
+        attack = me.attack
+        if attack is None or attack.phase != 2 or attack.slot not in SLOTS:
+            return
+        button = (attack.slot, attack.move == self._variant_of(me, attack.slot))
+        if not attack.connected:
+            self.stale = button
+        elif self.stale == button:
+            self.stale = None
+
+    @staticmethod
+    def _variant_of(me: Fighter, slot: str) -> MoveDef | None:
+        stance = me.kit.stances.get(me.stance)
+        return stance.moves.get(f"{slot}_alt") if stance else None
 
     def _super_counters(self, me: Fighter) -> bool:
         """The super the meter would buy right now is a counter: it waits for a blow."""
@@ -222,15 +244,18 @@ class CpuPlayer:
         """Its awakening is open but for the bars: it keeps them for it."""
         return me.awakening_open and self.awaken_wait == 0
 
-    def _likes_range(self, me: Fighter) -> float:
-        """The distance the kit prefers: far for zoners, close for brawlers."""
-        reaches = []
-        for slot in SLOTS:
-            move = self._move(me, slot, False)
-            if move is not None:
-                reaches.append(move_reach(move))
-        far = sum(1 for r in reaches if r > 60)
-        return 110.0 if far >= 2 else 26.0
+    @staticmethod
+    def _far_moves(me: Fighter) -> int:
+        """How many moves of this stance strike from afar, ready or not."""
+        stance = me.kit.stances.get(me.stance)
+        names = [f"{slot}{variant}" for slot in SLOTS for variant in ("", "_alt")]
+        moves = [stance.moves.get(name) for name in names] if stance else []
+        return sum(1 for m in moves if m and not m.counter and move_reach(m) > FAR)
+
+    @staticmethod
+    def _likes_range(far_moves: int) -> float:
+        """The distance the stance prefers: far for zoners, close for brawlers."""
+        return 110.0 if far_moves >= len(POKE) - 1 else 26.0
 
     # Playing -------------------------------------------------------------------------
 
@@ -241,6 +266,7 @@ class CpuPlayer:
             self.awaken_wait = AWAKEN_AGAIN_F
         self.awaken_wait = max(0, self.awaken_wait - 1)
         self.memory.append(self._see(foe))
+        self._watch_own_blow(me)
         if me.state == State.CLASH:
             return InputFrame(press_counts={"light": 1} if rng.random() < level.mash else {})
         seen = self._seen()
@@ -349,14 +375,17 @@ class CpuPlayer:
                 return InputFrame(quantize_8(*move, 0.1), frozenset(), presses)
 
         # Footsies: walk to the range the kit likes, strafing a little; strike in range.
-        likes = self._likes_range(me)
+        far_moves = self._far_moves(me)
+        likes = self._likes_range(far_moves)
         if rng.random() < 0.02:
             self.strafe = rng.choice((-0.6, 0.0, 0.0, 0.6))
         if distance > likes + 12:
             move = (toward.x - toward.y * self.strafe, toward.y + toward.x * self.strafe)
         elif distance < likes - 30 and likes > 60:
             move = (-toward.x, -toward.y)
-        if rng.random() < level.aggression:
+        # A brawler pokes now and then on its way in; only a zoner fights from afar.
+        poke = POKE[min(far_moves, len(POKE) - 1)] if distance > 60 else 1.0
+        if rng.random() < level.aggression * poke:
             choice = self._best_slot(me, distance, ranged=distance > 60)
             if choice is not None:
                 slot, variant = choice
