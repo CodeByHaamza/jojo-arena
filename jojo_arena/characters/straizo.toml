@@ -105,7 +105,8 @@ info = "Avec une direction : bondit vers le point visé et retombe griffes en av
 info_en = "With a direction: leaps to the aimed spot and lands claws first"
 startup_f = 14
 active_f = 4
-recovery_f = 16
+# 12 and not 16: his leap, what he lives by, lost to every guard (26% wins).
+recovery_f = 12
 leap = 170
 leap_height = 30
 damage = 44

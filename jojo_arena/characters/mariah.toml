@@ -165,7 +165,8 @@ info = "Trois couteaux à tête chercheuse qui traversent l'arène. Plus forts �
 info_en = "Three homing knives that cross the arena. Stronger for each level of magnetism"
 startup_f = 11
 active_f = 1
-recovery_f = 18
+# 26 and not 18: three homing knives thrown over and over were nearly safe (72% wins).
+recovery_f = 26
 anim = "special"
 
 [stances.base.moves.special.projectile]

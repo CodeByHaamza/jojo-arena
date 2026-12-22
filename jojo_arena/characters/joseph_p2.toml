@@ -158,7 +158,8 @@ info_en = "The clackers fly, strike and come back. With Hamon, they hit harder"
 hamon_cost = 15
 startup_f = 10
 active_f = 1
-recovery_f = 22
+# 16 and not 22: his clackers, his only reach, were punished from across the arena.
+recovery_f = 16
 anim = "special"
 
 [stances.base.moves.special.projectile]

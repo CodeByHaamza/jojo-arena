@@ -12,7 +12,10 @@ des corrections seules une patch.
 
 - **L'ordinateur joue vraiment les persos.** Il arrête le temps et frappe dedans, s'éveille
   quand il a la place, contre, envoie Hierophant Green ou Geb au loin, lance le décor, pose
-  Bastet. Il ne devine plus où se cache Vanilla Ice.
+  Bastet. Il ne devine plus où se cache Vanilla Ice. Il vient au contact au lieu de
+  répéter de loin le même coup.
+- **Équilibrage** : les couteaux de Mariah se punissent mieux ; le geyser de N'Doul, les
+  clackers de Joseph (partie 2) et le bond de Straizo sont plus vifs.
 - **Une caméra qui vit.** Elle cadre les deux combattants, se rapproche quand ils sont
   proches, zoome sur les gros coups, l'arrêt du temps, les ultimes et le K.O., et suit ce
   qui vaut d'être suivi. Les pixels restent nets à tous les zooms et le HUD ne bouge pas.

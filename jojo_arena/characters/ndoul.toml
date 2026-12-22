@@ -290,7 +290,8 @@ label = "PAS UN PAS DE PLUS..."
 label_en = "NOT ANOTHER STEP CLOSER..."
 info = "Geb jaillit du sol en geyser là où il les a entendus, et les envoie en l'air. L'eau retombe en pluie : qui s'y tient est entendu, même immobile"
 info_en = "Geb bursts out of the floor in a water spout where he heard them, and throws them up. The water rains back down: whoever stands in it is heard, even standing still"
-startup_f = 22
+# 17 and not 22: the spout came out after they had left the spot (22% wins).
+startup_f = 17
 active_f = 6
 recovery_f = 18
 at_target = true
