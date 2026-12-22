@@ -53,7 +53,8 @@ damage = 48
 reach = 16
 radius = 13
 hitstun_f = 24
-knockback = 140
+# 105 and not 140: it pushed them out of reach of the horn strike, his own third blow.
+knockback = 105
 hitstop_f = 7
 cancel_on_hit = ["light", "heavy", "special"]
 chain = "light3"

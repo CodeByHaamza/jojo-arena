@@ -16,6 +16,7 @@ from jojo_arena.combat.framemeter import Band, FrameMeter
 from jojo_arena.combat.kit import MoveDef
 from jojo_arena.combat.replay import Replay
 from jojo_arena.combat.training import Training
+from jojo_arena.combat.trials import doable_trials
 from jojo_arena.context import GameContext
 from jojo_arena.engine import font
 from jojo_arena.engine.actions import InputFrame, merge_frames
@@ -26,6 +27,7 @@ from jojo_arena.ui.frame_meter import COLORS, FrameMeterPanel, draw_legend
 from jojo_arena.ui.input_display import ACTIONS, InputDisplay
 from jojo_arena.ui.labels import action_label, move_label
 from jojo_arena.ui.menu import Menu, MenuItem
+from jojo_arena.ui.trial_panel import TrialPanel
 from jojo_arena.ui.widgets import DIM, FAINT, GOLD, WHITE
 
 DUMMY_LABELS = {  # names in ui/text.py
@@ -97,6 +99,17 @@ class TrainingScene(FightScene):
         self.frozen = False
         self.single_step = False
         self.slow_f = 0
+        self._trials: TrialPanel | None = None  # made when asked for: see `trials`
+
+    @property
+    def trials(self) -> TrialPanel:
+        """The trials of player 1's fighter against this opponent. Each one is tried out
+        by the game before it is offered, which takes a moment: only when first needed."""
+        if self._trials is None:
+            kits = (self.fighter_defs[0].kit, self.fighter_defs[1].kit)
+            won = self.ctx.settings.trials.get(self.fighter_ids[0], [])
+            self._trials = TrialPanel(doable_trials(kits, self.rules), won)
+        return self._trials
 
     @property
     def training(self) -> Training:
@@ -183,6 +196,13 @@ class TrainingScene(FightScene):
 
     def on_step(self, events: list) -> None:
         self.meter.update(self.rounds.match, events)
+        if self._trials is None or self.playback is not None:
+            return
+        if self._trials.update(self.rounds.match, events, self.training.combos[0].live):
+            # Kept at once: what is won stays won, however the game is left.
+            won = self.ctx.settings.trials.setdefault(self.fighter_ids[0], [])
+            won += [key for key in self._trials.done if key not in won]
+            self.ctx.save_settings()
 
     def _read_frames(self) -> list[InputFrame]:
         frames = super()._read_frames()
@@ -248,6 +268,12 @@ class TrainingScene(FightScene):
                 modes.index(mode) if mode in modes else 0,
             ),
             MenuItem("dummy_setup", text.DUMMY_SETTINGS),
+            MenuItem(
+                "trial",
+                text.TRIALS,
+                self.trials.names(),
+                0 if self.trials.index is None else self.trials.index + 1,
+            ),
             MenuItem("life", text.LIFE, switch, 0 if self.training.infinite_life else 1),
             MenuItem("hh", text.HH_GAUGE, switch, 0 if self.training.infinite_hh else 1),
             MenuItem(
@@ -316,6 +342,11 @@ class TrainingScene(FightScene):
             index = menu.item(key).index
             if key == "dummy":
                 self.dummy.plan.mode = self._dummy_modes()[index]
+            elif key == "trial":
+                self.trials.choose(None if index == 0 else index - 1)
+                if index and self.dummy.plan.mode != Dummy.STAND:
+                    self.dummy.plan.mode = Dummy.STAND  # a trial is landed, not guarded
+                    menu.item("dummy").index = self._dummy_modes().index(Dummy.STAND)
             elif key == "life":
                 self.training.infinite_life = index == 0
                 self.replay.command({"life": index == 0})
@@ -408,6 +439,17 @@ class TrainingScene(FightScene):
             font.draw(surface, hits, (x, 44), color, scale=2, align=align)
             damage = text.COMBO_DAMAGE.format(n=combo.damage)
             font.draw(surface, damage, (x, 64), WHITE if combo.live else DIM, align=align)
+        trial = self._trials is not None and self._trials.run is not None
+        if trial:
+            who = self.ctx.controls.active_preset.players[0]
+            kit = self.fighter_defs[0].kit
+
+            def key_of(button: str, direction: bool) -> str:
+                key = action_label(who, button, self.ctx.inputs)
+                return f"{move_label(who)}+{key}" if direction else key
+
+            stance = self.rounds.match.fighters[0].stance
+            self._trials.draw(surface, stance, kit.stance_labels, key_of)
         if self.frozen or self.speed_div > 1:
             # Under the title, in the middle: the combo counters sit at the edges.
             label = (
@@ -415,7 +457,7 @@ class TrainingScene(FightScene):
                 if self.frozen
                 else text.TRAIN_SPEED.format(pct=100 // self.speed_div)
             )
-            font.draw(surface, label, (width // 2, 46), GOLD, align="center")
+            font.draw(surface, label, (width // 2, 74 if trial else 46), GOLD, align="center")
         font.draw(surface, self.hint, (width // 2, height - 12), FAINT, align="center")
         if self.inputs_shown:
             tag = (text.P1, text.P2)[self.watched]

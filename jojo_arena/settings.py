@@ -31,6 +31,8 @@ class Settings:
     poses: dict = field(default_factory=dict)
     # The last outfit picked for each fighter: id -> [costume, colour].
     outfits: dict = field(default_factory=dict)
+    # The training trials won by each fighter: id -> their keys (combat/trials.py).
+    trials: dict = field(default_factory=dict)
 
     def to_json(self) -> dict:
         return {
@@ -46,6 +48,7 @@ class Settings:
             "training": self.training,
             "poses": self.poses,
             "outfits": self.outfits,
+            "trials": self.trials,
         }
 
 
@@ -86,6 +89,12 @@ def parse_settings(data: object) -> Settings:
                 and all(isinstance(v, str) for v in value)
             }
             setattr(settings, name, pairs)
+    if isinstance(data, dict) and isinstance(data.get("trials"), dict):
+        settings.trials = {
+            key: [str(v) for v in value]
+            for key, value in data["trials"].items()
+            if isinstance(value, list)
+        }
     return settings
 
 

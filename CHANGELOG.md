@@ -14,12 +14,17 @@ des corrections seules une patch.
   répéter de loin le même coup.
 - **Équilibrage** : les couteaux de Mariah se punissent mieux ; le geyser de N'Doul, les
   clackers de Joseph (partie 2) et le bond de Straizo sont plus vifs.
+- **Des épreuves à l'entraînement** : les enchaînements de chaque perso, du plus court au
+  plus long, à réussir l'un après l'autre. Les touches à presser s'affichent et s'allument
+  coup par coup ; ce qui est réussi le reste. À choisir dans le menu pause.
 - **Un menu Replays** : ton dernier combat et ceux que tu as gardés, à revoir comme des
   films. « Garder le replay » est maintenant proposé à la fin de chaque combat, à la manette
   aussi.
 
 ### Corrigé
 
+- **Tarkus finit son enchaînement** : son deuxième coup repoussait trop loin pour que son
+  coup de cornes touche.
 - **Un replay finit toujours comme le combat** : les diagonales y étaient arrondies, et au
   bout d'une demi-minute un coup pouvait passer à côté.
 

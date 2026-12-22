@@ -258,7 +258,7 @@ def test_training_flow(ctx):
     keys(ctx, "Escape")
     keys(ctx, "Down", "Down", "Right")  # dummy: stand still -> guard
     assert training.dummy.plan.mode == Dummy.GUARD
-    keys(ctx, "Down", "Down", "Right")  # past the dummy settings, life: infinite -> normal
+    keys(ctx, "Down", "Down", "Down", "Right")  # past its settings and the trial: life -> normal
     assert training.rounds.infinite_life is False
     keys(ctx, "Escape")
     steps(ctx, 10)
