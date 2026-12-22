@@ -428,7 +428,7 @@ class FightScene(Scene):
             bot = self.bots[i]
             if bot is not None:
                 me = match.fighters[i]
-                frame = bot.think(me, match.opponent(me))
+                frame = bot.think(me, match.opponent(me), match.arena.obstacles)
             frames.append(frame)
         return frames
 

@@ -10,6 +10,9 @@ des corrections seules une patch.
 ## 0.2.0 - 2026-12-22
 ### Ajouté
 
+- **L'ordinateur joue vraiment les persos.** Il arrête le temps et frappe dedans, s'éveille
+  quand il a la place, contre, envoie Hierophant Green ou Geb au loin, lance le décor, pose
+  Bastet. Il ne devine plus où se cache Vanilla Ice.
 - **Une caméra qui vit.** Elle cadre les deux combattants, se rapproche quand ils sont
   proches, zoome sur les gros coups, l'arrêt du temps, les ultimes et le K.O., et suit ce
   qui vaut d'être suivi. Les pixels restent nets à tous les zooms et le HUD ne bouge pas.

@@ -55,7 +55,10 @@ def fight(p1: str, p2: str, seed: int) -> tuple[int | None, int, int]:
     bots = (CpuPlayer(LEVEL, seed * 2 + 1), CpuPlayer(LEVEL, seed * 2 + 2))
     for _ in range(MAX_STEPS):
         match = rounds.match
-        frames = tuple(bots[i].think(f, match.opponent(f)) for i, f in enumerate(match.fighters))
+        frames = tuple(
+            bots[i].think(f, match.opponent(f), match.arena.obstacles)
+            for i, f in enumerate(match.fighters)
+        )
         rounds.step(frames)
         if rounds.phase == Phase.MATCH_OVER:
             break

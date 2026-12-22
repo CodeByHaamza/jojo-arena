@@ -2,7 +2,7 @@
 
 import pygame
 import pytest
-from helpers import make_duel
+from helpers import crate, make_duel
 
 from jojo_arena import controls
 from jojo_arena.characters import get_fighter, load_roster
@@ -12,7 +12,9 @@ from jojo_arena.combat.fighter import State
 from jojo_arena.combat.rounds import Phase, Rounds
 from jojo_arena.combat.rules import load_rules
 from jojo_arena.context import GameContext
+from jojo_arena.engine.actions import InputFrame
 from jojo_arena.engine.display import Display
+from jojo_arena.engine.geometry import Vec2
 from jojo_arena.engine.input import KEY_SCANCODES, InputManager
 from jojo_arena.engine.scene import SceneManager
 from jojo_arena.stages import load_stage, stage_for_part
@@ -102,6 +104,162 @@ def test_the_top_level_beats_the_simple_bot():
         if rounds.phase == Phase.MATCH_OVER:
             break
     assert rounds.winner == 0
+
+
+# The tricks of each kit -----------------------------------------------------------------
+
+
+def play(match, cpu, steps, seen=None):
+    """The computer plays fighter 0, nobody plays fighter 1. Returns the kinds of events."""
+    me, foe = match.fighters
+    kinds = []
+    for _ in range(steps):
+        frame = cpu.think(me, foe, match.arena.obstacles)
+        kinds += [event.kind for event in match.step((frame, InputFrame()))]
+        if seen is not None:
+            seen(me, foe)
+    return kinds
+
+
+def test_the_computer_stops_time_and_strikes_in_it():
+    match = make_duel("dio_p3", "jonathan", p1=(200, 130), p2=(290, 130))
+    dio, jonathan = match.fighters
+    dio.stance = "stand"
+    lost = []
+
+    def watch(me, foe):
+        if foe.frozen:
+            lost.append(foe.hp)
+
+    kinds = play(match, CpuPlayer(3, seed=1), 1500, watch)
+    assert "time_stop" in kinds
+    assert "hit" in kinds and lost  # what is struck in stopped time lands when it ends
+
+
+def test_the_computer_awakens_when_it_has_the_room():
+    for seed in range(3):
+        match = make_duel("kars", "jonathan", p1=(70, 130), p2=(400, 130))
+        kars = match.fighters[0]
+        kars.hh = kars.kit.awakening.hh_cost
+        assert kars.can_awaken
+        assert "awaken_start" in play(match, CpuPlayer(3, seed=seed), 240)
+
+
+def test_the_computer_does_not_awaken_at_arm_s_length():
+    match = make_duel("kars", "jonathan", p1=(200, 130), p2=(225, 130))
+    kars, jonathan = match.fighters
+    kars.hh = kars.kit.awakening.hh_cost
+    cpu = CpuPlayer(3, seed=2)
+    assert not any(cpu.think(kars, jonathan).was_pressed("power_up") for _ in range(400))
+
+
+def test_the_computer_does_not_see_who_is_hidden():
+    match = make_duel("jotaro_p3", "vanilla_ice", p1=(100, 130), p2=(200, 130))
+    jotaro, ice = match.fighters
+    cpu = CpuPlayer(3, seed=1)
+    cpu.think(jotaro, ice)
+    hide = next(
+        move for stance in ice.kit.stances.values() for move in stance.moves.values() if move.vanish
+    )
+    ice.start_attack(hide, jotaro.pos)
+    assert ice.vanished
+    ice.pos = Vec2(380, 60)
+    for _ in range(40):
+        seen = cpu._see(ice)
+        cpu.memory.append(seen)
+    assert seen.hidden and not seen.attacking
+    assert (seen.pos - Vec2(200, 130)).length() < 1  # where it was last seen
+
+
+def test_the_computer_answers_a_blow_with_a_counter():
+    countered = 0
+    for seed in range(30):
+        match = make_duel("jotaro_p3", "jonathan", p1=(170, 100), p2=(200, 100))
+        jotaro, jonathan = match.fighters
+        cpu = CpuPlayer(3, seed=seed)
+        slot = cpu._slot_for(jotaro, lambda m: bool(m.counter))
+        assert slot is not None
+        jonathan.start_attack(jonathan.kit.move("base", "heavy"), jotaro.pos)
+        for _ in range(LEVELS[3].reaction_f + 6):
+            match.step((cpu.think(jotaro, jonathan), InputFrame()))
+            if jotaro.attack is not None and jotaro.attack.move.counter:
+                countered += 1
+                break
+    assert countered >= 3
+
+
+@pytest.mark.parametrize("fighter", ["kakyoin", "ndoul"])
+def test_the_computer_sends_its_stand_away_and_strikes_from_there(fighter):
+    match = make_duel(fighter, "jonathan", p1=(80, 130), p2=(330, 130))
+    me = match.fighters[0]
+    me.stance = me.style.params["on"]
+    struck = []
+
+    def watch(me, foe):
+        if me.remote and me.attack is not None:
+            struck.append(me.attack.move.name)
+
+    kinds = play(match, CpuPlayer(3, seed=1), 2400, watch)
+    assert "remote_start" in kinds and struck
+
+
+def test_the_computer_throws_what_lies_in_the_arena():
+    thrown = 0
+    for seed in range(12):
+        match = make_duel("tarkus", "speedwagon", p1=(80, 130), p2=(340, 130))
+        box = crate(100, 100)
+        box.throwable = True
+        match.arena.obstacles.append(box)
+        kinds = play(match, CpuPlayer(3, seed=seed), 400)
+        assert "throw" not in kinds or "pickup" in kinds
+        thrown += "throw" in kinds
+    assert thrown >= 2
+
+
+@pytest.mark.parametrize("fighter", ["hol_horse", "mariah"])
+def test_the_computer_uses_a_style_key_that_is_a_move(fighter):
+    """Mariah never laid Bastet, Hol Horse never spun Emperor: half of what they are."""
+    match = make_duel(fighter, "jonathan", p1=(100, 130), p2=(300, 130))
+    me = match.fighters[0]
+    own = me.kit.move(me.stance, me.style.params["move"])
+    used = []
+    play(match, CpuPlayer(3, seed=1), 900, lambda me, _: used.append(me.attack and me.attack.move))
+    assert own in used
+
+
+def test_a_vampire_freezes_as_soon_as_it_has_some_blood():
+    match = make_duel("dio_p1", "jonathan", p1=(150, 130), p2=(230, 130))
+    dio = match.fighters[0]
+    stances = set()
+    play(match, CpuPlayer(3, seed=1), 900, lambda me, _: stances.add(me.stance))
+    assert dio.style.params["on"] in stances
+
+
+def test_the_computer_uses_every_button_of_a_branching_chain():
+    match = make_duel("lisa_lisa", "jonathan", p1=(200, 130), p2=(225, 130))
+    lisa, jonathan = match.fighters
+    move = next(m for m in lisa.kit.stances["base"].moves.values() if len(m.chains) > 1)
+    lisa.start_attack(move, jonathan.pos)
+    lisa.attack.connected = True
+    cpu = CpuPlayer(3, seed=1)
+    pressed = {b for _ in range(200) for b in cpu.think(lisa, jonathan).press_counts}
+    assert pressed == {button for button, _ in move.chains}
+
+
+def test_the_computer_plays_the_same_fight_twice():
+    ends = []
+    for _ in range(2):
+        match = make_duel("dio_p3", "kakyoin")
+        bots = CpuPlayer(3, seed=5), CpuPlayer(3, seed=6)
+        for _ in range(1500):
+            match.step(
+                tuple(
+                    b.think(f, match.opponent(f), match.arena.obstacles)
+                    for b, f in zip(bots, match.fighters, strict=True)
+                )
+            )
+        ends.append([(f.pos.x, f.pos.y, f.hp, f.hh) for f in match.fighters])
+    assert ends[0] == ends[1]
 
 
 def test_the_arcade_ladder_ends_with_the_boss():

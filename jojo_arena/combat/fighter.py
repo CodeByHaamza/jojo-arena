@@ -665,12 +665,13 @@ class Fighter:
     def can_awaken(self) -> bool:
         """For the HUD: the Power Up key would do something right now."""
         awakening = self.kit.awakening
-        return (
-            awakening is not None
-            and not self.awakened
-            and self.hh >= awakening.hh_cost
-            and self._fed_enough(awakening)
-        )
+        return self.awakening_open and self.hh >= awakening.hh_cost
+
+    @property
+    def awakening_open(self) -> bool:
+        """Only the bars are missing, if anything is: what it waited for has happened."""
+        awakening = self.kit.awakening
+        return awakening is not None and not self.awakened and self._fed_enough(awakening)
 
     def _try_super(self, frame: InputFrame, target: Vec2) -> list[Event] | None:
         """The Heart Heat key alone: Heart Heat Attack (1 bar). With a direction held:

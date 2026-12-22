@@ -119,7 +119,8 @@ Chaque perso doit avoir un ressenti unique, et chaque coup qui touche doit être
 - [x] **Données de frames en entraînement** : démarrage, actif, récupération et avantage du dernier coup.
 - [x] **Animations par images-clés dans les fiches** : `[anims.<nom>]` pose par pose, avec images intermédiaires (voir CONTRIBUTING). Premiers coups : Yare yare daze, couteaux de DIO, Emerald Splash.
 - [x] **Bot d'équilibrage** : `make balance` fait combattre les bots sur chaque duel et donne les taux de victoire.
-  Le bot ne joue ni le zoning ni le contrôle à distance : ses chiffres mesurent la force brute, pas plus.
+  Depuis le 22/12/2026 il joue l'arrêt du temps, les contres, les éveils et le Stand envoyé au loin ; il tient encore mal la
+  distance, donc il sous-évalue les zoneurs.
 
 ## En cours : tout JoJo, pas seulement la partie 3 (retours du 16/10/2026)
 
