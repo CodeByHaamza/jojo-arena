@@ -1,0 +1,67 @@
+# Lisa Lisa in the outfit of her gondolier disguise: a costume of looks/lisa_lisa.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Lisa Lisa, "Costumes": Special Costume A,
+#   origin "gondolier disguise, chapter 71" (a mask on/off toggle) (https://jojowiki.com/Eyes_of_Heaven/Lisa_Lisa).
+# - The render EOH_Lisa_Lisa_Special_A.png: a long-sleeved tunic over trousers, all one
+#   colour, a long scarf hanging down the front and back, short boots. Tint A orange with a
+#   green scarf, tint B pink with a violet one.
+
+base = "lisa_lisa"
+
+[costume]
+label = "Gondolière"
+label_en = "Gondolier"
+source = "Eyes of Heaven et ASBR, costume spécial A : son déguisement de gondolière, chapitre 71"
+
+[palette]
+suit = "#e0782c"
+scarf = "#3a8a3e"
+
+[body]
+torso = "suit"
+arms = "suit"
+legs = "suit"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+length = 13
+volume = 8.0
+
+[[parts]]
+type = "earring"
+material = "gold"
+style = "stud"
+
+[[parts]]
+type = "scarf"
+material = "scarf"
+tail = 9
+
+[[parts]]
+type = "coat"
+material = "suit"
+length = 0.45
+open = false
+collar = false
+
+[[parts]]
+type = "boots"
+material = "boots"
+length = 0.2
+
+[colors.orange]
+label = "Orange"
+label_en = "Orange"
+source = "Eyes of Heaven, spécial A, couleur A : orange, écharpe verte"
+
+[colors.pink]
+label = "Rose"
+label_en = "Pink"
+source = "Eyes of Heaven, spécial A, couleur B : rose, écharpe violette"
+
+[colors.pink.palette]
+suit = "#d8508c"
+scarf = "#5a3a9a"

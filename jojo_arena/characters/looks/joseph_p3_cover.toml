@@ -1,0 +1,61 @@
+# Old Joseph as on the cover of chapter 33: a costume of looks/joseph_p3.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, All-Star Battle R / Eyes of Heaven ★ Old Joseph Joestar, "Costumes":
+#   Special Costume A, origin "Stardust Crusaders chapter 33 cover"
+#   (https://jojowiki.com/Eyes_of_Heaven/Old_Joseph_Joestar).
+# - The render EOH_Old_Joseph_Joestar_Special_A.png: no hat, a loose short-sleeved
+#   patterned shirt, gloves, light trousers. Tint A an orange shirt with khaki trousers,
+#   tint B a dark shirt patterned in teal with maroon trousers.
+
+base = "joseph_p3"
+
+[costume]
+label = "Couverture 33"
+label_en = "Cover 33"
+source = "ASBR et Eyes of Heaven, costume spécial A : la couverture du chapitre 33"
+
+[palette]
+shirt = "#e07a34"
+pattern = "#b04a1e"
+trousers = "#c4b08a"
+gloves = "#e8c040"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 6.6
+
+[[parts]]
+type = "sleeves"
+material = "shirt"
+length = 0.35
+
+[[parts]]
+type = "stripes"
+material = "pattern"
+on = ["torso"]
+direction = "vertical"
+every = 3
+
+[[parts]]
+type = "belt"
+material = "belt"
+buckle = "gold"
+
+[colors.orange]
+label = "Orange"
+label_en = "Orange"
+source = "Eyes of Heaven, spécial A, couleur A : chemise orange, pantalon kaki"
+
+[colors.night]
+label = "Nuit"
+label_en = "Night"
+source = "Eyes of Heaven, spécial A, couleur B : chemise sombre à motifs bleu-vert, pantalon bordeaux"
+
+[colors.night.palette]
+shirt = "#3a3a4a"
+pattern = "#2a9a9a"
+trousers = "#6a2430"
+gloves = "#7a2a3a"

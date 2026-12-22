@@ -2,6 +2,19 @@
 # "Homme du Pilier - Lames de lumière": the longest reach of the cast, blades that come
 # out of his arms and legs and bounce off the walls. Frames (_f) are at 60 per second.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Kars" (https://jojowiki.com/Kars): Light Blades (Kisai Katto, "brilliant bone blades"), Light
+#   Body; as the Ultimate Thing, his own Ripple and every animal's body.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Kars): 850 HP, Light Mode; skills
+#   "Cruel and beautiful violence!", "Behold, frozen brilliance!" (a reaching multi-slash),
+#   "Shatter against the wall!", "Victory is everything!"; as the Ultimate Thing "The power
+#   of supreme genes!", "Feast your eyes on my Ripple!", "This cannot be!" (a tentacle that
+#   pulls); HHA "Brilliant Bone Blades"; GHA "Kars, the Ultimate Thing, is born!" (the
+#   transformation, which is his Power Up awakening here).
+# - Ours, and why: the HHA and the multi-slash take ASBR's names (renamed on 02/12/2026).
+#   The GHA "Deluge of Light" is our own name for a sheet of light blades: ASBR's GHA is
+#   the transformation, which the awakening already is (asked of the owner).
+#
 # Nature "pillar_man": the Ripple burns him double, and so does the sun - which is
 # exactly what he spent a hundred thousand years trying to be free of.
 # Style key: Light Mode. The blades come out, every blow gains reach, and his walk
@@ -200,11 +213,11 @@ wall_bounce = true
 cancel_on_hit = ["special"]
 anim = "heavy"
 
-# Brilliant Bone Blades: the whole arm sweeps in one movement.
+# ASBR's "Behold, frozen brilliance!": the whole arm sweeps in one movement.
 [stances.light.moves.heavy]
 shout = "KISAI KATTO !"
-label = "LAMES ÉCLATANTES"
-label_en = "BRILLIANT BONE BLADES"
+label = "CONTEMPLE CET ÉCLAT FIGÉ !"
+label_en = "BEHOLD, FROZEN BRILLIANCE!"
 info = "Huit tranches en un seul mouvement du bras ; la dernière envoie au mur"
 info_en = "Eight cuts in one movement of the arm; the last one hits the wall"
 shape = "line"
@@ -301,10 +314,13 @@ vulnerable_mult = 2.0
 break_hitstun_f = 20
 refund = 0.5
 cinematic = "ultimate_thing"
-cinematic_s = 4.6
+# 5.5 s: the stone settles, the mask closes, the light comes out, the wings open.
+cinematic_s = 5.5
 sun_immune = true
 label = "SUPER AJA"
 label_en = "SUPER AJA"
+info = "5 s immobile, dégâts reçus doublés, un gros coup l'interrompt. Puis la forme de vie ultime : d'autres coups, et le soleil ne le brûle plus"
+info_en = "5 s standing still, taking double damage, a hard blow breaks it. Then the Ultimate Life Form: new moves, and the sun no longer burns him"
 
 # Five seconds of standing perfectly still with a stone mask over his face: he takes
 # double, he cannot answer, and a real blow (20 frames of hitstun or more) knocks it
@@ -363,7 +379,7 @@ anim = "heavy"
 shout = "CE N'EST PAS POSSIBLE !"
 shout_en = "THIS CANNOT BE!"
 label = "TENTACULE DE POULPE"
-label_en = "THIS CANNOT BE!"
+label_en = "OCTOPUS TENTACLE"
 info = "Un tentacule de poulpe balaie devant lui et ramène l'adversaire à portée de griffes"
 info_en = "An octopus tentacle sweeps and drags the opponent back into claw range"
 shape = "line"
@@ -375,6 +391,7 @@ hits = 3
 hit_every_f = 6
 pull = 260
 pull_range = 70
+drain = 0.2
 damage = 18
 last_damage = 40
 reach = 76
@@ -385,35 +402,33 @@ last_knockback = 120
 hitstop_f = 5
 anim = "special"
 
-# The genes of everything he has ever touched: feathers first, then the piranha that
-# follows you. ("The power of supreme genes!", ASBR.)
-drain = 0.2
+# A hand sent off on its own. JoJo Wiki: as the Ultimate Thing he can "split off body
+# parts into independent organisms, such as turning a hand into a flesh-eating squirrel".
+# Slow, relentless, and it feeds: a creature, not a bullet.
 [stances.ultimate.moves.heavy_alt]
-shout = "LE POUVOIR DES GÈNES SUPRÊMES !"
-shout_en = "THE POWER OF SUPREME GENES!"
-label = "GÈNES SUPRÊMES"
-label_en = "SUPREME GENES"
-info = "Avec une direction : une volée de plumes, puis un piranha qui te suit"
-info_en = "With a direction: a volley of feathers, then a piranha that follows you"
-startup_f = 14
+shout = "VA LE MANGER."
+shout_en = "GO AND EAT HIM."
+label = "ÉCUREUIL CARNIVORE"
+label_en = "FLESH-EATING SQUIRREL"
+info = "Avec une direction : sa main part en écureuil carnivore, qui poursuit et mord"
+info_en = "With a direction: his hand leaves as a flesh-eating squirrel that chases and bites"
+startup_f = 16
 active_f = 1
-recovery_f = 24
+recovery_f = 26
+cooldown_s = 3.5
 anim = "special"
 
 [stances.ultimate.moves.heavy_alt.projectile]
-look = "blade"
-speed = 300
+look = "critter"
+speed = 115
 radius = 5
-damage = 26
-lifetime_s = 1.4
-hitstun_f = 22
-knockback = 150
-hitstop_f = 5
-count = 3
-spread_deg = 26
-waves = 2
-wave_every_f = 10
-homing_deg_s = 90
+damage = 30
+drain = 0.3
+lifetime_s = 3.0
+hitstun_f = 24
+knockback = 110
+hitstop_f = 6
+homing_deg_s = 220
 
 [stances.ultimate.moves.special]
 shout = "MON ONDE !"
@@ -436,30 +451,75 @@ knockback = 220
 hitstop_f = 8
 anim = "special"
 
+# The wings. He does not walk any more when he does not want to: he crosses the arena
+# and comes down on the spot you aim at, and the landing is what hurts.
 [stances.ultimate.moves.special_alt]
-label = "PEAU DE PIERRE"
-label_en = "STONE SKIN"
-info = "Avec une direction : il se referme sur lui-même, blindé, et se régénère"
-info_en = "With a direction: he closes over himself, armored, and regenerates"
-startup_f = 10
-active_f = 20
-recovery_f = 16
-armor = 3
+shout = "TU NE PEUX PAS ME SUIVRE."
+shout_en = "YOU CANNOT FOLLOW ME."
+label = "AILES"
+label_en = "WINGS"
+info = "Avec une direction : il déploie ses ailes, traverse l'arène et retombe sur le point visé"
+info_en = "With a direction: he opens his wings, crosses the arena and lands on the aimed spot"
+startup_f = 11
+active_f = 5
+recovery_f = 18
+leap = 190
+leap_to = "cursor"
+leap_height = 44
+invincible_f = 14
 buff = "regrowth"
-cooldown_s = 10
-anim = "pose"
+damage = 46
+reach = 0
+radius = 16
+hitstun_f = 26
+knockback = 260
+hitstop_f = 8
+cooldown_s = 5
+anim = "leap"
 
+# Landing on his wings, he is already mending: the Ultimate Life Form heals as it moves.
 [buffs.regrowth]
-duration_s = 4
-damage_taken_mult = 0.55
-heal_per_s = 40
+duration_s = 3
+damage_taken_mult = 0.7
+heal_per_s = 26
+
+# Awakened, his Heart Heat Attack is not the blade storm any more. JoJo Wiki: he "turned
+# his feathers into armadillo-scale projectiles that became piranhas and octopus
+# tentacles" to bring down Joseph's plane. Here they close in from every side at once.
+[stances.ultimate.moves.hha]
+shout = "LE POUVOIR DES GÈNES SUPRÊMES !"
+shout_en = "THE POWER OF SUPREME GENES!"
+label = "GÈNES SUPRÊMES"
+label_en = "SUPREME GENES"
+info = "Ses plumes deviennent des bêtes et se referment sur l'adversaire de tous les côtés"
+info_en = "His feathers become beasts and close in on the opponent from every side"
+startup_f = 18
+active_f = 1
+recovery_f = 28
+invincible_f = 16
+anim = "special"
+
+[stances.ultimate.moves.hha.projectile]
+look = "critter"
+origin = "ring"
+ring_radius = 58
+speed = 170
+radius = 5
+damage = 22
+drain = 0.15
+lifetime_s = 1.2
+hitstun_f = 26
+knockback = 180
+hitstop_f = 6
+count = 6
+homing_deg_s = 120
 
 # Super moves -----------------------------------------------------------------------------
 
 [moves.hha]
 shout = "KISAI KATTO !"
-label = "ORAGE DE LAMES"
-label_en = "BLADE STORM"
+label = "LAMES D'OS ÉCLATANTES"
+label_en = "BRILLIANT BONE BLADES"
 info = "Toutes les lames à la fois, sur toute la portée ; invincible au démarrage"
 info_en = "Every blade at once, over the whole reach; invincible on startup"
 shape = "line"

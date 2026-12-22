@@ -12,7 +12,7 @@ from jojo_arena.engine.input import KEY_SCANCODES, InputManager
 from jojo_arena.engine.scene import SceneManager
 from jojo_arena.ui.backdrop import CYCLE_F, MenuBackdrop
 from jojo_arena.ui.icons import ICONS_DIR
-from jojo_arena.ui.select_scene import CharacterSelectScene
+from jojo_arena.ui.select_scene import GRID_COLS, CharacterSelectScene
 from jojo_arena.ui.title_scene import GROUP_F, TitleScene
 
 
@@ -84,7 +84,7 @@ def test_the_select_screen_has_a_tab_per_part(ctx):
     assert select.tab == 4 and select.cursor is None and select.backdrop.part == 4
     press(ctx, "Return")
     assert select.picks == [] and select.toast_f > 0
-    press(ctx, "Q", "Return")  # back to part 3, pick Kakyoin
+    press(ctx, "Q", "Return", "Return")  # back to part 3, pick Kakyoin, keep his poses
     assert select.fighter_ids == ("kakyoin",)
     press(ctx, "Q", "Q")  # part 1, then the picked fighter is not on screen
     assert select.tab == 1
@@ -102,3 +102,37 @@ def test_the_title_screen_shows_one_part_at_a_time(ctx):
         title.update()
     title.draw(ctx.display.surface)
     assert title.backdrop.part == title.group[0]
+
+
+def test_every_fighter_stands_in_one_camp_or_the_other():
+    """The title screen faces the two camps off; nobody may be missing from it."""
+    for fighter in load_roster():
+        if fighter.selectable:
+            assert fighter.side in ("hero", "villain"), fighter.id
+
+
+def test_each_part_brings_both_camps_to_the_title_screen():
+    """A part with only heroes on screen would not be that part's fight."""
+    for part in {f.part for f in load_roster() if f.selectable}:
+        cast = [f for f in load_roster() if f.selectable and f.part == part]
+        assert {f.side for f in cast} == {"hero", "villain"}, part
+
+
+def test_a_complete_part_shows_no_slot_still_to_come(ctx):
+    """Phantom Blood is all in: its tab shows its six fighters and nothing else, the
+    short last row centred, and the cursor never lands on an empty cell."""
+    select = CharacterSelectScene(ctx, "versus", cursor="jonathan")
+    ctx.scenes.switch(select)
+    ctx.scenes.apply_pending()
+    assert select.tab == 1 and select.cells() == len(select.grid())
+    for key in ("Down", "Right", "Right", "Right", "Up", "Left", "Down", "Down"):
+        press(ctx, key)
+        assert select.cursor is not None, key
+    last_row = [select._cell_rect(i) for i in range(GRID_COLS, len(select.grid()))]
+    first_row = [select._cell_rect(i) for i in range(GRID_COLS)]
+    middle = (first_row[0].left + first_row[-1].right) / 2
+    assert abs((last_row[0].left + last_row[-1].right) / 2 - middle) <= 1
+    press(ctx, "E", "E", "E")  # part 4 still has fighters to come: whole rows stay open
+    assert select.tab == 4
+    assert not select.parts[select.tab].complete
+    assert select.cells() == GRID_COLS * select.rows() >= len(select.grid())

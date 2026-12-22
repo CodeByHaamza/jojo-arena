@@ -1,0 +1,109 @@
+# The Fool (Iggy's Stand, Part 3): look file for tools/make_sprites.py. Built like a dog
+# (`body_plan = "dog"`), with wheels for hind legs.
+#
+# JoJo Wiki, "The Fool", Appearance (read 17/11/2026, https://jojowiki.com/The_Fool): made
+# of sand, it usually takes the form of a mechanical quadruped, a dog and a car chassis
+# together: mechanical pawed forelegs held on by cables, thick wheels for hind legs, and a
+# snarling tribal mask with eight feathers. Colours ("Color Schemes", the anime): a silver
+# body with gold joints, black armour and wheels, beige, white and orange feathers.
+
+name = "The Fool"
+body_plan = "dog"
+
+pose = "spread"
+
+[palette]
+sand = ["#6a6a74", "#a8a8b4", "#d0d0d8", "#f0f0f6"]   # silver
+armor = "#2a2830"        # black
+gold = "#c8a040"         # the joints
+feather = "#e6dccc"
+eyes = "#e04040"
+
+[body]
+head = "armor"
+torso = "sand"
+arms = "armor"
+hands = "gold"
+legs = "armor"
+feet = "gold"
+
+[face]
+eyes = "eyes"
+
+[beast]
+wheels = true
+mask = "armor"
+feathers = "feather"
+muzzle = "armor"
+ears = "armor"
+tail = "sand"
+
+# Pose with Iggy (the id of iggy.toml's duo pose; source there): reared up, mask first.
+[[poses.the_fool.down]]
+bob = -2
+head = [0, -2]
+hand_r = [3, -10]
+hand_l = [-3, -10]
+
+[[poses.the_fool.right]]
+bob = -2
+lean = -1
+head = [1, -2]
+hand_r = [4, -10]
+hand_l = [3, -9]
+
+# The hang glider (iggy.toml): spread wide and flat.
+[[poses.deltaplane.down]]
+bob = -4
+hand_r = [10, -6]
+hand_l = [-10, -6]
+
+[[poses.deltaplane.right]]
+bob = -4
+lean = 3
+hand_r = [8, -4]
+hand_l = [6, -4]
+
+# The sand dome (iggy.toml): hunched over him, the forelegs down on either side.
+[[poses.dome.down]]
+bob = 4
+head = [0, 3]
+hand_r = [6, 2]
+hand_l = [-6, 2]
+
+[[poses.dome.right]]
+bob = 4
+lean = 2
+head = [2, 3]
+hand_r = [5, 2]
+hand_l = [3, 2]
+
+# Its colours ------------------------------------------------------------------------------
+# JoJo Wiki, "The Fool", "Color Schemes" (read 17/11/2026), worn with the same medium's
+# colours of Iggy.
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "JoJo Wiki, The Fool, Color Schemes : l'anime"
+
+# A yellow body, dark maroon and red armour, blue, white and red feathers.
+[colors.asb]
+label = "All-Star Battle"
+label_en = "All-Star Battle"
+source = "JoJo Wiki, The Fool, Color Schemes : All-Star Battle"
+
+[colors.asb.palette]
+sand = ["#7a6420", "#c8a838", "#e8cc58", "#fff0a0"]
+armor = "#5a1a24"
+feather = "#4a80d0"
+
+# Silver with dark gold joints, black armour, grey and dark red feathers.
+[colors.eoh]
+label = "Eyes of Heaven"
+label_en = "Eyes of Heaven"
+source = "JoJo Wiki, The Fool, Color Schemes : Eyes of Heaven"
+
+[colors.eoh.palette]
+gold = "#8a6a2a"
+feather = "#9a9aa2"

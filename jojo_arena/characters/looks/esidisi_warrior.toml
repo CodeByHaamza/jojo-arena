@@ -1,0 +1,74 @@
+# Esidisi in the "Ultimate Warriors from Ancient Times" arc: a costume of looks/esidisi.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Esidisi, "Costumes": Special Costume A, origin the
+#   "Ultimate Warriors from Ancient Times" arc (ASBR does not have it) (https://jojowiki.com/Eyes_of_Heaven/Esidisi).
+# - The render EOH_Eisidisi_Special_A.png: the headpiece, a bare chest crossed by straps,
+#   a long loincloth, dark wraps up the shins, sandals. Tint A tan, tint B violet.
+
+base = "esidisi"
+
+[costume]
+label = "Guerrier antique"
+label_en = "Ancient warrior"
+source = "Eyes of Heaven, costume spécial A : l'arc des guerriers antiques"
+
+[palette]
+cloth = "#a8784a"
+wraps = "#2a2228"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 6.6
+
+[[parts]]
+type = "face_mark"
+material = "tattoo"
+shape = "x"
+
+[[parts]]
+type = "headband"
+material = "headpiece"
+gem = "ring"
+
+[[parts]]
+type = "earring"
+material = "ring"
+
+[[parts]]
+type = "pauldrons"
+material = "leather"
+size = 4.0
+rim = "skin_dark"
+
+[[parts]]
+type = "loincloth"
+material = "cloth"
+length = 0.75
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "headpiece"
+
+[[parts]]
+type = "boots"
+material = "wraps"
+length = 0.4
+
+[colors.tan]
+label = "Fauve"
+label_en = "Tan"
+source = "Eyes of Heaven, spécial A, couleur A : pagne fauve"
+
+
+[colors.violet]
+label = "Violet"
+label_en = "Violet"
+source = "Eyes of Heaven, spécial A, couleur B : pagne violet"
+
+[colors.violet.palette]
+cloth = "#6a3a9a"
+

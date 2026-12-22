@@ -80,6 +80,64 @@ type = "boots"
 material = "boots"
 length = 0.3
 
+# The outfit and its colours ---------------------------------------------------------------
+# JoJo Wiki, All-Star Battle R ★ Jonathan Joestar, "Costumes & Tints" (read 16/11/2026):
+# the normal costume is "Jonathan's main Phantom Blood attire", and its four tints are
+# the anime's colours (A), the cover of volume 4 (B), the cover of volume 3 (C) and the
+# Adventure Battle Card J-534 (D). The tones were read off the game's render of each tint
+# and brought to this sprite's own brightness. The leather (shoulder pads, boots) follows
+# the gloves and the boots of the render, the belt its belt.
+
+[costume]
+label = "Tenue de Phantom Blood"
+label_en = "Phantom Blood attire"
+source = "Sa tenue principale de Phantom Blood (ASBR, costume normal)"
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "ASBR, couleur A : les couleurs de l'anime"
+
+# All in greens: a dark green top, green trousers, lime leather.
+[colors.tome4]
+label = "Tome 4"
+label_en = "Volume 4"
+source = "ASBR, couleur B : la couverture du tome 4"
+
+[colors.tome4.palette]
+top = "#2f7030"
+trousers = "#5a9c40"
+pad = "#93b030"
+boots = "#6f9020"
+belt = "#869436"
+
+# Crimson and pink, olive leather, the hair gone dark plum.
+[colors.tome3]
+label = "Tome 3"
+label_en = "Volume 3"
+source = "ASBR, couleur C : la couverture du tome 3"
+
+[colors.tome3.palette]
+top = "#b02c4c"
+trousers = "#c8546e"
+pad = "#a0963e"
+boots = "#787230"
+belt = "#b08c3c"
+hair = "#5c2c48"
+
+# Violet and indigo, orange leather.
+[colors.j534]
+label = "Carte J-534"
+label_en = "Card J-534"
+source = "ASBR, couleur D : la carte Adventure Battle J-534"
+
+[colors.j534.palette]
+top = "#5c4eba"
+trousers = "#4a44a6"
+pad = "#c8742e"
+boots = "#8a4a22"
+belt = "#a26c3c"
+
 # Key-pose animations ------------------------------------------------------------------
 # [anims.<name>] replaces the generated animation of that name, or adds a new one that a
 # move picks in the kit (anim = "<name>"). One [[anims.<name>.<view>]] table per key pose,
@@ -217,3 +275,70 @@ foot_r = [2, 0]
 [[anims.heavy_overdrive.up]]
 hand_r = [-2, -4]
 hand_l = [1, -2]
+
+# JoJo poses ---------------------------------------------------------------------------
+# Picked on the select screen; the Pose key plays the one picked. Each was drawn from the
+# image named in `source`, looked at on JoJo Wiki (pages "JoJo Poses", the Jump Comics
+# covers, the Eyes of Heaven renders, the All-Star Battle R pages) on 15/11/2026. One key
+# per view: it breathes on its own.
+
+# The open hand spread before the face, the other low across the body.
+[poses.main_visage]
+label = "La main devant le visage"
+label_en = "Hand before the face"
+source = "Couverture du tome 4 (« JoJo Poses », JoJo Wiki) ; ASBR, provocation B"
+
+[[poses.main_visage.down]]
+head = [1, 0]
+hand_r = [-2, -18]
+elbow_r = [5, -1]
+hand_l = [3, -4]
+elbow_l = [-3, 0]
+
+[[poses.main_visage.right]]
+hand_r = [5, -18]
+elbow_r = [2, 1]
+hand_l = [2, -4]
+elbow_l = [-3, 0]
+
+# Eyes of Heaven: both fists up before the face, a knee lifted, the Ripple breathed in.
+[poses.garde_eoh]
+label = "La garde du Hamon"
+label_en = "Ripple guard"
+source = "Eyes of Heaven, rendu de Jonathan (galerie de JoJo Wiki)"
+
+[[poses.garde_eoh.down]]
+hand_l = [4, -17]
+elbow_l = [-4, 0]
+hand_r = [-3, -15]
+elbow_r = [4, 0]
+foot_l = [0, -3]
+knee_l = [-1, -3]
+
+[[poses.garde_eoh.right]]
+lean = 1
+hand_r = [7, -16]
+elbow_r = [1, 2]
+hand_l = [5, -14]
+elbow_l = [-1, 2]
+foot_r = [2, -3]
+knee_r = [3, -4]
+
+# The cover of volume 2: a fist raised beside the head, the other arm forward.
+[poses.poing_leve]
+label = "Le poing levé"
+label_en = "Raised fist"
+source = "Couverture du tome 2"
+
+[[poses.poing_leve.down]]
+lean = 1
+hand_r = [2, -20]
+elbow_r = [6, -2]
+hand_l = [-3, -6]
+elbow_l = [-2, 1]
+
+[[poses.poing_leve.right]]
+lean = 1
+hand_r = [3, -20]
+elbow_r = [4, -2]
+hand_l = [6, -6]

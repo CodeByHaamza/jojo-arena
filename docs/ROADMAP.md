@@ -2,6 +2,71 @@
 
 Ce qui est fait, ce qui est en cours et ce qui vient ensuite. Le détail du game design est dans [GDD.md](GDD.md) ; ce fichier dit **dans quel ordre** on le construit. On coche au fur et à mesure.
 
+## Où on en est (05/12/2026)
+
+Plan décidé le 14/11/2026 avec le propriétaire. Les étapes 0 à 4 sont faites, et le plan
+du 02/12/2026 (livrer, le son, la revue des parties 1 et 2, les restes de la partie 3),
+validé par le propriétaire, aussi, sauf ce qui attend ses fichiers ou ses choix : les
+thèmes d'ASBR et de l'anime, les intros de N'Doul, les bruitages CC0 et les tenues du
+manga. La revue des parties 1 et 2 : les sources de 18 kits (02/12) et une passe
+d'équilibrage du roster entier (03/12, voir le journal du GDD).
+
+0. [x] **Ménage git** : `develop` créée ; PR #2 à #5 (événements d'arène, St. Moritz, Air
+   Supplena, Santana refait) et #7 (Avdol) fusionnées. Le feu d'Avdol passe sur
+   l'altération `burn` commune.
+1. [x] **CI** (PR #8) : les PR vont sur `develop`, un merge dans `main` publie la Release
+   (`make release-pr VERSION=x.y.z`). Les PR tournent sur le runner du serveur maison
+   (`maison-jojo-runner`, 3 CPU, 3 Go), le `.exe` sur Windows chez GitHub. Voir
+   [INFRA.md](INFRA.md).
+2. [x] **Poses** (PR #9) : 3 poses seules par perso, 3 avec le Stand pour ses manieurs,
+   choisies à l'écran de sélection ; coudes et genoux dans le générateur ; les planches
+   chargées une seule fois. Design : `docs/superpowers/specs/2026-11-15-poses-design.md`.
+3. [x] **Costumes et couleurs** (16/11/2026) : comme ASBR et EoH, un perso a plusieurs
+   costumes et plusieurs couleurs par costume, choisis à l'écran de sélection avec les
+   poses ; en match miroir, le second prend une autre couleur. Design :
+   `docs/superpowers/specs/2026-11-15-costumes-couleurs-design.md`.
+   - [x] Les couleurs de toute la partie 3 et des parties 1 et 2 (17/11/2026), toutes
+     sourcées (teintes d'ASBR ; « Color Schemes » de JoJo Wiki pour ceux qui ne sont dans
+     aucun jeu).
+   - [x] Les costumes spéciaux d'Eyes of Heaven (01/12/2026), puis Polnareff possédé
+     (02/12/2026) : 32 costumes, 20 persos en ont au moins un.
+   - [ ] Les tenues du manga qui ne sont dans aucun jeu : Bruford, Tarkus, Straizo, Santana,
+     Vanilla Ice, Hol Horse, Mariah et Pet Shop n'ont aucun costume dans ASBR ni EoH.
+4. [x] **Partie 3** (détail dans [PARTIE3.md](PARTIE3.md)) : les 13 persos jouables
+   (Joseph âgé le 15/11, Vanilla Ice, Hol Horse, Mariah, N'Doul, Anubis, Iggy et Pet Shop
+   le 17/11), les éveils de Jotaro et DIO (01/12), et les arènes : le manoir de DIO, le
+   pont et les toits du Caire, le rêve de Death 13 (17/11), le désert (02/12, Geb dans le
+   point d'eau), l'horloge qui s'effondre et les Situation Finishes d'ASBR avec « To Be
+   Continued » (02/12).
+5. [ ] **Sons** : jamais de voix, de musique ou de son extrait des jeux ou de l'anime dans le
+   dépôt ; tout vit dans le pack **local** du joueur.
+   - [x] **Le pack de sons** (15/11/2026) : le jeu lit `sound_pack/` à côté des réglages du
+     joueur (bruitages, musiques, voix), `tools/sound_pack.py` dit quoi y mettre, vérifie et
+     coupe.
+   - [x] **Rempli depuis les jeux du propriétaire** (01/12/2026) : les voix et les bruitages
+     d'All-Star Battle R (sa copie Steam), N'Doul et les attaques à deux d'Eyes of Heaven.
+   - [x] **La musique suit les persos** (02/12/2026) : le thème de chacun (ASBR d'abord,
+     Eyes of Heaven sinon), celui de l'anime, et une musique sous « To Be Continued ».
+   - [ ] Les thèmes d'ASBR à identifier (le jeu ne les nomme pas), ceux de l'anime et
+     Roundabout (fichiers du propriétaire), les intros de N'Doul par adversaire, les voix
+     des cartes d'EoH ; des bruitages CC0 par défaut, dans le dépôt, avec leurs crédits.
+6. [x] **Optimisation mesurée** (03/12/2026) : sur les arènes les plus chargées, un pas de
+   simulation coûte 0,1 ms en moyenne (0,4 ms au pire), une image dessinée 1 ms (3 ms au
+   pire) et l'agrandissement ×4 vers une fenêtre 1080p 0,8 ms, pour 16,7 ms par image :
+   rien à optimiser. `tests/test_budget.py` garde dix fois cette marge. La mémoire, elle, a
+   été réduite le 02/12 (menus de 800 à 85 Mo, pack de sons lu depuis le disque).
+
+Questions ouvertes : le feu commun doit-il s'éteindre au dash ou ne jamais tuer, comme
+celui qu'Avdol avait à l'origine ? Une commande `/jojo` pour Yasuho et l'annonce des
+Releases sur Discord (dépôt `maison`) ? La première Release : `make release-pr
+VERSION=0.2.0` (la section 0.1.0 du CHANGELOG existe déjà).
+
+Remarques mineures laissées de côté : celles de la relecture de la CI (`release-pr` à
+reprendre après un échec, espacement du CHANGELOG, concurrence des releases...) et de
+celle des poses (pose en duo pendant un portage, aides en bas d'écran pendant l'étape de
+pose, coutures et revers sur un membre plié, `Limb.end_direction` inutilisé, deux tests
+manquants).
+
 ## Fait
 
 - [x] **Vague 0, le moteur** : boucle à 60 Hz déterministe, arène du Caire, garde, esquive, Heart Heat, clash, rounds, mort subite.
@@ -97,7 +162,8 @@ Ce que ça apporte au jeu, au-delà du roster : le Hamon et le soleil **servent 
 - [x] **Entraînement avancé** : action du mannequin choisie dans son kit avec délai réglable entre chaque répétition (0 = riposte à la frame près), enchaînement, rapprochement, garde entre deux ; enregistrer une action jouée par J2 et la rejouer en boucle ; frise des frames des deux persos avec l'avantage mesuré ; données de frames des deux côtés.
 - [x] **Réglage des touches dans le jeu** : Options, « Changer les touches » (échange si la touche est déjà prise, retour aux touches par défaut).
 - [x] **Vibration et barre lumineuse** de la manette, par événement de combat ; couleur du perso sur DualShock 4 / DualSense ; réglage de 0 à 10 dans Options.
-- [x] **Power Up : l'éveil** — la touche sert enfin. Un kit déclare un `[awakening]` : une posture où il bascule pour de bon contre des barres de Heart Heat, avec l'option de ne plus craindre le soleil. Kars l'utilise (Super Aja, forme de vie ultime). Reste à l'ouvrir aux autres (Jotaro : +1 s de temps arrêté).
+- [x] **Power Up : l'éveil** — la touche sert enfin. Un kit déclare un `[awakening]` : une posture où il bascule pour de bon contre des barres de Heart Heat, avec l'option de ne plus craindre le soleil. Kars l'utilise (Super Aja, forme de vie ultime) ; Jotaro (+1 s de temps arrêté, après en avoir vécu 2 s dans celui de l'adversaire) et DIO (le sang d'un Joestar, en cinématique) depuis le 01/12/2026.
+- [x] **Partie 3, deuxième vague** (17/11 au 02/12/2026) : Avdol, Joseph âgé, Iggy, Pet Shop, Vanilla Ice, Hol Horse, Mariah, N'Doul, Anubis, le manoir de DIO et le désert. Notes, sources et ordre proposé dans [PARTIE3.md](PARTIE3.md).
 - [ ] **Flèche** et Chariot Requiem.
 - [ ] **Vague 2** (JoJolion), **Vague 3** (Hamon), **Vague 4** (icônes) : voir les priorités du GDD.
 - [ ] **Histoire**, puis **en ligne** (la simulation déterministe le prépare).
@@ -128,5 +194,5 @@ Classées par ce qu'elles apportent pour ce qu'elles coûtent.
 ## Outillage
 
 - `make check` avant de pousser ; `make hooks` une fois pour que ça se fasse tout seul à chaque commit.
-- La CI de GitHub lance le lint, tous les tests (y compris les combats aléatoires) et la tournée de captures (artefact `screenshots`). Sur `main`, elle construit aussi un `.exe` de test (artefact `JoJoArena-test-exe`).
-- Une Release avec le `.exe` se crée en poussant un tag `v*` (voir le README).
+- Les pull requests vont sur `develop` : la CI y lance le lint, tous les tests (y compris les combats aléatoires) et la tournée de captures (artefact `screenshots`), sur le serveur maison. Un merge dans `main` est une release : tests Linux et Windows, `.exe`, tag et Release (voir [INFRA.md](INFRA.md)).
+- Une Release se prépare avec `make release-pr VERSION=x.y.z` (voir le README).

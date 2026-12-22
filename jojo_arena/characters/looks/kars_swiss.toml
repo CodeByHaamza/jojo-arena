@@ -1,0 +1,80 @@
+# Kars in Switzerland: a costume of looks/kars.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, All-Star Battle R / Eyes of Heaven ★ Kars, "Costumes": Special Costume B,
+#   "Kars's Swiss attire" (https://jojowiki.com/Eyes_of_Heaven/Kars).
+# - The render EOH_Kars_Special_B.png: a wide-brimmed hat, a long coat over a fitted
+#   outfit of the same colour, a belt, tall boots. Tint A plum, tint B dark green.
+
+base = "kars"
+
+[costume]
+label = "En Suisse"
+label_en = "In Switzerland"
+source = "ASBR et Eyes of Heaven, costume spécial B : sa tenue en Suisse"
+
+[palette]
+cloth = "#6a1e4a"
+hat = "#5a1a3e"
+
+[body]
+torso = "cloth"
+arms = "cloth"
+legs = "cloth"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+volume = 7.8
+back_length = 15
+curl = true
+
+[[parts]]
+type = "top_hat"
+material = "hat"
+fedora = true
+band = "band"
+
+[[parts]]
+type = "coat"
+material = "cloth"
+length = 0.85
+open = true
+opening = 3
+collar = true
+lining = "band"
+
+[[parts]]
+type = "belt"
+material = "band"
+buckle = "guard"
+
+[[parts]]
+type = "boots"
+material = "band"
+tall = true
+
+[[parts]]
+type = "arm_blade"
+material = "blade"
+length = 17
+width = 1.7
+curve = 6.5
+back = 8
+
+[colors.plum]
+label = "Prune"
+label_en = "Plum"
+source = "Eyes of Heaven, spécial B, couleur A : prune"
+
+
+[colors.green]
+label = "Vert sombre"
+label_en = "Dark green"
+source = "Eyes of Heaven, spécial B, couleur B : vert sombre"
+
+[colors.green.palette]
+cloth = "#1e4a32"
+hat = "#163a26"
+

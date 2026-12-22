@@ -1,0 +1,453 @@
+# Muhammad Avdol (Part 3) - Magician's Red. GDD: "Stand · Zoner feu": mid range, zone
+# control. Crossfire Hurricane, ropes of fire that bind; Great Heat Attack: Crossfire
+# Hurricane Special.
+#
+# Sources. First written on 24/10/2026 from search summaries; re-read on 15/11/2026 on
+# the page itself, and the kit brought in line with it at the owner's request ("fais
+# comme dans ASBR"):
+# - JoJo Wiki, "Magician's Red" (https://jojowiki.com/Magician's_Red): a close-range
+#   Stand that freely makes and shapes fire, hot enough to melt metal in the air; it can
+#   set off its flames from afar; a single kick from it broke Judgement's armor.
+# - JoJo Wiki, ASBR Avdol (https://jojowiki.com/All-Star_Battle_R/Muhammad_Avdol):
+#   * HP 1000. Normals, Stand off: a slapping hand, a two-hit upward punch that
+#     launches, a swipe from Magician's Red. Stand on: the Stand slaps forward, kicks
+#     forward, then breathes fire in four hits.
+#   * Throw "Red Bind!": Magician's Red binds the opponent with rope-like flame, lets
+#     go, and breathes fire into their face.
+#   * "Crossfire Hurricane": a fire ankh that flies forward; it disappears if Avdol
+#     takes damage.
+#   * "Crossfire Hurricane Variation": a delayed ankh trap; the button held sets how far
+#     away it erupts (30 for the ankh, 65 for the eruption).
+#   * "Must I do this the hard way?": the ropes of Red Bind thrown at range, three hits;
+#     the heavy version binds the opponent and leaves them open. It can be blocked.
+#   * Stand skills: "I'll burn you to cinders!" (Magician's Red bursts flame outward and
+#     launches: a reversal and an anti-air), "Flaming Detector" (a slow homing flame;
+#     Avdol can act while it flies; it disappears if he is hit), "HELL 2 U!" (a Stand
+#     rush whose last hit walls), "Now's my chance!" (Magician's Red charges, then
+#     punches downward after a short delay and launches; it absorbs one strike, and a
+#     strike against it releases the punch early).
+#   * Heart Heat Attack "Give me four wishes instead!": Magician's Red flies forward in
+#     a kick.
+#   * Great Heat Attack (Crossfire Hurricane Special): a ring of ankh-shaped flames,
+#     then a barrage.
+# Choices for a top-down arena:
+# - The Variation's distance is the aimed point (mouse or right stick) instead of
+#   three buttons, and it waits for a step instead of a timer: the same trap, made
+#   where it reads best from above.
+# - ASBR has three strengths of each skill: we keep the heavy one, the one that shows
+#   what the move is for (the ropes that bind, the punch that launches).
+# - The throw is his neutral heavy blow (as DIO's grab is): the swipe of Magician's Red
+#   that used to be there is already his third light blow, as in ASBR.
+# - Everything Magician's Red touches catches fire (`status = "burn"`, the same fire
+#   as Esidisi's): it keeps burning after the blow, which is what makes him a zoner
+#   and not a brawler.
+# - The Flaming Detector "detects life" (JoJo Wiki, Magician's Red): used, it finds an
+#   opponent hidden from sight (Vanilla Ice in Cream's void) for 2 s (`reveal_s`).
+#
+# Feel: a calm, proud fortune teller who never runs after anyone. Keep your distance
+# and you burn; come close and the bird is already there.
+
+name = "Muhammad Avdol"
+max_hp = 1000  # ASBR
+walk_speed = 100
+strength = 1.5  # Magician's Red: its kick broke Judgement's armor
+style = { type = "stance_toggle", off = "base", on = "stand", stand_body = true }
+
+# Avdol, Magician's Red called back ---------------------------------------------------
+
+[stances.base]
+label = "SANS STAND"
+label_en = "NO STAND"
+
+# Slap, rising double punch, then Magician's Red's claw: the same button three times
+# (his three standing normals in ASBR).
+[stances.base.moves.light]
+label = "GIFLE"
+label_en = "SLAP"
+info = "Rapide. Encore la touche : double poing montant, puis la griffe de Magician's Red"
+info_en = "Fast. Press again: rising double punch, then Magician's Red's claw"
+startup_f = 5
+active_f = 3
+recovery_f = 10
+damage = 26
+reach = 15
+radius = 10
+hitstun_f = 18
+knockback = 80
+hitstop_f = 4
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light2"
+
+[stances.base.moves.light2]
+label = "DOUBLE POING MONTANT"
+label_en = "RISING DOUBLE PUNCH"
+info = "S'enchaîne sur la gifle : deux coups vers le haut, le second soulève"
+info_en = "Follows the slap: two blows upward, the second lifts"
+startup_f = 6
+active_f = 6
+recovery_f = 11
+hits = 2
+hit_every_f = 3
+damage = 14
+last_damage = 16
+reach = 14
+radius = 11
+hitstun_f = 20
+knockback = 40
+last_knockback = 150
+hitstop_f = 4
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light3"
+anim = "heavy"
+
+[stances.base.moves.light3]
+shout = "MAGICIAN'S RED !"
+label = "GRIFFE DE MAGICIAN'S RED"
+label_en = "MAGICIAN'S RED'S CLAW"
+info = "Le Stand surgit et griffe : l'adversaire prend feu"
+info_en = "The Stand appears and claws: the opponent catches fire"
+stand_flash = true
+startup_f = 8
+active_f = 4
+recovery_f = 18
+damage = 38
+reach = 22
+radius = 12
+hitstun_f = 26
+knockback = 260
+hitstop_f = 8
+status = "burn"
+status_s = 1.0
+cancel_on_hit = ["special"]
+anim = "heavy"
+
+# Red Bind!, his throw: bound in ropes of flame, let go, and fire breathed in the face.
+[stances.base.moves.heavy]
+shout = "RED BIND !"
+label = "RED BIND !"
+info = "Saisie de près : ligoté par des cordes de feu, puis un souffle en plein visage. Imparable"
+info_en = "A grab up close: bound in ropes of fire, then a breath to the face. Unblockable"
+stand_flash = true
+unblockable = true
+startup_f = 12
+active_f = 4
+recovery_f = 26
+damage = 90
+reach = 16
+radius = 12
+hitstun_f = 36
+knockback = 280
+hitstop_f = 10
+status = "burn"
+status_s = 2.0
+clashable = false
+fx = "flame_burst"
+anim = "grab"
+
+# Must I do this the hard way?: the same ropes thrown in a line. They can be blocked;
+# caught, the opponent is tied where they stand and left open.
+[stances.base.moves.heavy_alt]
+shout = "MUST I DO THIS THE HARD WAY ?"
+label = "MUST I DO THIS THE HARD WAY ?"
+info = "Avec une direction : des cordes de feu lancées au loin. Trois coups, le dernier ligote sur place"
+info_en = "With a direction: ropes of fire thrown far. Three hits, the last one binds on the spot"
+shape = "line"
+fx = "fire_rope"
+stand_flash = true
+startup_f = 16
+active_f = 9
+recovery_f = 26
+hits = 3
+hit_every_f = 3
+damage = 12
+last_damage = 44
+reach = 64
+radius = 6
+hitstun_f = 50
+knockback = 0
+hitstop_f = 4
+status = "burn"
+status_s = 2.0
+cooldown_s = 2
+anim = "special"
+
+[stances.base.moves.special]
+shout = "CROSSFIRE HURRICANE !"
+label = "CROSSFIRE HURRICANE"
+info = "Un ankh de feu qui vole droit devant et enflamme"
+info_en = "A fire ankh that flies straight ahead and sets alight"
+stand_flash = true
+startup_f = 16
+active_f = 1
+recovery_f = 22
+anim = "special"
+
+[stances.base.moves.special.projectile]
+look = "ankh"
+speed = 230
+radius = 6
+damage = 48
+lifetime_s = 1.4
+hitstun_f = 26
+knockback = 220
+hitstop_f = 6
+status = "burn"
+status_s = 2.0
+fragile = true  # ASBR: it disappears if Avdol takes damage
+
+# The Variation: an ankh laid where he aims (mouse or right stick), that erupts when the
+# opponent steps on it.
+[stances.base.moves.special_alt]
+shout = "CROSSFIRE HURRICANE VARIATION !"
+label = "CROSSFIRE HURRICANE VARIATION"
+info = "Avec une direction : un ankh posé là où tu vises (2 max). Il jaillit quand on marche dessus"
+info_en = "With a direction: an ankh laid where you aim (2 max). It erupts when stepped on"
+stand_flash = true
+startup_f = 14
+active_f = 1
+recovery_f = 18
+anim = "special"
+
+[stances.base.moves.special_alt.trap]
+at_cursor = true
+distance = 150
+radius = 13
+lifetime_s = 8
+max_count = 2
+
+# The eruption comes up right under whoever stepped on it (a ring of radius 0).
+[stances.base.moves.special_alt.trap.projectile]
+look = "eruption"
+origin = "ring"
+ring_radius = 0
+speed = 0
+radius = 18
+damage = 62
+lifetime_s = 0.3
+hitstun_f = 30
+knockback = 240
+hitstop_f = 8
+status = "burn"
+status_s = 1.5
+
+# Magician's Red out ---------------------------------------------------------------------
+
+[stances.stand]
+label = "AVEC MAGICIAN'S RED"
+label_en = "WITH MAGICIAN'S RED"
+walk_speed_mult = 0.92
+
+# Slap, kick, fire breath: the same button three times (Magician's Red's three standing
+# normals in ASBR).
+[stances.stand.moves.light]
+label = "CLAQUE DE MAGICIAN'S RED"
+label_en = "MAGICIAN'S RED'S SLAP"
+info = "Rapide. Encore la touche : coup de pied, puis souffle de feu"
+info_en = "Fast. Press again: a kick, then a breath of fire"
+startup_f = 6
+active_f = 3
+recovery_f = 10
+damage = 30
+reach = 22
+radius = 11
+hitstun_f = 19
+knockback = 90
+hitstop_f = 4
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light2"
+
+[stances.stand.moves.light2]
+label = "COUP DE PIED DE MAGICIAN'S RED"
+label_en = "MAGICIAN'S RED'S KICK"
+info = "S'enchaîne sur la claque : le Stand frappe du pied droit devant lui"
+info_en = "Follows the slap: the Stand kicks straight ahead"
+startup_f = 6
+active_f = 3
+recovery_f = 12
+damage = 32
+reach = 24
+radius = 12
+hitstun_f = 21
+knockback = 110
+hitstop_f = 5
+cancel_on_hit = ["light", "heavy", "special"]
+chain = "light3"
+anim = "kick"
+
+[stances.stand.moves.light3]
+label = "SOUFFLE DE FEU"
+label_en = "FIRE BREATH"
+info = "Magician's Red crache le feu : quatre coups, et l'adversaire brûle"
+info_en = "Magician's Red breathes fire: four hits, and the opponent burns"
+startup_f = 9
+active_f = 16
+recovery_f = 16
+hits = 4
+hit_every_f = 4
+damage = 9
+last_damage = 19
+reach = 28
+radius = 14
+hitstun_f = 22
+knockback = 30
+last_knockback = 260
+hitstop_f = 3
+status = "burn"
+status_s = 1.5
+cancel_on_hit = ["special"]
+fx = "flame_burst"
+anim = "heavy"
+
+# HELL 2 U!: three blows, the last one throws (three hits in ASBR R).
+[stances.stand.moves.heavy]
+shout = "HELL 2 U !"
+label = "HELL 2 U !"
+info = "Trois coups de Magician's Red qui avancent ; le dernier enflamme et envoie au mur"
+info_en = "Three blows from Magician's Red, pushing in; the last one ignites and walls"
+startup_f = 12
+active_f = 18
+recovery_f = 20
+hits = 3
+hit_every_f = 6
+lunge = 60
+damage = 22
+last_damage = 58
+reach = 24
+radius = 14
+hitstun_f = 18
+knockback = 60
+last_knockback = 400
+last_wall_bounce = true
+hitstop_f = 3
+status = "burn"
+status_s = 1.0
+anim = "light"
+
+# Now's my chance!: Magician's Red winds up, then punches downward. It takes one blow
+# without flinching, and a blow taken while it winds up lets the punch go at once.
+[stances.stand.moves.heavy_alt]
+shout = "NOW'S MY CHANCE !"
+label = "NOW'S MY CHANCE !"
+info = "Avec une direction : le Stand arme son poing puis frappe vers le bas. Il encaisse un coup, et ce coup déclenche le sien"
+info_en = "With a direction: the Stand winds up, then punches down. It takes one blow, and that blow sets off its own"
+startup_f = 22
+active_f = 4
+recovery_f = 22
+armor = 1
+armor_release = true
+damage = 80
+reach = 22
+radius = 15
+hitstun_f = 34
+knockback = 380
+hitstop_f = 12
+wall_bounce = true
+status = "burn"
+status_s = 2.0
+anim = "heavy"
+
+# Flaming Detector: a slow flame that hunts the opponent while Avdol keeps fighting.
+[stances.stand.moves.special]
+shout = "FLAMING DETECTOR !"
+label = "FLAMING DETECTOR"
+info = "Une flamme lente qui suit l'adversaire ; Avdol reste libre pendant ce temps. Elle détecte la vie : un adversaire invisible est révélé 2 s"
+info_en = "A slow flame that hunts the opponent; Avdol stays free meanwhile. It detects life: an unseen opponent is revealed for 2 s"
+startup_f = 12
+active_f = 1
+recovery_f = 14
+cooldown_s = 2.5
+reveal_s = 2
+anim = "special"
+
+[stances.stand.moves.special.projectile]
+look = "flame"
+speed = 105
+radius = 5
+damage = 32
+lifetime_s = 3.2
+hitstun_f = 22
+knockback = 120
+hitstop_f = 4
+homing_deg_s = 140
+status = "burn"
+status_s = 2.5
+fragile = true  # ASBR: it disappears if Avdol is hit
+
+# I'll burn you to cinders!: flames burst from the Stand's whole body. An anti-air.
+[stances.stand.moves.special_alt]
+shout = "I'LL BURN YOU TO CINDERS !"
+label = "I'LL BURN YOU TO CINDERS !"
+info = "Avec une direction : le Stand explose en flammes tout autour de lui. Invincible au départ"
+info_en = "With a direction: the Stand bursts into flame all around. Invincible at the start"
+startup_f = 10
+active_f = 6
+recovery_f = 26
+invincible_f = 10
+damage = 58
+reach = 4
+radius = 26
+hitstun_f = 32
+knockback = 340
+hitstop_f = 10
+status = "burn"
+status_s = 1.5
+clashable = false
+fx = "flame_burst"
+anim = "pose"
+
+# Super moves (same with or without the Stand) ------------------------------------------
+
+# Heart Heat Attack (1 bar): the kick that broke Judgement's armor, at full power.
+# Magician's Red flies forward to give it (ASBR): a line, not a blow on the spot.
+[moves.hha]
+shout = "GIVE ME FOUR WISHES INSTEAD !"
+label = "GIVE ME FOUR WISHES INSTEAD !"
+info = "Magician's Red fonce droit devant et frappe du pied de toute sa force ; invincible au démarrage"
+info_en = "Magician's Red flies straight ahead and kicks with all its strength; invincible on startup"
+stand_flash = true
+shape = "line"
+startup_f = 16
+active_f = 5
+recovery_f = 26
+invincible_f = 16
+damage = 160
+reach = 70
+radius = 12
+hitstun_f = 40
+knockback = 480
+hitstop_f = 14
+wall_bounce = true
+status = "burn"
+status_s = 2.5
+clashable = false
+anim = "kick"
+
+# Great Heat Attack (2 bars): the ankhs gather in a ring around the opponent. If they
+# catch, the cutscene: the ring closes, then the barrage.
+[moves.gha]
+shout = "CROSSFIRE HURRICANE SPECIAL !"
+label = "CROSSFIRE HURRICANE SPECIAL"
+info = "Un anneau d'ankhs se forme autour de l'adversaire. S'il prend : l'anneau se referme et tout brûle"
+info_en = "A ring of ankhs forms round the opponent. If it catches: it closes and all burns"
+stand_flash = true
+startup_f = 18
+active_f = 5
+recovery_f = 28
+invincible_f = 12
+damage = 28
+reach = 120
+radius = 28
+hitstun_f = 40
+hitstop_f = 10
+clashable = false
+at_target = true
+fx = "ankhs"
+anim = "special"
+cinematic = "crossfire_special"
+cinematic_s = 4.2
+finish_damage = 270
+finish_hitstun_f = 50
+finish_knockback = 440
+finish_wall_bounce = true
+status = "burn"
+status_s = 3.0

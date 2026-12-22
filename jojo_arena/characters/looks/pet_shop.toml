@@ -1,0 +1,156 @@
+# Pet Shop (Part 3): look file for tools/make_sprites.py. A falcon: `body_plan = "bird"`
+# (see tools/spritegen/beast.py) - it flies above its shadow, the hands are its wing tips,
+# the feet its talons. Horus, its Stand, stays bound to its body: it shows in the ice.
+#
+# JoJo Wiki, "Pet Shop", Appearance (read 17/11/2026, https://jojowiki.com/Pet_Shop): a
+# falcon, a hooked beak, sharp talons; an ornate falconry hood with three feathers and a
+# heart, and a scarf. Colours ("Color Schemes", the anime): dark brown and tan feathers, a
+# light brown beak, blue eyes, a grey hood with a beige heart, a maroon scarf.
+
+name = "Pet Shop"
+body_plan = "bird"
+
+pose = "spread"
+
+[palette]
+plumage = "#5a3e2a"      # dark brown
+belly = "#c8a878"        # tan
+wing = "#4a3222"
+beak = "#b0885a"         # light brown
+talon = "#d0a040"
+hood = "#8a8a94"         # grey
+heart = "#d8c8a0"        # beige
+scarf = "#7a2a34"        # maroon
+eyes = "#4a80d0"
+
+[body]
+head = "plumage"
+torso = "plumage"
+arms = "wing"
+hands = "wing"
+legs = "plumage"
+feet = "talon"
+
+[face]
+eyes = "eyes"
+
+[beast]
+belly = "belly"
+beak = "beak"
+hood = "hood"
+heart = "heart"
+scarf = "scarf"
+tail = "wing"
+
+# JoJo poses ---------------------------------------------------------------------------
+# Picked on the select screen; the Pose key plays the one picked. Each was drawn from the
+# source named in `source`, looked at on 17/11/2026.
+
+# Wings flung wide, screeching.
+[poses.cri]
+label = "« Kyooon ! »"
+label_en = "\"Caaaaw!\""
+source = "ASBR, sa victoire (« Caaaaw! ») ; JoJo Wiki, Pet Shop"
+
+[[poses.cri.down]]
+head = [0, -2]
+hand_r = [6, -10]
+hand_l = [-6, -10]
+
+[[poses.cri.right]]
+head = [1, -2]
+hand_r = [4, -12]
+hand_l = [2, -10]
+
+# Diving at its prey, the wings folded back.
+[poses.pique]
+label = "Le piqué"
+label_en = "The dive"
+source = "ASBR, « Caw caw! » : il pique, puis remonte en boucle ; JoJo Wiki, Pet Shop poursuit Iggy"
+
+[[poses.pique.down]]
+bob = 4
+head = [0, 2]
+hand_r = [-6, 6]
+hand_l = [6, 6]
+
+[[poses.pique.right]]
+bob = 4
+lean = 3
+head = [2, 2]
+hand_r = [-8, 6]
+hand_l = [-6, 6]
+
+# Guarding the mansion: perched still, the wings closed, watching.
+[poses.gardien]
+label = "Le gardien du manoir"
+label_en = "The mansion's guard"
+source = "JoJo Wiki, Pet Shop : le gardien du manoir de DIO, qui tue quiconque s'en approche"
+
+[[poses.gardien.down]]
+bob = 2
+hand_r = [-8, 8]
+hand_l = [8, 8]
+
+[[poses.gardien.right]]
+bob = 2
+hand_r = [-8, 8]
+hand_l = [-8, 8]
+
+# The outfit and its colours ---------------------------------------------------------------
+# JoJo Wiki, Pet Shop, "Color Schemes" (read 17/11/2026). All-Star Battle R's tints (the
+# anime, the card J-249, JoJo 6251, Chara Heroes) are named on its page without their
+# tones: the wiki's colours of each medium are used.
+
+[costume]
+label = "Pet Shop"
+label_en = "Pet Shop"
+source = "JoJo Wiki, Pet Shop, Appearance : son apparence dans Stardust Crusaders"
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "JoJo Wiki, Pet Shop, Color Schemes : l'anime"
+
+# Pale and light brown feathers, a yellow beak, a gold hood with a brick-red heart, a
+# crimson scarf.
+[colors.manga]
+label = "Manga en couleur"
+label_en = "Coloured manga"
+source = "JoJo Wiki, Pet Shop, Color Schemes : le manga en couleur"
+
+[colors.manga.palette]
+plumage = "#a07850"
+belly = "#e0c8a0"
+wing = "#8a6440"
+beak = "#e8c840"
+hood = "#d8b040"
+heart = "#a84030"
+scarf = "#b02838"
+eyes = "#80c0e8"
+
+# Dark brown and white feathers, a tan beak, a silver hood with a yellow heart, a pink
+# scarf.
+[colors.eoh]
+label = "Eyes of Heaven"
+label_en = "Eyes of Heaven"
+source = "JoJo Wiki, Pet Shop, Color Schemes : Eyes of Heaven"
+
+[colors.eoh.palette]
+belly = "#ecebe6"
+hood = "#c8ccd8"
+heart = "#e8d040"
+scarf = "#e070a0"
+
+# Brown feathers, a gold hood with an olive heart, a magenta scarf.
+[colors.capcom]
+label = "Capcom"
+label_en = "Capcom"
+source = "JoJo Wiki, Pet Shop, Color Schemes : les jeux de combat de Capcom"
+
+[colors.capcom.palette]
+plumage = "#7a5232"
+hood = "#d0a838"
+heart = "#6a7a2a"
+scarf = "#c8389a"
+eyes = "#2a3a7a"

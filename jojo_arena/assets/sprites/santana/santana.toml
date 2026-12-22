@@ -6,6 +6,18 @@ chest = 28
 height = 46
 directions = ["down", "up", "right"]
 
+[costume]
+label = "Sa tenue"
+label_en = "His outfit"
+source = "JoJo Wiki, Santana, Appearance"
+
+[recolor]
+skin = [[191, 156, 65], [200, 168, 112], [213, 189, 155], [233, 223, 212]]
+skin_dark = [[117, 98, 53], [150, 121, 76], [175, 144, 107], [195, 179, 164]]
+hair = [[217, 193, 89], [224, 200, 138], [234, 217, 184], [250, 246, 240]]
+horn = [[219, 209, 157], [232, 224, 200], [248, 246, 240], [248, 246, 242]]
+cloth = [[138, 49, 40], [176, 58, 58], [197, 93, 99], [211, 156, 162]]
+
 [anims.idle]
 row = 0
 frames = 4
@@ -20,17 +32,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -75,64 +87,157 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.cross]
 row = 33
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
+
+[anims.hook]
+row = 36
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
+
+[anims.shoot]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 42
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 45
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 48
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 54
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 57
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 60
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 63
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 66
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 69
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 72
 frames = 2
 fps = 10
 loop = true
+
+[anims.pose_contorsion]
+row = 75
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_a_l_affut]
+row = 78
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_curieux]
+row = 81
+frames = 2
+fps = 4
+loop = true
+
+[poses.contorsion]
+label = "Le corps qui se plie"
+label_en = "The bending body"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : son corps qui se tord et s'ouvre où il veut"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.a_l_affut]
+label = "À l'affût"
+label_en = "On the prowl"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : le prédateur qui se glisse au ras du sol"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.curieux]
+label = "Curieux"
+label_en = "Curious"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : le Pilier qui découvre le monde des hommes et l'imite"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[colors.manga]
+label = "Manga en couleur"
+label_en = "Coloured manga"
+source = "JoJo Wiki, Santana, Color Schemes : le manga en couleur"
+stand = ""
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "JoJo Wiki, Santana, Color Schemes : l'anime"
+stand = ""
+
+[colors.anime.palette]
+skin = [[137, 131, 65], [168, 154, 90], [184, 171, 130], [207, 200, 184]]
+skin_dark = [[90, 85, 42], [124, 112, 64], [157, 139, 87], [179, 167, 141]]
+hair = [[175, 107, 35], [208, 122, 58], [216, 146, 106], [227, 189, 172]]
+cloth = [[213, 205, 183], [232, 228, 220], [247, 245, 243], [246, 245, 244]]
+horn = [[54, 36, 22], [90, 58, 42], [125, 80, 63], [162, 115, 102]]

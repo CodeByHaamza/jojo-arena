@@ -9,16 +9,22 @@
 #   selectable   = false keeps a fighter out of the character select screen.
 #   part         = the JoJo part the character comes from (parts.toml): its tab in the
 #                  character select screen.
+#   side         = "hero" or "villain": which camp it stands in on the title screen.
+#                  Stroheim is an officer of the Reich and no kind of hero, but in
+#                  Part 2 he fights the Pillar Men on Joseph's side, so he lines up
+#                  with them.
 # Character sheets are generated from characters/looks/<id>.toml by tools/make_sprites.py.
 
 # Part 1: Phantom Blood ------------------------------------------------------------------
 
 [[fighters]]
 id = "jonathan"
+side = "hero"
 part = 1
 name = "JONATHAN JOESTAR"
 kit = "jonathan"
 sprite = "jonathan/jonathan"
+costumes = { shirtless = "jonathan_shirtless/jonathan_shirtless", inherited_soul = "jonathan_inherited_soul/jonathan_inherited_soul" }
 role = "TANK - HAMON"
 blurb = "Coups lourds, grosse vie et Hamon à courte portée : il encaisse, puis il écrase."
 blurb_en = "Heavy blows, a big life and short-range Hamon: he takes it, then he crushes."
@@ -27,10 +33,12 @@ aura = "#ffd040"
 
 [[fighters]]
 id = "zeppeli"
+side = "hero"
 part = 1
 name = "WILL A. ZEPPELI"
 kit = "zeppeli"
 sprite = "zeppeli/zeppeli"
+costumes = { first = "zeppeli_first/zeppeli_first" }
 role = "MOBILITÉ - HAMON"
 role_en = "MOBILITY - HAMON"
 blurb = "Rapide et insaisissable : Zoom Punch, Hamon Cutter et grands bonds."
@@ -40,10 +48,12 @@ aura = "#ffd040"
 
 [[fighters]]
 id = "dio_p1"
+side = "villain"
 part = 1
 name = "DIO BRANDO"
 kit = "dio_p1"
 sprite = "dio_p1/dio_p1"
+costumes = { fireice = "dio_p1_fireice/dio_p1_fireice", mask = "dio_p1_mask/dio_p1_mask", overdrive = "dio_p1_overdrive/dio_p1_overdrive" }
 role = "BRUISER - VAMPIRE"
 blurb = "Il vole la vie, gèle ce qu'il touche et tire des yeux laser : seul le Hamon lui fait peur."
 blurb_en = "He steals life, freezes what he touches and fires eye beams: only Hamon scares him."
@@ -52,6 +62,7 @@ aura = "#ff4a6a"
 
 [[fighters]]
 id = "bruford"
+side = "villain"
 part = 1
 name = "BRUFORD"
 kit = "bruford"
@@ -65,6 +76,7 @@ aura = "#b080ff"
 
 [[fighters]]
 id = "tarkus"
+side = "villain"
 part = 1
 name = "TARKUS"
 kit = "tarkus"
@@ -77,10 +89,12 @@ aura = "#ff4a4a"
 
 [[fighters]]
 id = "speedwagon"
+side = "hero"
 part = 1
 name = "SPEEDWAGON"
 kit = "speedwagon"
 sprite = "speedwagon/speedwagon"
+costumes = { ogre = "speedwagon_ogre/speedwagon_ogre" }
 # No Stand: the friends of Ogre Street, called in one after the other with the style key.
 stand_sprites = { tattoo = "tattoo/tattoo", amato = "amato/amato" }
 role = "BONUS - LA BANDE D'OGRE STREET"
@@ -94,10 +108,12 @@ aura = "#e86a9a"
 
 [[fighters]]
 id = "joseph_p2"
+side = "hero"
 part = 2
 name = "JOSEPH JOESTAR"
 kit = "joseph_p2"
 sprite = "joseph_p2/joseph_p2"
+costumes = { disguise = "joseph_p2_disguise/joseph_p2_disguise" }
 role = "TRICKSTER - HAMON"
 blurb = "Clackers qui reviennent, grenades et fils piégés : il prédit ton prochain coup."
 blurb_en = "Boomerang clackers, grenades and trip threads: he calls your next move."
@@ -106,10 +122,12 @@ aura = "#ffd040"
 
 [[fighters]]
 id = "caesar"
+side = "hero"
 part = 2
 name = "CAESAR ZEPPELI"
 kit = "caesar"
 sprite = "caesar/caesar"
+costumes = { first = "caesar_first/caesar_first", warrior = "caesar_warrior/caesar_warrior" }
 role = "ZONER - HAMON"
 blurb = "Des bulles chargées de Hamon : qui suivent, qui coupent, qui brûlent. Garde-toi à distance."
 blurb_en = "Bubbles charged with Hamon: they chase, they cut, they burn. Keep your distance."
@@ -118,10 +136,12 @@ aura = "#ffd040"
 
 [[fighters]]
 id = "lisa_lisa"
+side = "hero"
 part = 2
 name = "LISA LISA"
 kit = "lisa_lisa"
 sprite = "lisa_lisa/lisa_lisa"
+costumes = { gondolier = "lisa_lisa_gondolier/lisa_lisa_gondolier", venice = "lisa_lisa_venice/lisa_lisa_venice" }
 role = "CONTRÔLE - HAMON"
 role_en = "CONTROL - HAMON"
 blurb = "Son écharpe fouette de loin, se fait lance, et sa parade renvoie tout."
@@ -131,6 +151,7 @@ aura = "#ffd040"
 
 [[fighters]]
 id = "straizo"
+side = "villain"
 part = 2
 name = "STRAIZO"
 kit = "straizo"
@@ -143,10 +164,12 @@ aura = "#e03030"
 
 [[fighters]]
 id = "wamuu"
+side = "villain"
 part = 2
 name = "WAMUU"
 kit = "wamuu"
 sprite = "wamuu/wamuu"
+costumes = { warrior = "wamuu_warrior/wamuu_warrior", rome = "wamuu_venice/wamuu_venice" }
 role = "HOMME DU PILIER - VENT"
 role_en = "PILLAR MAN - WIND"
 blurb = "Un guerrier qui ne frappe pas un adversaire désarmé, et qui tue tous les autres. Le vent lui dit où tu es."
@@ -156,10 +179,12 @@ aura = "#9ad8e8"
 
 [[fighters]]
 id = "esidisi"
+side = "villain"
 part = 2
 name = "ESIDISI"
 kit = "esidisi"
 sprite = "esidisi/esidisi"
+costumes = { warrior = "esidisi_warrior/esidisi_warrior" }
 role = "HOMME DU PILIER - FLAMME"
 role_en = "PILLAR MAN - FLAME"
 blurb = "Il pleure, il crie, et il te tire dessus avec son propre sang porté à cinq cents degrés."
@@ -169,10 +194,14 @@ aura = "#ff8a3c"
 
 [[fighters]]
 id = "kars"
+side = "villain"
 part = 2
 name = "KARS"
 kit = "kars"
 sprite = "kars/kars"
+costumes = { first = "kars_first/kars_first", swiss = "kars_swiss/kars_swiss" }
+# The Ultimate Life Form is not the same body: wings, loose hair, white blades.
+body_sprites = { ultimate = "kars_ultimate/kars_ultimate" }
 role = "HOMME DU PILIER - LUMIERE"
 role_en = "PILLAR MAN - LIGHT"
 blurb = "Celui qui a fait les masques de pierre. Des lames lui sortent des bras et ricochent sur les murs."
@@ -182,23 +211,26 @@ aura = "#e0a0e8"
 
 [[fighters]]
 id = "santana"
+side = "villain"
 part = 2
 name = "SANTANA"
 kit = "santana"
 sprite = "santana/santana"
-role = "HOMME DU PILIER - BRUT"
-role_en = "PILLAR MAN - RAW"
-blurb = "Aucun Mode, aucune technique : un corps qui s'ouvre ou il veut, et qui entre dans le tien."
-blurb_en = "No Mode, no technique: a body that opens where it likes, and gets inside yours."
+role = "HOMME DU PILIER - INFILTRATION"
+role_en = "PILLAR MAN - INFILTRATION"
+blurb = "Aucun Mode, mais un corps qui passe partout : sous le sol, en morceaux, et dans le tien."
+blurb_en = "No Mode, but a body that goes anywhere: under the floor, in pieces, and into yours."
 color = "#6e8a5a"
 aura = "#b4d49a"
 
 [[fighters]]
 id = "stroheim"
+side = "hero"
 part = 2
 name = "STROHEIM"
 kit = "stroheim"
 sprite = "stroheim/stroheim"
+costumes = { cyborg = "stroheim_cyborg/stroheim_cyborg" }
 role = "HUMAIN AUGMENTE - ARTILLERIE"
 role_en = "AUGMENTED HUMAN - ARTILLERY"
 blurb = "Ni onde ni Mode : une mitrailleuse a la place du bras, et des lampes a ultraviolets pour le reste."
@@ -210,10 +242,12 @@ aura = "#ff6a6a"
 
 [[fighters]]
 id = "jotaro_p3"
+side = "hero"
 part = 3
 name = "JOTARO KUJO"
 kit = "jotaro_p3"
 sprite = "jotaro_p3/jotaro_p3"
+costumes = { coatless = "jotaro_p3_coatless/jotaro_p3_coatless", inherited_soul = "jotaro_p3_inherited_soul/jotaro_p3_inherited_soul" }
 stand_sprite = "star_platinum/star_platinum"
 stand_name = "STAR PLATINUM"
 role = "BAGARREUR - COURTE PORTÉE"
@@ -225,10 +259,12 @@ aura = "#9b7bff"
 
 [[fighters]]
 id = "kakyoin"
+side = "hero"
 part = 3
 name = "NORIAKI KAKYOIN"
 kit = "kakyoin"
 sprite = "kakyoin/kakyoin"
+costumes = { first = "kakyoin_first/kakyoin_first", pajamas = "kakyoin_pajamas/kakyoin_pajamas" }
 stand_sprite = "hierophant_green/hierophant_green"
 stand_name = "HIEROPHANT GREEN"
 role = "PIÉGEUR - MI-DISTANCE"
@@ -240,10 +276,12 @@ aura = "#59f08c"
 
 [[fighters]]
 id = "dio_p3"
+side = "villain"
 part = 3
 name = "DIO"
 kit = "dio_p3"
 sprite = "dio_p3/dio_p3"
+costumes = { shadow = "dio_p3_shadow/dio_p3_shadow" }
 stand_sprite = "the_world/the_world"
 stand_name = "THE WORLD"
 role = "FRAPPE ET FUITE - VAMPIRE"
@@ -255,10 +293,12 @@ aura = "#ffd84a"
 
 [[fighters]]
 id = "polnareff"
+side = "hero"
 part = 3
 name = "JEAN PIERRE POLNAREFF"
 kit = "polnareff"
 sprite = "polnareff/polnareff"
+costumes = { first = "polnareff_first/polnareff_first", flashback = "polnareff_flashback/polnareff_flashback" }
 stand_sprite = "silver_chariot/silver_chariot"
 stand_name = "SILVER CHARIOT"
 role = "GLASS CANNON - ESCRIME"
@@ -267,6 +307,151 @@ blurb = "Estocs ultra rapides et longs combos. Armor Off : une vitesse folle."
 blurb_en = "Lightning-fast thrusts and long combos. Armor Off: insane speed."
 color = "#b8bcd0"
 aura = "#d8e4ff"
+
+[[fighters]]
+id = "avdol"
+side = "hero"
+part = 3
+name = "MUHAMMAD AVDOL"
+kit = "avdol"
+sprite = "avdol/avdol"
+costumes = { father = "avdol_father/avdol_father" }
+stand_sprite = "magicians_red/magicians_red"
+stand_name = "MAGICIAN'S RED"
+role = "ZONER - FEU"
+role_en = "ZONER - FIRE"
+blurb = "Ankhs de feu, pièges qui jaillissent et cordes qui ligotent : tout ce qu'il touche brûle encore après le coup."
+blurb_en = "Fire ankhs, traps that erupt and ropes that bind: everything he touches keeps burning after the blow."
+color = "#c4462a"
+aura = "#ff6a2a"
+
+# Hermit Purple has no body: no stand_sprite. His moves draw the vines.
+[[fighters]]
+id = "joseph_p3"
+side = "hero"
+part = 3
+name = "JOSEPH JOESTAR ÂGÉ"
+name_en = "OLD JOSEPH JOESTAR"
+kit = "joseph_p3"
+sprite = "joseph_p3/joseph_p3"
+costumes = { cover = "joseph_p3_cover/joseph_p3_cover", coat = "joseph_p3_coat/joseph_p3_coat", stripes = "joseph_p3_stripes/joseph_p3_stripes" }
+stand_name = "HERMIT PURPLE"
+role = "GRAPPLER - STAND + HAMON"
+role_en = "GRAPPLER - STAND + RIPPLE"
+blurb = "Des ronces qui attrapent de loin et ramènent à lui, et le Hamon qui descend le long des ronces."
+blurb_en = "Vines that catch from afar and drag you to him, and the Ripple running down the vines."
+color = "#b89a5a"
+aura = "#a060e0"
+
+[[fighters]]
+id = "vanilla_ice"
+side = "villain"
+part = 3
+name = "VANILLA ICE"
+kit = "vanilla_ice"
+sprite = "vanilla_ice/vanilla_ice"
+stand_sprite = "cream/cream"
+stand_name = "CREAM"
+role = "CHASSEUR INVISIBLE - VAMPIRE"
+role_en = "UNSEEN HUNTER - VAMPIRE"
+blurb = "Le vide de Cream : invisible, intouchable, il efface tout sur son passage. Mais il doit ressortir pour regarder."
+blurb_en = "Cream's void: unseen, untouchable, it erases everything in its way. But he has to peek out to look."
+color = "#4a3c9c"
+aura = "#9a4ae0"
+
+[[fighters]]
+id = "hol_horse"
+side = "villain"
+part = 3
+name = "HOL HORSE"
+kit = "hol_horse"
+sprite = "hol_horse/hol_horse"
+stand_name = "EMPEROR"
+role = "TIREUR - PIÈGES"
+role_en = "GUNSLINGER - TRAPS"
+blurb = "Des balles qu'il pilote en plein vol pendant qu'il court, et la flaque où J. Geil attend son tour."
+blurb_en = "Bullets he steers in mid-flight while he runs, and the puddle where J. Geil waits his turn."
+color = "#c8b06a"
+aura = "#a8c0d8"
+
+[[fighters]]
+id = "mariah"
+side = "villain"
+part = 3
+name = "MARIAH"
+kit = "mariah"
+sprite = "mariah/mariah"
+stand_name = "BASTET"
+role = "PIÉGEUSE - AIMANT"
+role_en = "TRAPPER - MAGNET"
+blurb = "Touche Bastet et tu deviens un aimant : chaque niveau, et tout le métal de l'arène vient pour toi."
+blurb_en = "Touch Bastet and you become a magnet: every level, and all the metal in the arena comes for you."
+color = "#8a2c48"
+aura = "#c060e0"
+
+[[fighters]]
+id = "ndoul"
+side = "villain"
+part = 3
+name = "N'DOUL"
+kit = "ndoul"
+sprite = "ndoul/ndoul"
+costumes = { sans_cape = "ndoul_sans_cape/ndoul_sans_cape" }
+stand_name = "GEB"
+role = "TIREUR AVEUGLE - LONGUE PORTÉE"
+role_en = "BLIND SNIPER - LONG RANGE"
+blurb = "Aveugle, il frappe là où il t'entend : Geb sort du sol à l'autre bout de l'arène. Reste immobile, et il te perd."
+blurb_en = "Blind, he strikes where he hears you: Geb comes out of the floor across the arena. Stand still, and he loses you."
+color = "#8a6440"
+aura = "#4aa0e0"
+
+[[fighters]]
+id = "anubis"
+side = "villain"
+part = 3
+name = "ANUBIS"
+kit = "anubis"
+sprite = "anubis/anubis"
+costumes = { khan = "anubis_khan/anubis_khan", polnareff = "anubis_polnareff/anubis_polnareff" }
+stand_name = "ANUBIS"
+role = "SABRE QUI APPREND"
+role_en = "THE SWORD THAT LEARNS"
+blurb = "Un sabre qui possède qui le dégaine. Chaque coup qu'il prend, il le retient : jamais deux fois. Exclusif à JoJo Arena."
+blurb_en = "A sword that possesses whoever draws it. Every blow it takes, it remembers: never twice. Only in JoJo Arena."
+color = "#c8a040"
+aura = "#8a4ab0"
+
+[[fighters]]
+id = "iggy"
+side = "hero"
+part = 3
+name = "IGGY"
+kit = "iggy"
+sprite = "iggy/iggy"
+costumes = { first = "iggy_first/iggy_first" }
+stand_sprite = "the_fool/the_fool"
+stand_name = "THE FOOL"
+role = "PETIT ET VIF - SABLE"
+role_en = "SMALL AND QUICK - SAND"
+blurb = "Le roi des chiens errants de New York : le sable de The Fool frappe, plane, bloque et prend la forme de DIO."
+blurb_en = "New York's king of strays: The Fool's sand strikes, glides, blocks, and takes DIO's shape."
+color = "#26242c"
+aura = "#e0b860"
+
+[[fighters]]
+id = "pet_shop"
+side = "villain"
+part = 3
+name = "PET SHOP"
+kit = "pet_shop"
+sprite = "pet_shop/pet_shop"
+stand_name = "HORUS"
+role = "VOLANT - GLACE"
+role_en = "FLYER - ICE"
+blurb = "Le faucon gardien du manoir : il ne se pose jamais, et la glace d'Horus vient de partout."
+blurb_en = "The falcon that guards the mansion: it never lands, and Horus's ice comes from everywhere."
+color = "#5a3e2a"
+aura = "#a0d8f0"
 
 [[fighters]]
 id = "mannequin_red"

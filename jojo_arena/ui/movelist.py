@@ -134,6 +134,13 @@ def build_pages(
                 continue
             keys = (text.DIRECTION, key(VARIANTS[slot])) if slot in VARIANTS else (key(slot),)
             entries.append(MoveEntry(keys, move.label or slot.upper(), _info(move)))
+            charged = stance.moves.get(move.boosted) if move.boosted else None
+            if charged is not None:
+                # Charged by the style button first: the same input, its stronger version.
+                charged_keys = (key("stand"), *keys)
+                entries.append(
+                    MoveEntry(charged_keys, charged.label or charged.name, _info(charged), True)
+                )
             if move.counter and move.counter in stance.moves:
                 # The answer of a counter comes out on its own, when struck.
                 answer = stance.moves[move.counter]
@@ -163,11 +170,34 @@ def build_pages(
 
     supers = []
     for slot, cost in (("hha", rules.hha_cost), ("gha", rules.gha_cost)):
-        move = kit.shared_moves.get(slot)
-        if move is not None:
+        # Shared with every stance, unless a stance brings its own (awakened Kars does
+        # not open with the blade storm any more): then both are listed, the stance's
+        # one marked with its tag.
+        variants = [(None, kit.shared_moves.get(slot))]
+        variants += [
+            (name, stance.moves[slot])
+            for name, stance in kit.stances.items()
+            if slot in stance.moves
+        ]
+        for stance_name, move in variants:
+            if move is None:
+                continue
             info = f"{_bars(cost / rules.hh_bar)} - {move.info}" if move.info else ""
+            tag = kit.stance_tags.get(stance_name or "", "")
+            if tag:
+                info = f"[{tag}] {info}" if info else f"[{tag}]"
             keys = (text.DIRECTION, key("heart_heat")) if slot == "gha" else (key("heart_heat"),)
             supers.append(MoveEntry(keys, move.label or slot.upper(), info))
+            charged = (
+                kit.move(stance_name or kit.base_stance_name, move.boosted)
+                if move.boosted
+                else None
+            )
+            if charged is not None:
+                charged_keys = (key("stand"), *keys)
+                supers.append(
+                    MoveEntry(charged_keys, charged.label or charged.name, _info(charged), True)
+                )
             # An ultimate can be a counter too: its answer comes out when struck.
             answer = kit.move(kit.base_stance_name, move.counter) if move.counter else None
             if answer is not None:
@@ -176,6 +206,10 @@ def build_pages(
                 )
     if supers:
         note = text.SYS_SUPER_INFO if len(supers) == 2 else ""
+        awakening = kit.awakening
+        if awakening is not None:
+            info = f"{_bars(awakening.hh_cost / rules.hh_bar)} - {awakening.info}"
+            supers.append(MoveEntry((key("power_up"),), awakening.label, info))
         pages.append(MovePage(text.PAGE_SUPER, tuple(supers), note))
 
     wrapped = kit.prop_hold != "hands"  # hair or tendrils carry it, not hands
@@ -209,13 +243,19 @@ def build_pages(
         answer = kit.move(kit.base_stance_name, kit.pose_counter)
         entry = MoveEntry((key("pose"),), answer.label or answer.name, _info(answer))
         basics.insert(4, entry)
-    if kit.style == "hamon":
+    if kit.breathes:
         basics.insert(1, MoveEntry((key("stand"),), text.SYS_BREATH, text.SYS_BREATH_INFO))
     if kit.style == "vampire":
         basics.insert(1, MoveEntry((key("stand"),), text.SYS_FREEZE, text.SYS_FREEZE_INFO))
         basics.insert(2, MoveEntry((), text.SYS_BLOOD, text.SYS_BLOOD_INFO))
     elif len(kit.stances) > 1:
         basics.insert(1, MoveEntry((key("stand"),), stand_label, stand_info))
+    elif kit.style == "move":
+        # The style button starts a move of its own (a weapon spun, a charge).
+        styled = kit.move(kit.base_stance_name, kit.style_params.get("move", "style"))
+        if styled is not None:
+            entry = MoveEntry((key("stand"),), styled.label or styled.name, _info(styled))
+            basics.insert(1, entry)
     if kit.style_params.get("remote"):
         secs = f"{rules.remote_hold_f / 60:.1f}".replace(".", ",")
         stand = fdef.stand_name or text.SYS_STAND

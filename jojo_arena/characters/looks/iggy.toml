@@ -1,0 +1,198 @@
+# Iggy (Part 3): look file for tools/make_sprites.py. A dog: `body_plan = "dog"` (see
+# tools/spritegen/beast.py) - the hands are his front paws, the feet his hind paws.
+#
+# JoJo Wiki, "Iggy", Appearance (read 17/11/2026, https://jojowiki.com/Iggy): a Boston
+# Terrier, black and white - the forehead, the muzzle, the underside and the paws white;
+# large ears that grow as the story goes on; 33 cm tall. Colours ("Color Schemes", manga
+# and anime alike): black and white, yellow inner ears, blue eyes.
+
+name = "Iggy"
+body_plan = "dog"
+
+# A dog's pride: head up.
+# Signature pose (Pose key): see tools/spritegen/skeleton.py.
+pose = "arch"
+
+[palette]
+fur = "#26242c"          # black
+white = "#ecebe6"        # forehead, muzzle, underside, paws
+inner = "#e0c060"        # inside the ears
+eyes = "#4a80d0"
+
+[body]
+head = "fur"
+torso = "fur"
+arms = "fur"
+hands = "white"
+legs = "fur"
+feet = "white"
+
+[face]
+eyes = "eyes"
+
+[beast]
+muzzle = "white"
+belly = "white"
+ears = "fur"
+inner_ear = "inner"
+
+# JoJo poses ---------------------------------------------------------------------------
+# Picked on the select screen; the Pose key plays the one picked. Each was drawn from the
+# panel named in `source` (JoJo Wiki, Iggy's gallery and his All-Star Battle R page),
+# looked at on 17/11/2026. The Fool is his Stand: the poses with it are in the_fool.toml.
+
+# Chewing his coffee-flavoured gum, sitting back, pleased with himself.
+[poses.chewing_gum]
+label = "Le chewing-gum au café"
+label_en = "Coffee-flavoured gum"
+source = "JoJo Wiki, Iggy : sa friandise préférée, des boîtes entières de chewing-gum au café ; ASBR, provocation A (« Munch munch munch! »)"
+
+[[poses.chewing_gum.down]]
+bob = 3
+head = [0, -1]
+hand_r = [0, -6]
+hand_l = [0, -6]
+
+[[poses.chewing_gum.right]]
+bob = 3
+head = [1, -1]
+hand_r = [2, -6]
+hand_l = [1, -6]
+
+# Up on his hind legs, the front paws raised: the king of New York's strays.
+[poses.roi_des_chiens]
+label = "Le roi des chiens errants"
+label_en = "King of the strays"
+source = "JoJo Wiki, Iggy : le roi des chiens errants de New York (sa première apparition, ch. 183)"
+
+[[poses.roi_des_chiens.down]]
+bob = -3
+head = [0, -3]
+hand_r = [2, -16]
+hand_l = [-2, -16]
+
+[[poses.roi_des_chiens.right]]
+bob = -3
+lean = -2
+head = [0, -3]
+hand_r = [3, -16]
+hand_l = [2, -15]
+
+# Snarling, crouched low, ready to spring.
+[poses.grondement]
+label = "Il gronde"
+label_en = "Snarling"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : Iggy prêt à bondir, d'après son caractère de chien fier et teigneux (JoJo Wiki)"
+
+[[poses.grondement.down]]
+bob = 3
+head = [0, 2]
+hand_r = [3, 0]
+hand_l = [-3, 0]
+
+[[poses.grondement.right]]
+bob = 3
+lean = 3
+head = [2, 2]
+hand_r = [4, 0]
+hand_l = [3, 0]
+
+# The Fool rears up behind him, its mask snarling.
+[poses.the_fool]
+label = "The Fool !"
+label_en = "The Fool!"
+source = "JoJo Wiki, The Fool : le Stand de sable, masque tribal à huit plumes ; ASBR, Iggy en mode Stand"
+stand = true
+stand_offset = [-8, -6]
+
+[[poses.the_fool.down]]
+head = [0, -1]
+
+[[poses.the_fool.right]]
+head = [1, -1]
+
+# The Fool spread out as a glider, Iggy riding it.
+[poses.deltaplane]
+label = "Le deltaplane"
+label_en = "The hang glider"
+source = "ASBR, « Hang Glider » : The Fool devient un deltaplane ; JoJo Wiki, The Fool (il forme un deltaplane)"
+stand = true
+stand_offset = [0, -4]
+
+[[poses.deltaplane.down]]
+bob = -2
+head = [0, -2]
+hand_r = [3, -6]
+hand_l = [-3, -6]
+
+[[poses.deltaplane.right]]
+bob = -2
+lean = 2
+head = [2, -2]
+hand_r = [4, -6]
+hand_l = [3, -6]
+
+# Crouched under the dome of sand The Fool closes over him.
+[poses.dome]
+label = "Le dôme de sable"
+label_en = "The sand dome"
+source = "ASBR, « Sand Dome » ; JoJo Wiki, The Fool (il forme un dôme protecteur, même sous l'eau)"
+stand = true
+stand_offset = [0, -2]
+
+[[poses.dome.down]]
+bob = 4
+head = [0, 2]
+hand_r = [2, 0]
+hand_l = [-2, 0]
+
+[[poses.dome.right]]
+bob = 4
+head = [1, 2]
+hand_r = [2, 0]
+hand_l = [1, 0]
+
+# The outfit and its colours ---------------------------------------------------------------
+# JoJo Wiki, Iggy, "Color Schemes" (read 17/11/2026): the manga and the anime are the
+# same black and white; each other colour below is a game's. All-Star Battle R's own
+# tints B and C have no origin on its page: left out.
+
+[costume]
+label = "Iggy"
+label_en = "Iggy"
+source = "JoJo Wiki, Iggy, Appearance : son apparence dans Stardust Crusaders"
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "JoJo Wiki, Iggy, Color Schemes : le manga et l'anime"
+
+# Navy and white.
+[colors.asb]
+label = "All-Star Battle"
+label_en = "All-Star Battle"
+source = "JoJo Wiki, Iggy, Color Schemes : All-Star Battle (sa couleur D dans ASBR)"
+stand = "asb"
+
+[colors.asb.palette]
+fur = "#2a3460"
+
+# Black and white, cyan eyes.
+[colors.eoh]
+label = "Eyes of Heaven"
+label_en = "Eyes of Heaven"
+source = "JoJo Wiki, Iggy, Color Schemes : Eyes of Heaven"
+stand = "eoh"
+
+[colors.eoh.palette]
+eyes = "#40d0e0"
+
+# Dark grey and white.
+[colors.capcom]
+label = "Capcom"
+label_en = "Capcom"
+source = "JoJo Wiki, Iggy, Color Schemes : les jeux de combat de Capcom"
+
+[colors.capcom.palette]
+fur = "#4a4a52"
+eyes = "#4a4a52"

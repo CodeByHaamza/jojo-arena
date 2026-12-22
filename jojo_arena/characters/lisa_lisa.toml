@@ -5,11 +5,22 @@
 # what comes at her. Great Heat Attack: the scarf trap, wrapped and set ablaze with Hamon.
 # Frames (_f) are at 60 per second; speeds and knockback in px per second.
 #
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Lisa Lisa" (https://jojowiki.com/Lisa_Lisa): the Satiporoja Beetle Cloth (her Ripple scarf),
+#   Snake Muffler, Ripple Hypnosis, the Ripple Detector.
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Lisa_Lisa): 900 HP; the Ripple Chain
+#   ("Ripple Master!", "All I need is this scarf!", "Die with regret!", "Settle this with
+#   style", "You picked a bad time to test me!", "Snake Muffler", "Prepare to die!"); HHA
+#   "Super Aja" (a laser through the Red Stone, unblockable); GHA "Give me a hug? Just try
+#   it." (a counter: the scarf traps them).
+# - Ours, and why: ASBR's names and shapes, move for move.
+#
 # Style key held: Hamon breathing. Feel: poised, never hurried; a pirouette, a flip over
 # the opponent's head, and the scarf is already where they are going.
 
 name = "Lisa Lisa"
 max_hp = 900
+tags = ["woman"]  # what passives such as Hol Horse's look for
 walk_speed = 98
 style = { type = "hamon" }
 
@@ -192,6 +203,8 @@ knockback = -300
 hitstop_f = 6
 cancel_on_hit = ["light", "special"]
 anim = "special"
+status = "shock"
+status_s = 1.8
 
 # With a direction: the Hamon makes the scarf stiff as a spear, and it pierces the guard.
 [stances.base.moves.heavy_alt]

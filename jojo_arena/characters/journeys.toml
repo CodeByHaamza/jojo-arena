@@ -1,0 +1,28 @@
+# Arcade ladders that follow the story instead of a shuffle: when the player picks one of a
+# journey's heroes, they meet its enemies in the order the story does, each in the arena
+# that fits (`stage`, or the arena of the enemy's part), and its boss last.
+#
+# Part 3: the Stardust Crusaders' journey from Japan to Cairo. Source: JoJo Wiki,
+# "Stardust Crusaders" (https://jojowiki.com/Stardust_Crusaders), plot summary, read on
+# 02/12/2026: Kakyoin in Japan, Polnareff in Hong Kong, Hol Horse in Calcutta, N'Doul in
+# the Egyptian desert, Chaka (Anubis) at Kom Ombo, Mariah at Luxor, Pet Shop at DIO's
+# mansion, Vanilla Ice inside it, then DIO; "the bridge where Jotaro Kujo defeats DIO"
+# (JoJo Wiki, Eyes of Heaven stage data, Cairo Overpass).
+# The arenas for Japan, Hong Kong, Calcutta, Kom Ombo and Luxor do not exist yet: those
+# fights are in the arena of their part.
+
+[[journeys]]
+id = "stardust"
+heroes = ["jotaro_p3", "kakyoin", "polnareff", "avdol", "joseph_p3", "iggy"]
+boss = "dio_p3"
+boss_stage = "cairo_bridge"
+stops = [
+    { fighter = "kakyoin" },
+    { fighter = "polnareff" },
+    { fighter = "hol_horse" },
+    { fighter = "ndoul", stage = "desert" },
+    { fighter = "anubis" },
+    { fighter = "mariah" },
+    { fighter = "pet_shop", stage = "dio_mansion" },
+    { fighter = "vanilla_ice", stage = "dio_mansion" },
+]

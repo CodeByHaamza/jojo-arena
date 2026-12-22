@@ -54,6 +54,7 @@ class Tour:
             self.ctx.inputs.begin_step()
             self.scene.update()
             self.ctx.scenes.apply_pending()
+            self.ctx.display.end_overlay()
             self.scene.draw(self.ctx.display.surface)
 
     def _key(self, name: str, down: bool) -> None:
@@ -77,9 +78,7 @@ class Tour:
         self.keys("Return", wait=wait)
 
     def shot(self, name: str) -> None:
-        image = self.ctx.display.surface
-        if self.scale != 1:
-            image = pygame.transform.scale_by(image, self.scale)
+        image = self.ctx.display.snapshot(self.scale)
         path = self.out_dir / f"{len(self.saved) + 1:02d}_{name}.png"
         pygame.image.save(image, str(path))
         self.saved.append(path)
@@ -118,14 +117,15 @@ def _play(tour: Tour, title) -> None:
         tour.shot(f"move_list_page{page + 1}")
         tour.keys("Right")
     tour.keys("Escape")
-    tour.keys("Return")  # player 1
+    tour.keys("Return", "Return")  # player 1, and its pose
     tour.keys("Right", wait=20)
     tour.shot("select_dummy")
+    tour.keys("E", "E", wait=5)  # part 3: its roster is not complete yet
     tour.keys("Down", "Return", wait=5)  # a slot still to come
     tour.shot("select_soon")
     tour.keys("E", wait=5)  # the next part's tab
     tour.shot("select_next_part")
-    tour.keys("Q", wait=5)
+    tour.keys("Q", "Q", "Q", wait=5)  # back to part 1
     tour.keys("Up", "Return", wait=20)
     tour.shot("stage_select")  # the arena, chosen after the fighters
     tour.keys("Right", wait=8)
@@ -147,20 +147,30 @@ def _play(tour: Tour, title) -> None:
 
     # Local fight: select, VS screen, fight, pause, result.
     tour.choose(tour.scene.menu, "versus", wait=10)
-    tour.keys("Return", "Right", "Return", wait=20)
+    tour.keys("Return", "Return", "Right", "Return", "Return", wait=20)  # both, poses
     tour.keys("Return", wait=20)  # the arena
     tour.shot("vs_screen")
-    tour.keys("Return", wait=60)
+    tour.keys("Return", wait=80)
+    tour.shot("fight_entrance")  # they walked in: the first one poses and speaks
+    fight = tour.scene
+    while fight.entrance is not None:
+        tour.wait(1)
+    tour.wait(60)
     tour.shot("fight_intro")
     tour.wait(120)
     tour.shot("fight")
     tour.keys("Escape", wait=3)
     tour.shot("fight_pause")
     tour.keys("Escape", wait=3)
-    fight = tour.scene
     fight.rounds.match.fighters[1].hurt(fight.rounds.match.fighters[1].hp)
     tour.wait(60)
     tour.shot("knockout")
+    tour.wait(110)
+    tour.shot("winner")  # the arena dims: its pose, its Stand, its line
+    while fight.result_menu is None:
+        tour.wait(1)
+    tour.wait(5)
+    tour.shot("result")
 
     # Options.
     from jojo_arena.ui.options_scene import OptionsScene
@@ -192,6 +202,15 @@ def _play(tour: Tour, title) -> None:
     tour.shot("glossary_character")
     tour.keys("Right", wait=5)
     tour.shot("glossary_stand")
+
+    # The poses: Jotaro picked, his pose alone, then his pose with Star Platinum.
+    from jojo_arena.ui.select_scene import CharacterSelectScene
+
+    tour.start(CharacterSelectScene(tour.ctx, "versus", cursor="jotaro_p3"))
+    tour.keys("Return", wait=10)
+    tour.shot("select_pose")
+    tour.keys("Down", wait=10)
+    tour.shot("select_pose_stand")
 
 
 def main() -> None:

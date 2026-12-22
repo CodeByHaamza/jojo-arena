@@ -1,0 +1,69 @@
+# Dio in the "Fire and Ice" arc: a costume of looks/dio_p1.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Dio Brando, "Costumes": Special Costume A, origin the
+#   "Fire and Ice, Jonathan and Dio" arc (https://jojowiki.com/Eyes_of_Heaven/Dio_Brando).
+# - The render EOH_Dio_Brando_Special_A.png: a fitted outfit of one colour, bare arms with
+#   bands on the upper arms and the wrists, a short collar scarf, boots. Tint A yellow with
+#   blue bands, tint B grey with green ones.
+
+base = "dio_p1"
+
+[costume]
+label = "Feu et glace"
+label_en = "Fire and Ice"
+source = "Eyes of Heaven, costume spécial A : l'arc Feu et glace"
+
+[palette]
+suit = "#e0c040"
+band = "#2a7ad0"
+scarf = "#5a9a5a"
+
+[body]
+torso = "suit"
+arms = "skin"
+legs = "suit"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+length = 9
+volume = 8.6
+
+[[parts]]
+type = "scarf"
+material = "scarf"
+
+[[parts]]
+type = "bracelets"
+material = "band"
+count = 2
+width = 1.8
+
+[[parts]]
+type = "sleeves"
+material = "band"
+length = 0.18
+
+[[parts]]
+type = "boots"
+material = "boots"
+length = 0.42
+
+[colors.yellow]
+label = "Jaune"
+label_en = "Yellow"
+source = "Eyes of Heaven, spécial A, couleur A : jaune, bandes bleues"
+
+
+[colors.grey]
+label = "Gris"
+label_en = "Grey"
+source = "Eyes of Heaven, spécial A, couleur B : gris, bandes vertes"
+
+[colors.grey.palette]
+suit = "#a8acb4"
+band = "#2a9a5a"
+scarf = "#7a48c8"
+

@@ -15,11 +15,11 @@ from jojo_arena.combat.arena import Arena, Cage
 from jojo_arena.combat.clash import Clash
 from jojo_arena.combat.cutscene import Cutscene
 from jojo_arena.combat.events import Event
-from jojo_arena.combat.fighter import Attack, Fighter, State
-from jojo_arena.combat.kit import Kit, MoveDef, ProjectileDef
-from jojo_arena.combat.projectile import Projectile
+from jojo_arena.combat.fighter import SUPER_MOVES, Attack, Fighter, State
+from jojo_arena.combat.kit import ATTACK_SLOTS, Kit, MoveDef, ProjectileDef
+from jojo_arena.combat.projectile import GOLDEN_ANGLE, Projectile
 from jojo_arena.combat.rules import Rules, per_frame
-from jojo_arena.combat.traps import Trap, Web, web_layout
+from jojo_arena.combat.traps import Dust, Trap, Web, web_layout
 from jojo_arena.engine.actions import InputFrame
 from jojo_arena.engine.geometry import Rect, Vec2, circles_overlap
 
@@ -44,6 +44,23 @@ class Strike:
     super_move: bool = False  # supers are built around stopped time: not softened in it
     hamon: bool = False  # Hamon burns vampires and Pillar Men
     freeze_f: int = 0  # frozen solid this long on a clean hit
+    status: str = ""  # left burning, frozen stiff or crackling on a clean hit
+    status_f: int = 0
+    bonus_status: str = ""  # hits harder for each level of this status on the defender
+    bonus_per_level: float = 0.0
+    blow: str = ""  # which blow it is (stance and move of a melee strike), to be learned
+    ultimate: str = ""  # "hha" or "gha": the ultimate it belongs to
+
+
+@dataclass(frozen=True)
+class KoBlow:
+    """What knocked a fighter out, for the way the fight ends: an ultimate ("hha",
+    "gha"), the arena itself ("arena"), or anything else (""), and which way it sent
+    them."""
+
+    loser: int
+    by: str
+    push: Vec2
 
 
 class Match:
@@ -54,10 +71,15 @@ class Match:
             Fighter(0, kits[0], rules, arena.spawns[0], Vec2(1, 0)),
             Fighter(1, kits[1], rules, arena.spawns[1], Vec2(-1, 0)),
         ]
+        for fighter in self.fighters:
+            fighter.foe_tags = self.fighters[1 - fighter.index].kit.tags
         self.projectiles: list[Projectile] = []
         self.traps: list[Trap] = []
+        self.dusts: list[Dust] = []  # dust scattered on the floor
         self.webs: list[Web] = []
         self._last_prop_pos: dict[int, Vec2] = {}
+        # Training can stretch or shorten stopped time; a real fight leaves it at 1.
+        self.time_stop_mult = 1.0
         self.cutscene: Cutscene | None = None
         self.hitstop = 0
         self.slowmo = 0  # steps left at half speed (Stylish Evade)
@@ -66,11 +88,41 @@ class Match:
         self.clash: Clash | None = None
         self.time_stop: interactions.TimeStop | None = None
         self.time_stops_endured = [0, 0]  # per fighter, for the time stopper rule
+        self.heard: list[Vec2 | None] = [None, None]  # where each was last heard (by ear)
+        self.ko_blow: KoBlow | None = None  # the first knockout of the round
         self.tick = 0
         self.dawn_announced = False
 
     def opponent(self, fighter: Fighter) -> Fighter:
         return self.fighters[1 - fighter.index]
+
+    def _ko(self, fighter: Fighter, by: str = "", push: Vec2 | None = None) -> Event:
+        """The event of `fighter` going down. The first knockout of the round is
+        remembered: what did it, and which way it sent them."""
+        if self.ko_blow is None:
+            way = push if push is not None else fighter.velocity
+            self.ko_blow = KoBlow(fighter.index, by, way.copy())
+        return Event("ko", fighter.pos.copy(), fighter.index)
+
+    # What makes a sound: a body that walks, dashes, strikes, is struck or is locked in a
+    # clash. One that stands still or only guards is silent.
+    NOISY = (State.WALK, State.DASH, State.ATTACK, State.HITSTUN, State.CLASH)
+
+    def target_for(self, fighter: Fighter) -> Vec2:
+        """Where this fighter aims: at the opponent, or - for one that aims by ear - at
+        the spot it last heard the opponent on."""
+        other = self.opponent(fighter)
+        if not fighter.kit.hears:
+            return other.pos
+        if self.heard[other.index] is None:
+            self.heard[other.index] = other.pos.copy()
+        return self.heard[other.index]
+
+    def _listen(self) -> None:
+        """Whoever made a sound this step is heard where they now stand."""
+        for fighter in self.fighters:
+            if self.heard[fighter.index] is not None and fighter.state in self.NOISY:
+                self.heard[fighter.index] = fighter.pos.copy()
 
     @property
     def cinematic(self) -> bool:
@@ -111,7 +163,7 @@ class Match:
         events += prop_events
         moving = [f for f in self.fighters if not f.frozen]
         for fighter in moving:
-            for event in fighter.control(inputs[fighter.index], self.opponent(fighter).pos):
+            for event in fighter.control(inputs[fighter.index], self.target_for(fighter)):
                 if event.kind in ("hha", "gha", "awaken"):
                     self.super_freeze = self.rules.super_freeze_f
                     self.super_user = fighter.index
@@ -119,6 +171,15 @@ class Match:
                     self.hitstop = max(self.hitstop, self.rules.flash_cancel_freeze_f)
                 events.append(event)
         events += self._trigger_time_stops()
+        events += self._update_dust()
+        for fighter in self.fighters:
+            attack = fighter.attack
+            if attack is not None and attack.move.reveal_f and not attack.revealed:
+                # It finds them, hidden or not.
+                attack.revealed = True
+                other = self.opponent(fighter)
+                other.revealed_f = max(other.revealed_f, attack.move.reveal_f)
+                events.append(Event("revealed", other.pos.copy(), other.index))
         for fighter in self.fighters:
             attack = fighter.attack
             if attack is None or attack.cutscene_done or attack.move.cinematic_at != "start":
@@ -126,13 +187,20 @@ class Match:
             if attack.move.cinematic:
                 events += self._start_cutscene(fighter, self.opponent(fighter), attack)
                 return events  # the whole fight holds from now on
+        moved: list[Event] = []
         for fighter in self.fighters:
             if not fighter.frozen:
-                events += fighter.integrate(self.arena)
+                moved += fighter.integrate(self.arena)
+        events += moved
+        self._listen()
+        events += self._take_exits(moved)
         for fighter in self.fighters:
             if fighter.possessed_f > 0 and fighter.possessor is not None:
                 # The Stand is inside the possessed body and moves with it.
-                self.fighters[fighter.possessor].remote_pos = fighter.pos.copy()
+                possessor = self.fighters[fighter.possessor]
+                if possessor.remote:
+                    possessor.remote_pos = fighter.pos.copy()
+        events += self._update_infiltration()
         self._separate_bodies()
         self._release_attacks()
         self._apply_suction()
@@ -141,8 +209,17 @@ class Match:
         events += self._update_webs()
         events += self._resolve_melee()
         events += self._resolve_projectile_hits()
+        events += self._strike_remote_stands()
+        if self.arena.hazards.roamers and self.time_stop is None:
+            events += self._strike_roamers()
         events += self._apply_sunlight()
+        events += self._apply_statuses()
+        events += self._update_hazards()
+        events += self._update_collapses()
         events += self._update_awakenings()
+        for fighter in self.fighters:
+            if not fighter.frozen:
+                fighter.awakened_regen()
         events += self._update_cage()
         for fighter in self.fighters:
             if fighter.frozen:
@@ -166,7 +243,11 @@ class Match:
             move = attack.move
             if move.time_stop_f and (move.time_stop_at == "start" or attack.active):
                 attack.stopped_time = True
-                events += interactions.start_time_stop(self, fighter, move.time_stop_f)
+                stop_f = move.time_stop_f
+                if fighter.awakened and fighter.kit.awakening is not None:
+                    stop_f += fighter.kit.awakening.time_stop_bonus_f
+                frames = max(1, round(stop_f * self.time_stop_mult))
+                events += interactions.start_time_stop(self, fighter, frames)
         return events
 
     # Bodies -----------------------------------------------------------------------------
@@ -175,6 +256,8 @@ class Match:
         a, b = self.fighters
         if not (a.alive and b.alive) or State.DASH in (a.state, b.state):
             return  # dashes go through the opponent
+        if a.inside is not None or b.inside is not None:
+            return  # one body is inside the other
         r = self.rules.body_radius
         if not circles_overlap(a.pos, r, b.pos, r):
             return
@@ -238,10 +321,13 @@ class Match:
                     aim = Vec2.from_angle(aim.angle() + gap)
                 origin = fighter.strike_origin()
                 volley = self._spawn(fighter.index, origin, aim, defn, target)
-                for projectile in volley:
+                for i, projectile in enumerate(volley):
+                    # Each shot on its own beat: a volley of weaving bullets fans out.
+                    projectile.phase = attack.volleys * GOLDEN_ANGLE + i * math.pi
                     projectile.key = (fighter.index, attack.serial)
-                    projectile.hamon = attack.hamon
+                    projectile.hamon = attack.hamon or defn.hamon
                     projectile.boost = attack.boost
+                    projectile.ultimate = move.name if move.name in SUPER_MOVES else ""
                 self.projectiles += volley
                 if move.disarm_f:
                     fighter.disarmed_f = move.disarm_f
@@ -306,7 +392,10 @@ class Match:
     def _lay_trap(self, fighter: Fighter, attack: Attack) -> None:
         defn = attack.move.trap
         origin = fighter.strike_origin()
-        pos, _, _ = self.arena.constrain(origin + attack.aim * defn.distance, defn.radius)
+        spot = origin + attack.aim * defn.distance
+        if defn.at_cursor and attack.dest is not None:
+            spot = attack.dest  # laid on the aimed point
+        pos, _, _ = self.arena.constrain(spot, defn.radius)
         own = [t for t in self.traps if t.owner == fighter.index]
         if len(own) >= defn.max_count:
             self.traps.remove(own[0])  # the oldest gives way
@@ -316,17 +405,33 @@ class Match:
         events: list[Event] = []
         kept = []
         for trap in self.traps:
-            if self.fighters[trap.owner].frozen:
+            owner = self.fighters[trap.owner]
+            if owner.frozen:
                 kept.append(trap)
                 continue
             trap.life -= 1
             target = self.fighters[1 - trap.owner]
+            if trap.defn.fragile and owner.state in (State.HITSTUN, State.GUARD_BROKEN):
+                # A bubble is a bubble: one blow on Caesar and every lens pops, empty.
+                events.append(Event("trap_popped", trap.pos, trap.owner))
+                continue
+            if trap.defn.pull and target.alive and not target.frozen and not target.vanished:
+                # It draws the opponent in: a live wire, a magnet.
+                gap = trap.pos - target.pos
+                if 0 < gap.length() < trap.defn.pull_range:
+                    step = gap.normalized() * min(trap.defn.pull, gap.length())
+                    target.pos, _, _ = self.arena.constrain(
+                        target.pos + step, self.rules.body_radius
+                    )
             if target.alive and trap.touched_by(target.pos, self.rules.hurt_radius):
                 aim = trap.pos.copy()
                 direction = (target.pos - aim).normalized()
-                self.projectiles += self._spawn(
+                shots = self._spawn(
                     trap.owner, aim - direction * 6, direction, trap.defn.projectile, target.pos
                 )
+                for shot in shots:
+                    shot.hamon = trap.defn.projectile.hamon
+                self.projectiles += shots
                 events.append(Event("trap_triggered", trap.pos, trap.owner))
             elif trap.life > 0:
                 kept.append(trap)
@@ -351,7 +456,13 @@ class Match:
             source=blast.pos,
             where=target.pos,
             key=projectile.key,
+            ultimate=projectile.ultimate,
             hamon=projectile.hamon,
+            status=defn.status,
+            status_f=defn.status_f,
+            drain=defn.drain,
+            bonus_status=defn.bonus_status,
+            bonus_per_level=defn.bonus_per_level,
         )
         _, events = self._strike(self.fighters[projectile.owner], target, strike)
         return events
@@ -377,11 +488,26 @@ class Match:
     def _update_projectiles(self) -> list[Event]:
         events: list[Event] = []
         for projectile in self.projectiles:
-            if self.fighters[projectile.owner].frozen:
+            owner = self.fighters[projectile.owner]
+            if owner.frozen:
                 continue
-            if projectile.defn.homing and self._projectile_moves(projectile):
+            if projectile.defn.fragile and owner.state in (State.HITSTUN, State.GUARD_BROKEN):
+                # Its owner is struck: the shot goes out where it is, without hitting.
+                projectile.alive = False
+                events.append(Event("trap_popped", projectile.pos, projectile.owner))
+                continue
+            homes = projectile.age >= projectile.defn.homing_delay_f
+            if projectile.defn.homing and homes and self._projectile_moves(projectile):
                 target = self.fighters[1 - projectile.owner]
                 projectile.steer(target.pos, projectile.defn.homing)
+            if projectile.defn.steer and self._projectile_moves(projectile):
+                point = owner.steer_point(projectile.pos)
+                if point is not None:
+                    projectile.steer(point, projectile.defn.steer)
+            if (projectile.defn.weave or projectile.defn.dodge) and self._projectile_moves(
+                projectile
+            ):
+                projectile.acrobatics(self.arena)
             if projectile.defn.returns and self._projectile_moves(projectile):
                 events += self._fly_home(projectile)
                 if not projectile.alive:
@@ -438,7 +564,13 @@ class Match:
                 source=projectile.pos - projectile.velocity * 4,
                 where=projectile.pos,
                 key=projectile.key,
+                ultimate=projectile.ultimate,
                 hamon=projectile.hamon,
+                status=defn.status,
+                status_f=defn.status_f,
+                drain=defn.drain,
+                bonus_status=defn.bonus_status,
+                bonus_per_level=defn.bonus_per_level,
             )
             landed, strike_events = self._strike(self.fighters[projectile.owner], target, strike)
             events += strike_events
@@ -506,8 +638,14 @@ class Match:
                 hamon=attack.hamon,
                 guard_mult=move.guard_damage,
                 freeze_f=move.freeze_f,
+                status=move.status,
+                status_f=move.status_f,
                 key=(attacker.index, attack.serial),
                 super_move=move.name in ("hha", "gha"),
+                ultimate=move.name if move.name in SUPER_MOVES else "",
+                bonus_status=move.bonus_status,
+                bonus_per_level=move.bonus_per_level,
+                blow=f"{attacker.stance}/{move.name}",
             )
             landed, strike_events = self._strike(attacker, defender, strike)
             events += strike_events
@@ -517,6 +655,8 @@ class Match:
             clean = any(e.kind == "hit" and e.fighter == defender.index for e in strike_events)
             if clean and move.possess_f and defender.alive and attacker.remote:
                 events += self._possess(attacker, defender, move.possess_f)
+            if clean and move.infiltrate_f and defender.alive and attacker.inside is None:
+                events += self._infiltrate(attacker, defender, move)
             if clean and move.cage_f and defender.alive:
                 center = (attacker.pos + defender.pos) * 0.5
                 self.arena.cage = Cage(center, move.cage_radius, move.cage_f, attacker.index)
@@ -684,13 +824,91 @@ class Match:
             if victim.possessed_f <= 0 or victim.possessor is None:
                 continue
             user = self.fighters[victim.possessor]
-            if not user.remote:
+            if user.inside == victim.index:
+                # A whole body in there: the host fights it by mashing anything at all.
+                raw = inputs[victim.index]
+                mash = sum(raw.presses(a) for a in (*ATTACK_SLOTS, "dash", "guard", "stand"))
+                if mash:
+                    hamon = victim.kit.breathes
+                    cut = self.rules.struggle_f * (self.rules.hamon_struggle_mult if hamon else 1)
+                    user.inside_f -= round(mash * cut)
+                    user.expelled_by_hamon = hamon and user.inside_f <= 0
+                if inputs[user.index].presses("stand"):
+                    user.inside_f = 0  # the intruder lets go on its own
+            elif not user.remote:
                 victim.possessed_f, victim.possessor = 0, None
                 continue
             frames[victim.index] = InputFrame(move=inputs[user.index].move)
             presses = inputs[user.index].presses("stand")
             frames[user.index] = InputFrame(press_counts={"stand": presses} if presses else {})
         return frames[0], frames[1]
+
+    def _infiltrate(self, user: Fighter, victim: Fighter, move: MoveDef) -> list[Event]:
+        """The user's body goes into the victim's: hidden in it, steering it, eating it."""
+        events = self._possess(user, victim, move.infiltrate_f)
+        user.inside = victim.index
+        victim.host = True
+        user.inside_f = move.infiltrate_f
+        user.inside_move = move
+        user.expelled_by_hamon = False
+        user.velocity = Vec2()
+        user.pos = victim.pos.copy()
+        return events + [Event("infiltrate", victim.pos, user.index)]
+
+    def _update_infiltration(self) -> list[Event]:
+        """Whoever is inside someone: follow the host, take a bite now and then, and come
+        out when the time is up, the host has fought it out, or either one falls."""
+        events: list[Event] = []
+        for user in self.fighters:
+            if user.inside is None:
+                continue
+            host = self.fighters[user.inside]
+            user.pos = host.pos.copy()
+            if user.state != State.IDLE and user.alive:
+                user.set_state(State.IDLE)  # the grab is over: the body is in there now
+            user.inside_f -= 1
+            move = user.inside_move
+            tick = self.rules.inside_tick_f
+            if move is not None and tick and user.inside_f % tick == 0 and host.alive:
+                bite = round(move.inside_dps * tick / 60)
+                alive = host.alive
+                host.hurt(bite)
+                user.hp = min(user.max_hp, user.hp + round(bite * move.drain))
+                user.drank_from(host)
+                events.append(Event("drain", host.pos, host.index, bite))
+                if alive and not host.alive:
+                    events.append(self._ko(host))
+            if user.inside_f <= 0 or not host.alive or not user.alive:
+                events += self._expel(user, host)
+        return events
+
+    def _expel(self, user: Fighter, host: Fighter) -> list[Event]:
+        """The body tears back out, behind the host, which staggers."""
+        user.inside, user.inside_f, user.inside_move = None, 0, None
+        host.possessed_f, host.possessor, host.host = 0, None, False
+        out = host.pos - host.facing.normalized() * (self.rules.body_radius * 2)
+        user.pos, _, _ = self.arena.constrain(out, self.rules.body_radius)
+        user.facing = (host.pos - user.pos).normalized()
+        if user.state not in (State.KO,):
+            user.attack = None
+            user.set_state(State.IDLE)
+        events = [Event("infiltrate_end", user.pos, user.index)]
+        if user.expelled_by_hamon:
+            # Repelled by the Ripple: it burns on the way out, doubly so on the undead.
+            weak = user.kit.nature in self.rules.hamon_weak_natures
+            burn = round(
+                self.rules.hamon_expel_damage * (self.rules.hamon_vs_weak_mult if weak else 1)
+            )
+            alive = user.alive
+            user.hurt(burn)
+            events.append(Event("hamon", user.pos, user.index, 1 if weak else 0))
+            if alive and not user.alive:
+                events.append(self._ko(user))
+        user.expelled_by_hamon = False
+        if host.alive:
+            host.stun_f = self.rules.expel_stun_f
+            host.set_state(State.HITSTUN)
+        return events
 
     # Cutscenes ---------------------------------------------------------------------------
 
@@ -721,7 +939,8 @@ class Match:
         active = self.sun_active
         if active and not self.dawn_announced:
             self.dawn_announced = True
-            events.append(Event("dawn", None))
+            if self.arena.sun_after_f > 0:  # in broad daylight, there is no dawn to call
+                events.append(Event("dawn", None))
         spread = self.arena.sun_spread(self.tick)
         for fighter in self.fighters:
             fighter.in_sun = active and fighter.alive and self.arena.in_sun(fighter.pos, spread)
@@ -732,9 +951,396 @@ class Match:
                     fighter.leave_the_sun()
                 continue
             if fighter.burn_in_sun():
-                events.append(Event("ko", fighter.pos, fighter.index))
+                events.append(self._ko(fighter, "arena"))
             if self.tick % 10 == 0:
                 events.append(Event("sunburn", fighter.pos, fighter.index, int(fighter.blood == 0)))
+        return events
+
+    # The arena itself ---------------------------------------------------------------------
+
+    def _update_hazards(self) -> list[Event]:
+        """What falls from the ceiling and what springs from the floor. Stopped time
+        stops it too: nothing in the room moves but the one who stopped it."""
+        hazards = self.arena.hazards
+        if self.time_stop is not None:
+            return []
+        events: list[Event] = []
+        for drop in hazards.drops:
+            if any(f.kit.id in drop.defn.not_with for f in self.fighters):
+                continue  # who would send it is fighting: it does not come
+            events += self._update_drop(drop)
+        for zone in hazards.zones:
+            events += self._update_trap_zone(zone)
+        for roamer in hazards.roamers:
+            events += self._update_roamer(roamer)
+        for lurker in hazards.lurkers:
+            events += self._update_lurker(lurker)
+        return events
+
+    def _update_dust(self) -> list[Event]:
+        """A blow scatters its dust on its first active frame; dust lies there a while,
+        and whoever hides from sight inside it is seen while they are in it, and a moment
+        after (the trail in the sand Polnareff follows). Rain that gives bodies away is
+        heard falling on whoever stands in it (N'Doul's rain)."""
+        events: list[Event] = []
+        for fighter in self.fighters:
+            attack = fighter.attack
+            if attack is None or attack.move.dust is None or attack.dusted or not attack.active:
+                continue
+            attack.dusted = True
+            defn = attack.move.dust
+            where = (
+                attack.target
+                if attack.move.at_target
+                else fighter.pos + fighter.facing * defn.distance
+            )
+            spot, _, _ = self.arena.constrain(where, defn.radius * 0.5)
+            self.dusts.append(Dust(fighter.index, spot, defn, defn.lifetime_f))
+            kind = "rain" if defn.look == "rain" else "dust"
+            events.append(Event(kind, spot.copy(), fighter.index, defn.radius))
+        if self.time_stop is not None:
+            return events
+        for dust in self.dusts:
+            dust.life -= 1
+            other = self.fighters[1 - dust.owner]
+            if (other.pos - dust.pos).length() > dust.defn.radius:
+                continue
+            if dust.defn.heard:
+                self.heard[other.index] = other.pos.copy()  # the rain on them
+            if other.attack is None or not other.attack.move.vanish:
+                continue  # only someone hiding leaves a trail worth reading
+            if other.revealed_f <= 0:
+                events.append(Event("revealed", other.pos.copy(), other.index))
+            other.revealed_f = max(other.revealed_f, dust.defn.reveal_f)
+        self.dusts = [d for d in self.dusts if d.life > 0]
+        return events
+
+    def _update_collapses(self) -> list[Event]:
+        """Tall props beaten down: they crumble a moment, then fall toward the middle of
+        the arena and crush whoever is under them, whichever side they are on. Stopped
+        time holds them up too."""
+        if self.time_stop is not None:
+            return []
+        events: list[Event] = []
+        middle = self.arena.bounds.rect.center
+        for obstacle in self.arena.obstacles:
+            if not obstacle.crumbling or obstacle.collapse is None:
+                continue
+            defn = obstacle.collapse
+            base = obstacle.rect.center
+            if obstacle.fall_at is None:
+                inward = middle - base
+                inward = inward.normalized() if inward.length_sq() > 1e-6 else Vec2(1, 0)
+                obstacle.fall_at = base + inward * defn.reach
+                events.append(Event("crumble", base, None, defn.radius))
+            obstacle.crumbling -= 1
+            if obstacle.crumbling > 0:
+                continue
+            spot = obstacle.fall_at
+            obstacle.shatter()
+            events.append(Event("collapse", spot.copy(), None, defn.radius))
+            reach = defn.radius + self.rules.hurt_radius
+            for fighter in self.fighters:
+                if not fighter.alive or fighter.invincible:
+                    continue
+                away = fighter.pos - spot
+                if away.length_sq() > reach * reach:
+                    continue
+                push = away.normalized() if away.length_sq() > 1e-6 else Vec2(1, 0)
+                events += self._hazard_hit(
+                    fighter, defn.damage, defn.hitstun_f, push * defn.knockback
+                )
+        return events
+
+    def _update_lurker(self, lurker) -> list[Event]:
+        """It listens; a sound made near it (a step, a dash, a blow) marks the spot, the
+        spot churns a moment, and it lashes out there. It belongs to one side: with
+        none of its allies in the fight it is not there at all, and it never strikes
+        them."""
+        defn = lurker.defn
+        lurker.lash = max(0, lurker.lash - 1)
+        allied = [f.kit.id in defn.allies for f in self.fighters]
+        if not any(allied):
+            return []
+        if lurker.target is not None:
+            lurker.countdown -= 1
+            if lurker.countdown > 0:
+                return []
+            spot, lurker.target = lurker.target, None
+            lurker.rest, lurker.lash, lurker.struck_at = defn.rest_f, 14, spot
+            events = [Event("lurker_strike", spot.copy(), None, defn.radius)]
+            reach = defn.radius + self.rules.hurt_radius
+            for fighter, ally in zip(self.fighters, allied, strict=True):
+                if ally or not fighter.alive or fighter.invincible:
+                    continue
+                if (fighter.pos - spot).length_sq() > reach * reach:
+                    continue
+                away = fighter.pos - defn.spot
+                push = away.normalized() if away.length_sq() > 1e-6 else Vec2(1, 0)
+                events += self._hazard_hit(
+                    fighter, defn.damage, defn.hitstun_f, push * defn.knockback
+                )
+            return events
+        if lurker.rest > 0:
+            lurker.rest -= 1
+            return []
+        for fighter, ally in zip(self.fighters, allied, strict=True):
+            if ally or not fighter.alive or fighter.state not in self.NOISY:
+                continue
+            if (fighter.pos - defn.spot).length_sq() > defn.hears * defn.hears:
+                continue
+            lurker.target, lurker.countdown = fighter.pos.copy(), defn.warning_f
+            return [Event("lurker_warn", fighter.pos.copy(), fighter.index, defn.radius)]
+        return []
+
+    def _update_roamer(self, roamer) -> list[Event]:
+        """It walks to the nearest fighter, raises its weapon, strikes, rests; beaten,
+        it is gone a while and comes back whole."""
+        defn = roamer.defn
+        roamer.flash = max(0, roamer.flash - 1)
+        roamer.swing = max(0, roamer.swing - 1)
+        if roamer.away > 0:
+            roamer.away -= 1
+            if roamer.away == 0:
+                roamer.pos, roamer.hp = defn.start.copy(), defn.hp
+                roamer.windup = roamer.rest = 0
+                roamer.struck_by.clear()
+                return [Event("roamer_in", roamer.pos.copy(), None)]
+            return []
+        alive = [f for f in self.fighters if f.alive]
+        if not alive:
+            return []
+        target = min(alive, key=lambda f: ((f.pos - roamer.pos).length_sq(), f.index))
+        gap = target.pos - roamer.pos
+        if roamer.windup > 0:
+            roamer.windup -= 1
+            if roamer.windup > 0:
+                return []
+            # The blow comes down where it was facing.
+            roamer.rest, roamer.swing = defn.rest_f, 10
+            center = roamer.pos + roamer.facing * defn.reach
+            events = [Event("roamer_swing", center, None, defn.radius)]
+            reach = defn.radius + self.rules.hurt_radius
+            for fighter in self.fighters:
+                if not fighter.alive or fighter.invincible:
+                    continue
+                if (fighter.pos - center).length_sq() > reach * reach:
+                    continue
+                events += self._hazard_hit(
+                    fighter, defn.damage, defn.hitstun_f, roamer.facing * defn.knockback
+                )
+            return events
+        if gap.length_sq() > 1e-6:
+            roamer.facing = gap.normalized()
+        if roamer.rest > 0:
+            roamer.rest -= 1
+            return []
+        if gap.length() <= defn.reach + defn.radius * 0.5:
+            roamer.windup = defn.windup_f
+            return [Event("roamer_windup", roamer.pos.copy(), None)]
+        step = roamer.facing * min(defn.speed, gap.length())
+        roamer.pos, _, _ = self.arena.constrain(roamer.pos + step, defn.body)
+        return []
+
+    def _strike_remote_stands(self) -> list[Event]:
+        """A Stand away under remote control is out of reach - except to what it is weak
+        to (kit `stand_weak_to`, a status: "burn" for a Stand of water). A blow or a shot
+        that leaves that status and touches it wounds its user, who is struck where they
+        stand; and struck, the Stand snaps back."""
+        events: list[Event] = []
+        body = self.rules.remote_body
+        for defender in self.fighters:
+            weak = defender.kit.stand_weak_to
+            if not weak or not defender.remote or not defender.alive:
+                continue
+            spot = defender.remote_pos
+            attacker = self.opponent(defender)
+            hit: tuple[int, int, int, Vec2] | None = None  # damage, hitstun, hitstop, where
+            attack = attacker.attack
+            if attack is not None and attack.move.status == weak:
+                for center, radius in attacker.hitboxes():
+                    reach = radius + body
+                    if (center - spot).length_sq() <= reach * reach:
+                        attack.connected = True  # spent on the Stand
+                        move = attack.move
+                        hit = (move.damage, move.hitstun_f, move.hitstop_f, center.copy())
+                        break
+            for projectile in self.projectiles:
+                if hit is not None:
+                    break
+                defn = projectile.defn
+                if projectile.owner != attacker.index or not projectile.alive:
+                    continue
+                if defn.status != weak:
+                    continue
+                reach = projectile.radius + body
+                if (projectile.pos - spot).length_sq() <= reach * reach:
+                    projectile.alive = False
+                    hit = (defn.damage, defn.hitstun_f, defn.hitstop_f, projectile.pos.copy())
+            if hit is None:
+                continue
+            damage, hitstun_f, hitstop_f, where = hit
+            events.append(Event("stand_struck", where, defender.index, damage))
+            strike = Strike(
+                damage=damage,
+                hitstun_f=hitstun_f,
+                blockstun_f=0,
+                knockback=Vec2(),
+                wall_bounce=False,
+                hitstop_f=hitstop_f,
+                source=defender.pos.copy(),
+                where=defender.pos.copy(),
+                unblockable=True,  # far from him: no guard reaches it
+            )
+            _, strike_events = self._strike(attacker, defender, strike)
+            events += strike_events
+        return events
+
+    def _strike_roamers(self) -> list[Event]:
+        """The fighters' blows and shots land on a roamer in their way."""
+        events: list[Event] = []
+        for roamer in self.arena.hazards.roamers:
+            if not roamer.present:
+                continue
+            hits: list[tuple[int, Vec2]] = []
+            for fighter in self.fighters:
+                attack = fighter.attack
+                if attack is None or (fighter.index, attack.serial) in roamer.struck_by:
+                    continue
+                for center, radius in fighter.hitboxes():
+                    reach = radius + roamer.defn.body
+                    if (center - roamer.pos).length_sq() <= reach * reach:
+                        roamer.struck_by.add((fighter.index, attack.serial))
+                        hits.append((attack.move.damage or 10, center))
+                        break
+            for projectile in self.projectiles:
+                if not projectile.alive:
+                    continue
+                reach = projectile.radius + roamer.defn.body
+                if (projectile.pos - roamer.pos).length_sq() <= reach * reach:
+                    projectile.alive = False
+                    hits.append((projectile.defn.damage, projectile.pos.copy()))
+            for damage, where in hits:
+                roamer.hp -= damage
+                roamer.flash = 8
+                events.append(Event("roamer_hit", where, None, damage))
+                if roamer.hp <= 0:
+                    roamer.away = roamer.defn.banish_f
+                    events.append(Event("roamer_banished", roamer.pos.copy(), None))
+                    break
+        return events
+
+    def _take_exits(self, moved: list[Event]) -> list[Event]:
+        """A body slammed through a wall that gives way: the fight goes on in the arena
+        behind it. Both fighters keep their place along the wall and their distance from
+        it; what was flying or laid in the old room stays there."""
+        hazards = self.arena.hazards
+        if not hazards.exits or self.arena.elsewhere is None:
+            return []
+        for event in moved:
+            if event.kind != "wall_bounce" or event.fighter is None:
+                continue
+            exit_ = next((e for e in hazards.exits if e.rect.contains(event.pos)), None)
+            if exit_ is None:
+                continue
+            old, new = self.arena, self.arena.elsewhere(exit_.to)
+            for fighter in self.fighters:
+                # Out through the wall: the same place along it, the same distance from
+                # it, now on the other side of it in the new arena.
+                share = (fighter.pos.x - old.bounds.rect.left) / max(1.0, old.bounds.rect.w)
+                depth = fighter.pos.y - old.bounds.rect.top
+                spot = Vec2(
+                    new.bounds.rect.left + share * new.bounds.rect.w,
+                    new.bounds.rect.top + depth,
+                )
+                fighter.pos, _, _ = new.constrain(spot, self.rules.body_radius)
+                fighter.glide = Vec2()
+                fighter.carrying = None  # props belong to their room: it stays behind
+            self.arena = new
+            self.projectiles, self.traps, self.webs = [], [], []
+            return [Event("arena_exit", event.pos, event.fighter)]
+        return []
+
+    def _update_drop(self, drop) -> list[Event]:
+        defn = drop.defn
+        if drop.wreck_left > 0:
+            drop.wreck_left -= 1
+        drop.countdown -= 1
+        if drop.countdown == defn.warning_f:
+            # It starts to give: over whoever's turn it is, its shadow on the floor.
+            aimed = self.fighters[drop.turn % 2].pos
+            drop.turn += 1
+            if defn.on_fighter:
+                drop.spot = aimed.copy()
+            else:
+                drop.spot = min(defn.spots, key=lambda spot: (spot - aimed).length_sq())
+            return [Event("hazard_warn", drop.spot.copy(), None, defn.radius)]
+        if drop.countdown > 0 or drop.spot is None:
+            if drop.countdown <= 0:
+                drop.countdown = defn.every_f  # nobody to aim at: try again later
+            return []
+        spot, drop.spot = drop.spot, None
+        drop.countdown = defn.every_f
+        drop.wreck_at, drop.wreck_left = spot, defn.wreck_f
+        events = [Event("hazard_drop", spot, None, defn.radius)]
+        reach = defn.radius + self.rules.hurt_radius
+        for fighter in self.fighters:
+            if not fighter.alive or fighter.invincible:
+                continue
+            away = fighter.pos - spot
+            if away.length_sq() > reach * reach:
+                continue
+            push = away.normalized() if away.length_sq() > 1e-6 else Vec2(1, 0)
+            events += self._hazard_hit(fighter, defn.damage, defn.hitstun_f, push * defn.knockback)
+        return events
+
+    def _update_trap_zone(self, zone) -> list[Event]:
+        defn = zone.defn
+        zone.sprung_left = max(0, zone.sprung_left - 1)
+        if zone.rearm_left > 0:
+            zone.rearm_left -= 1
+            return []
+        for fighter in self.fighters:
+            knocked = fighter.state == State.HITSTUN and fighter.velocity.length() >= defn.min_speed
+            if not knocked or not fighter.alive or not defn.rect.contains(fighter.pos):
+                continue
+            zone.rearm_left, zone.sprung_left = defn.rearm_f, defn.rearm_f
+            events = [Event("hazard_spikes", fighter.pos.copy(), fighter.index)]
+            if defn.spare_style and defn.spare_style in fighter.kit.styles:
+                return events  # it springs, and does not bite this one
+            out = fighter.pos - defn.rect.center
+            push = out.normalized() if out.length_sq() > 1e-6 else Vec2(0, 1)
+            return events + self._hazard_hit(
+                fighter, defn.damage, defn.hitstun_f, push * defn.knockback
+            )
+        return []
+
+    def _hazard_hit(self, fighter: Fighter, damage: int, hitstun_f: int, knock: Vec2) -> list:
+        """The arena strikes: no guard holds against a falling chandelier."""
+        alive = fighter.alive
+        fighter.take_hit(damage, hitstun_f, knock, True)
+        events = [Event("hit", fighter.pos.copy(), fighter.index, damage)]
+        if alive and not fighter.alive:
+            events.append(self._ko(fighter, "arena", knock))
+        return events
+
+    def _apply_statuses(self) -> list[Event]:
+        """Fire, cold and a current keep working between blows: this is their step. The
+        life they take is announced now and then, not sixty times a second."""
+        events: list[Event] = []
+        for fighter in self.fighters:
+            if fighter.frozen or not fighter.alive or not fighter.statuses.active:
+                continue
+            hurt = fighter.statuses.damage_this_frame()
+            if hurt:
+                alive = fighter.alive
+                fighter.hurt(hurt)
+                if alive and not fighter.alive:
+                    events.append(self._ko(fighter))
+            if self.rules.status_tick_f and self.tick % self.rules.status_tick_f == 0:
+                # A beat for the view and the sound: what it is doing is read off the
+                # fighter, so one event is enough however many statuses are on him.
+                events.append(Event("status_tick", fighter.pos, fighter.index, hurt))
         return events
 
     def _update_awakenings(self) -> list[Event]:
@@ -802,7 +1408,12 @@ class Match:
                 drain=move.finish_drain,
                 key=(user.index, scene.serial),
                 super_move=True,
+                ultimate=move.name if move.name in SUPER_MOVES else "",
                 hamon=move.hamon,
+                status=move.status,
+                status_f=move.status_f,
+                bonus_status=move.bonus_status,
+                bonus_per_level=move.bonus_per_level,
             )
             _, strike_events = self._strike(user, target, strike)
             events += strike_events
@@ -923,7 +1534,7 @@ class Match:
             Event("hit", clash.pos, loser.index, damage),
         ]
         if loser.state == State.KO:
-            events.append(Event("ko", loser.pos, loser.index))
+            events.append(self._ko(loser))
         return events
 
     # Resolving one strike -----------------------------------------------------------------
@@ -971,6 +1582,13 @@ class Match:
         rules = self.rules
         if strike.melee and defender.countering and self._foreseen(defender, attacker):
             return False, self._counter(defender, attacker)
+        if strike.melee and defender.kit.learns and defender.knows(strike.blow):
+            # It has taken this one before: it never loses twice to the same blow. Met
+            # steel on steel, the attacker is thrown off balance.
+            self.hitstop = max(self.hitstop, rules.counter_freeze_f // 2)
+            if defender.kit.learn_stun_f:
+                attacker.take_hit(0, defender.kit.learn_stun_f, Vec2(), False)
+            return False, [Event("learned", strike.where, defender.index)]
         if defender.invincible:
             if defender.in_stylish_window():
                 defender.evaded = True
@@ -979,6 +1597,8 @@ class Match:
                 return False, [Event("stylish", defender.pos, defender.index)]
             return False, []
         damage = strike.damage * attacker.damage_dealt_mult * defender.damage_taken_mult
+        if strike.bonus_per_level:
+            damage *= 1 + strike.bonus_per_level * defender.statuses.level(strike.bonus_status)
         if attacker.in_resolve:
             damage *= 1 + rules.resolve_damage_bonus
         burns = strike.hamon and defender.kit.nature in rules.hamon_weak_natures
@@ -1000,10 +1620,11 @@ class Match:
             events = [Event("guard_break" if broke else "block", strike.where, defender.index)]
             events += sparks
             if defender.state == State.KO:
-                events.append(Event("ko", defender.pos, defender.index))
+                events.append(self._ko(defender, strike.ultimate, strike.knockback))
             return True, events
         damage = round(damage * self._combo_scale(defender, strike))
         armored = defender.take_hit(damage, strike.hitstun_f, strike.knockback, strike.wall_bounce)
+        learnt = strike.melee and defender.learn(strike.blow)
         if burns:
             # Hamon in an undead body: the wound will not close for a while.
             defender.regen_wait = max(defender.regen_wait, rules.hamon_regen_block_f)
@@ -1011,6 +1632,7 @@ class Match:
             drained = round(damage * strike.drain)
             attacker.hp = min(attacker.max_hp, attacker.hp + drained)
             attacker.feed(drained)
+            attacker.drank_from(defender)
         attacker.gain_hh(damage * rules.hh_per_damage_dealt)
         defender.gain_hh(damage * rules.hh_per_damage_taken)
         if not defender.frozen:
@@ -1018,6 +1640,14 @@ class Match:
         events = [Event("hit", strike.where, defender.index, damage), *sparks]
         if armored:
             events.append(Event("armor", defender.pos, defender.index))
+        if learnt:
+            events.append(Event("learn", defender.pos, defender.index, len(defender.learned)))
+        caught = strike.status and not armored and defender.alive
+        if caught and defender.statuses.apply(strike.status, strike.status_f):
+            # It took: the kind of status is the kind of the event, and the value is how
+            # long it will last.
+            frames = defender.statuses.frames(strike.status)
+            events.append(Event(f"status_{strike.status}", strike.where, defender.index, frames))
         if strike.freeze_f and not armored and defender.alive and not defender.frozen:
             defender.stun_f = max(defender.stun_f, strike.freeze_f)
             defender.iced_f = strike.freeze_f
@@ -1027,7 +1657,7 @@ class Match:
                 Event("drain", attacker.pos, attacker.index, round(damage * strike.drain))
             )
         if defender.state == State.KO:
-            events.append(Event("ko", defender.pos, defender.index))
+            events.append(self._ko(defender, strike.ultimate, strike.knockback))
         return True, events
 
 

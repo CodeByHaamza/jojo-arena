@@ -122,7 +122,32 @@ def test_leaving_a_training_session_saves_its_replay_and_it_plays_back(ctx):
     replay = load_replay(path)
     assert replay.meta["mode"] == "training" and len(replay.frames) == 80
     watch = replay_scene(ctx, path)
+    watch.set_cinema(False)  # step for step: no slow motion
     ctx.scenes.switch(watch)
     ctx.scenes.apply_pending()
     steps(ctx, 80)
     assert snapshot(watch.rounds) == final
+
+
+def test_a_replay_watched_as_a_film_ends_the_same_only_later(ctx):
+    from jojo_arena.app import replay_scene
+    from jojo_arena.ui.training_scene import TrainingScene
+
+    scene = TrainingScene(ctx, fighter_ids=("jotaro_p3", "dio_p3"))
+    ctx.scenes.switch(scene)
+    ctx.scenes.apply_pending()
+    for key in ("K", "K", "L", "K"):
+        tap(ctx, key)
+        steps(ctx, 30)
+    final = snapshot(scene.rounds)
+    path = scene.save_replay()
+    watch = replay_scene(ctx, path)
+    assert watch.cinema  # a replay is a film by default
+    ctx.scenes.switch(watch)
+    ctx.scenes.apply_pending()
+    shown = 0
+    while watch.playback_step < len(watch.playback.frames) and shown < 1000:
+        steps(ctx, 1)
+        shown += 1
+    assert snapshot(watch.rounds) == final
+    assert shown >= 120  # it took at least as long as the fight itself

@@ -1,0 +1,36 @@
+# Iggy as he first appears: a costume of looks/iggy.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Iggy, "Costumes": Special Costume A,
+#   origin "Iggy's initial appearance" (https://jojowiki.com/Eyes_of_Heaven/Iggy). In ASBR its Great Heat Attack ends
+#   differently (not done here).
+# - The render EOH_Iggy_Special_A.png: the same Boston terrier, a glossier black coat with
+#   more white on the face and chest and pale gold inside the ears. Tint A black, tint B
+#   dark blue.
+
+base = "iggy"
+
+[costume]
+label = "Première apparition"
+label_en = "First appearance"
+source = "Eyes of Heaven et ASBR, costume spécial A : sa première apparition"
+
+[palette]
+fur = "#16161e"
+white = "#f6f6f2"
+inner = "#d8b040"
+
+[colors.black]
+label = "Noir"
+label_en = "Black"
+source = "Eyes of Heaven, spécial A, couleur A : noir"
+
+
+[colors.blue]
+label = "Bleu sombre"
+label_en = "Dark blue"
+source = "Eyes of Heaven, spécial A, couleur B : bleu sombre"
+
+[colors.blue.palette]
+fur = "#22345a"
+

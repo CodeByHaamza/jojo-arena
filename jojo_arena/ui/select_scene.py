@@ -6,20 +6,25 @@ Player 1 picks first, then player 2 (or the training dummy). Back undoes the las
 
 from __future__ import annotations
 
+import random
+from dataclasses import replace
+
 import pygame
 
 from jojo_arena.characters import FighterDef, PartDef, load_parts, load_roster
 from jojo_arena.combat.rules import load_rules
 from jojo_arena.context import GameContext
-from jojo_arena.engine import audio, font, music
+from jojo_arena.engine import audio, font, i18n, music
 from jojo_arena.engine.scene import Scene
 from jojo_arena.engine.sprites import shade
 from jojo_arena.ui import text
 from jojo_arena.ui.backdrop import MenuBackdrop
 from jojo_arena.ui.icons import draw_icon, draw_part_tabs
 from jojo_arena.ui.labels import menu_key
+from jojo_arena.ui.loadout import Loadout, distinct, random_outfit, resolve_loadout
 from jojo_arena.ui.movelist import MoveListPanel
-from jojo_arena.ui.portraits import FighterLook
+from jojo_arena.ui.music import fighter_theme
+from jojo_arena.ui.portraits import FighterLook, cell_ground
 from jojo_arena.ui.widgets import (
     DIM,
     FAINT,
@@ -33,7 +38,7 @@ from jojo_arena.ui.widgets import (
     draw_wrapped,
 )
 
-GRID_COLS, GRID_ROWS = 4, 3
+GRID_COLS, GRID_ROWS = 5, 3
 CELL, GAP = 30, 2
 GRID_X = 240 - (GRID_COLS * (CELL + GAP) - GAP) // 2
 GRID_Y = 62
@@ -57,6 +62,8 @@ class CharacterSelectScene(Scene):
     ) -> None:
         super().__init__()
         music.request("menu")
+        self.theme_of: str | None = None  # whose theme plays (the pack's, if it has one)
+        self.hover_f = 0  # how long the cursor has rested on this fighter
         if mode not in MODES:
             raise ValueError(f"unknown mode '{mode}'")
         self.ctx = ctx
@@ -75,6 +82,18 @@ class CharacterSelectScene(Scene):
         if self.roster:
             self._show(first)
         self.move_list: MoveListPanel | None = None
+        # The outfit step: the side choosing the costume, the colour and the poses of the
+        # fighter it just picked.
+        self.choosing: int | None = None
+        self.loadout = Loadout()
+        self.row = 0  # index in self.outfit_rows()
+        self.preview: FighterLook | None = None  # the fighter in the outfit being tried
+        self.worn: dict[int, FighterLook] = {}  # each side that picked, dressed as it picked
+        for side, index in enumerate(self.picks):
+            # Already picked (back from the arena screen): still in what it chose.
+            loadout = ctx.loadouts[side]
+            if loadout.costume or loadout.color:
+                self.worn[side] = FighterLook(self.roster[index], loadout)
         self.toast_f = 0
         self.flash_f = [0, 0]
         self.tick = 0
@@ -122,6 +141,26 @@ class CharacterSelectScene(Scene):
         three: an empty row at the bottom says nothing and eats the screen."""
         return max(1, min(GRID_ROWS, -(-len(self.grid()) // GRID_COLS)))
 
+    def cells(self) -> int:
+        """Cells the cursor may stand on. A finished part has no empty cell to land on:
+        its last row stops at its last fighter."""
+        part = self.parts.get(self.tab)
+        if part is not None and part.complete:
+            return max(1, len(self.grid()))
+        return GRID_COLS * self.rows()
+
+    def row_length(self, row: int) -> int:
+        return max(1, min(GRID_COLS, self.cells() - row * GRID_COLS))
+
+    def _move(self, dx: int, dy: int) -> None:
+        """Move the cursor, wrapping around the grid, never onto a missing cell."""
+        rows = self.rows()
+        col, row = self.cell % GRID_COLS, min(self.cell // GRID_COLS, rows - 1)
+        row = (row + dy) % rows
+        col = min(col, self.row_length(row) - 1)
+        col = (col + dx) % self.row_length(row)
+        self.cell = row * GRID_COLS + col
+
     @property
     def cursor(self) -> int | None:
         """Roster index under the cursor, or None on an empty cell."""
@@ -140,9 +179,26 @@ class CharacterSelectScene(Scene):
     def _open_tab(self, part: int) -> None:
         self.tab = part
         self.backdrop.part = part
-        self.cell = min(self.cell, GRID_COLS * self.rows() - 1)
+        self.cell = min(self.cell, self.cells() - 1)
 
     # Update -----------------------------------------------------------------------------
+
+    THEME_AFTER_F = 30  # rest on a fighter half a second, and their theme starts
+
+    def _play_hovered_theme(self) -> None:
+        """The hovered fighter's theme, once the cursor has rested on them a moment (no
+        theme flickering by while it runs over the grid). It keeps playing on an empty
+        cell; a fighter without one brings the menu's back."""
+        self.hover_f += 1
+        hovered = self._hovered()
+        if hovered is None or self.hover_f != self.THEME_AFTER_F:
+            return
+        if hovered.id == self.theme_of:
+            return
+        prefer = getattr(self.ctx.settings, "fight_music", "asbr")
+        theme = fighter_theme(hovered.id, prefer)
+        self.theme_of = hovered.id
+        music.request(theme or "menu")
 
     def update(self) -> None:
         self.tick += 1
@@ -153,21 +209,27 @@ class CharacterSelectScene(Scene):
             if not self.move_list.handle(frame):
                 self.move_list = None
             return
+        if self.choosing is not None:
+            self._update_outfit(frame)
+            return
         step = frame.presses("next") - frame.presses("prev")
         if step:
             at = self.part_numbers.index(self.tab)
             self._open_tab(self.part_numbers[(at + step) % len(self.part_numbers)])
-        rows = self.rows()
-        col, row = self.cell % GRID_COLS, min(self.cell // GRID_COLS, rows - 1)
-        col = (col + frame.presses("right") - frame.presses("left")) % GRID_COLS
-        row = (row + frame.presses("down") - frame.presses("up")) % rows
-        if row * GRID_COLS + col != self.cell or step:
+        before = self.cell
+        self._move(
+            frame.presses("right") - frame.presses("left"),
+            frame.presses("down") - frame.presses("up"),
+        )
+        if self.cell != before or step:
             audio.play("menu_move")
-        self.cell = row * GRID_COLS + col
+            self.hover_f = 0
+        self._play_hovered_theme()
         if frame.was_pressed("confirm"):
             self._pick()
         elif frame.was_pressed("back"):
             if self.picks:
+                self.worn.pop(len(self.picks) - 1, None)
                 self._show(self.picks.pop())
             else:
                 from jojo_arena.ui.main_menu import MainMenuScene
@@ -185,13 +247,143 @@ class CharacterSelectScene(Scene):
                 self.ctx.inputs,
             )
 
+    # The outfit step --------------------------------------------------------------------
+
+    def step_look(self) -> FighterLook | None:
+        """The hovered fighter as the step shows it: in the outfit being tried."""
+        if self.cursor is None:
+            return None
+        return self.preview or self.looks[self.cursor]
+
+    def _poses(self, stand: bool) -> list[str]:
+        look = self.step_look()
+        if look is None:
+            return []
+        return [i for i, info in look.sprites.poses.items() if info.stand == stand]
+
+    def _rival(self) -> Loadout | None:
+        """What player 1 wears, when player 2 is picking the very same fighter."""
+        if self.choosing != 1 or self.mode != "versus" or not self.picks:
+            return None
+        return self.ctx.loadouts[0] if self.picks[0] == self.cursor else None
+
+    def choices(self, row: str) -> list[str]:
+        """The ids one line of the step cycles through."""
+        look = self.step_look()
+        if look is None:
+            return []
+        if row == "costume":
+            return ["", *self.roster[self.cursor].costumes]
+        if row == "color":
+            colors = list(look.sprites.colors)
+            rival = self._rival()
+            if rival is not None and rival.costume == self.loadout.costume and len(colors) > 1:
+                taken = rival.color if rival.color in colors else colors[0]
+                colors.remove(taken)  # player 1's: not player 2's to take
+            return colors
+        return self._poses(row == "stand_pose")
+
+    def outfit_rows(self) -> list[str]:
+        """The lines of the step: a costume or a colour only when there is a choice, a
+        pose line whenever the sheet has poses of that kind."""
+        rows = [row for row in ("costume", "color") if len(self.choices(row)) > 1]
+        return rows + [row for row in ("pose", "stand_pose") if self.choices(row)]
+
+    def _wants_outfit(self, side: int) -> bool:
+        """A person picks for this side (not the computer, not the training dummy), and
+        the hovered fighter has something to choose."""
+        human = side == 0 or (side == 1 and self.mode == "versus")
+        return human and bool(self.outfit_rows())
+
+    def _wear(self, loadout: Loadout) -> None:
+        """Try this outfit on: the preview is dressed, and what its sheet cannot play (a
+        pose the costume lacks, a colour it does not have) falls back."""
+        fdef = self.roster[self.cursor]
+        if loadout.costume not in fdef.costumes:
+            loadout = replace(loadout, costume="")
+        plain = self.looks[self.cursor]
+        first = next(iter(plain.sprites.colors), "")
+        as_drawn = not loadout.costume and loadout.color in ("", first)
+        self.preview = None if as_drawn else FighterLook(fdef, loadout)
+        look = self.step_look()
+        loadout = resolve_loadout(look.sprites, loadout)
+        rival = self._rival()
+        if rival is not None:
+            moved = distinct(rival, loadout, list(look.sprites.colors))
+            if moved != loadout:
+                self._wear(moved)  # off player 1's colour: dressed again, once
+                return
+        self.loadout = loadout
+
+    def _open_outfit(self, side: int) -> None:
+        fighter_id = self.roster[self.cursor].id
+        poses = self.ctx.settings.poses.get(fighter_id, ["", ""])
+        outfit = self.ctx.settings.outfits.get(fighter_id, ["", ""])
+        self.choosing = side
+        self.row = 0
+        self._wear(Loadout(poses[0], poses[1], outfit[0], outfit[1]))
+
+    def _update_outfit(self, frame) -> None:
+        rows = self.outfit_rows()
+        down = frame.presses("down") - frame.presses("up")
+        if down and len(rows) > 1:
+            self.row = (self.row + down) % len(rows)
+            audio.play("menu_move")
+        turn = frame.presses("right") - frame.presses("left")
+        if turn and rows:
+            row = rows[self.row]
+            ids = self.choices(row)
+            current = getattr(self.loadout, row)
+            at = ids.index(current) if current in ids else 0
+            chosen = ids[(at + turn) % len(ids)]
+            if row == "costume":
+                # Another costume: in its first colour, the poses kept if it has them.
+                self._wear(replace(self.loadout, costume=chosen, color=""))
+                self.row = self.outfit_rows().index("costume")
+            else:
+                self._wear(replace(self.loadout, **{row: chosen}))
+            audio.play("menu_move")
+        if frame.was_pressed("confirm"):
+            side, fighter_id = self.choosing, self.roster[self.cursor].id
+            worn = self.loadout
+            self.ctx.settings.poses[fighter_id] = [worn.pose, worn.stand_pose]
+            self.ctx.settings.outfits[fighter_id] = [worn.costume, worn.color]
+            self.ctx.save_settings()
+            look = self.step_look()
+            self.choosing, self.preview = None, None
+            self._commit(side, worn, look)
+        elif frame.was_pressed("back"):
+            audio.play("menu_back")
+            self.choosing, self.preview = None, None
+
     def _pick(self) -> None:
         if self._hovered() is None:
             self.toast_f = TOAST_F
             audio.play("menu_locked")
             return
+        side = self.picking
+        self.choosing = side  # for the time of the question: who is asking matters
+        wanted = self._wants_outfit(side)
+        self.choosing = None
+        if wanted:
+            audio.play("menu_ok")
+            self._open_outfit(side)
+            return
+        if side == 1 and self.mode == "vs_cpu":
+            # The computer dresses itself, here, so the VS screen already shows it.
+            self._commit(side, random_outfit(self._hovered(), random.Random()))
+            return
+        self._commit(side, Loadout())
+
+    def _commit(self, side: int, loadout: Loadout, look: FighterLook | None = None) -> None:
+        """The fighter under the cursor is this side's, in this outfit and these poses."""
         audio.play("menu_ok")
-        self.flash_f[self.picking] = PICK_FLASH_F
+        self.ctx.loadouts[side] = loadout
+        if look is None and (loadout.costume or loadout.color):
+            look = FighterLook(self.roster[self.cursor], loadout)
+        if look is not None:
+            self.worn[side] = look
+        self.flash_f[side] = PICK_FLASH_F
         self.picks.append(self.cursor)  # not None: a fighter is hovered
         if len(self.picks) < self.picks_needed:
             return
@@ -245,7 +437,10 @@ class CharacterSelectScene(Scene):
 
     def _cell_rect(self, index: int) -> pygame.Rect:
         col, row = index % GRID_COLS, index // GRID_COLS
-        return pygame.Rect(GRID_X + col * (CELL + GAP), GRID_Y + row * (CELL + GAP), CELL, CELL)
+        # A short last row (complete part) sits in the middle, not against the left.
+        shift = (GRID_COLS - self.row_length(row)) * (CELL + GAP) // 2
+        x = GRID_X + shift + col * (CELL + GAP)
+        return pygame.Rect(x, GRID_Y + row * (CELL + GAP), CELL, CELL)
 
     def _draw_tabs(self, surface: pygame.Surface) -> None:
         """One tab per part, its emblem inside; parts with nobody yet stay dim."""
@@ -255,19 +450,20 @@ class CharacterSelectScene(Scene):
     def _draw_grid(self, surface: pygame.Surface) -> None:
         grid = self.grid()
         part = self.parts.get(self.tab)
-        for cell in range(GRID_COLS * self.rows()):
+        for cell in range(self.cells()):
             rect = self._cell_rect(cell)
             if cell < len(grid):
                 index = grid[cell]
                 fdef = self.roster[index]
-                surface.fill(shade(fdef.color, -90), rect)
+                surface.fill(cell_ground(fdef), rect)
                 face = pygame.transform.scale_by(self.looks[index].face(FACE), 2)
                 surface.blit(face, face.get_rect(midbottom=(rect.centerx, rect.bottom)))
                 surface.fill(fdef.color, (rect.x, rect.bottom - 2, rect.width, 2))
                 pygame.draw.rect(surface, (96, 84, 132), rect, 1)
                 if part is not None:
                     draw_icon(surface, part.emblem, (rect.right - 10, rect.y + 1))
-            else:
+            elif part is None or not part.complete:
+                # An empty cell of a part still being filled: more are coming.
                 surface.fill((20, 16, 34), rect)
                 pygame.draw.rect(surface, (52, 46, 72), rect, 1)
                 font.draw(surface, "?", (rect.centerx, rect.y + 11), FAINT, align="center")
@@ -304,7 +500,30 @@ class CharacterSelectScene(Scene):
         if index is not None:
             # The fighter faces the middle; its Stand looms behind, towards the edge.
             feet_x = center + 12 if side == 0 else center - 12
-            self.looks[index].draw(surface, (feet_x, FEET_Y), self.tick, scale=2, flip=side == 1)
+            anim, with_stand, offset = "idle", True, None
+            look = self.worn.get(side, self.looks[index]) if side < self.picking else None
+            look = look or self.looks[index]
+            if side == self.choosing:
+                # Dressed as picked; in the pose on a pose line, standing on the others.
+                look = self.step_look()
+                rows = self.outfit_rows()
+                row = rows[min(self.row, len(rows) - 1)] if rows else ""
+                if row in ("pose", "stand_pose"):
+                    with_stand = row == "stand_pose"
+                    pose_id = getattr(self.loadout, row)
+                    anim = f"pose_{pose_id}"
+                    info = look.sprites.poses.get(pose_id)
+                    offset = info.stand_offset if info is not None and with_stand else None
+            look.draw(
+                surface,
+                (feet_x, FEET_Y),
+                self.tick,
+                scale=2,
+                flip=side == 1,
+                stand=with_stand,
+                anim=anim,
+                stand_offset=offset,
+            )
             if self.flash_f[side]:
                 strength = self.flash_f[side] / PICK_FLASH_F
                 flash = pygame.Surface((SIDE_W, 110), pygame.SRCALPHA)
@@ -330,6 +549,11 @@ class CharacterSelectScene(Scene):
 
         fdef = self.roster[index]
         y = box.y + 5
+        if side == self.choosing:
+            # The step needs the room: the name in small, then its lines.
+            font.draw(surface, fdef.name, (box.x + 5, y), shade(fdef.color, 60))
+            self._draw_outfit_lines(surface, box, y + 12)
+            return
         name_scale = 2 if font.text_width(fdef.name, 2) <= SIDE_W - 8 else 1
         font.draw(surface, fdef.name, (box.x + 5, y), shade(fdef.color, 60), scale=name_scale)
         y += 10 * name_scale + 2
@@ -348,3 +572,51 @@ class CharacterSelectScene(Scene):
         y += 12
         lines = font.wrap(fdef.blurb, SIDE_W - 10)[: max(0, (box.bottom - y) // 10)]
         draw_wrapped(surface, " ".join(lines), (box.x + 5, y), SIDE_W - 10)
+
+    def _named(self, row: str) -> tuple[str, str]:
+        """(the name, the source) of what the step has picked on one of its lines."""
+        sprites = self.step_look().sprites
+        english = i18n.language() == "en"
+        if row == "costume":
+            label, label_en, source = sprites.costume
+            return (label_en if english else label) or text.COSTUME_NORMAL, source
+        if row == "color":
+            color = sprites.colors.get(self.loadout.color) or next(
+                iter(sprites.colors.values()), None
+            )
+            if color is None:
+                return "", ""
+            return color.label_en if english else color.label, color.source
+        info = sprites.poses.get(getattr(self.loadout, row))
+        if info is None:
+            return "", ""
+        return info.label_en if english else info.label, info.source
+
+    def _draw_outfit_lines(self, surface: pygame.Surface, box: pygame.Rect, y: int) -> None:
+        """One line per choice (COSTUME 2/3, COULEUR 1/4, POSE 1/3...), the active one lit;
+        under them the full name of what the active line has picked, between its arrows,
+        then where it comes from."""
+        rows = self.outfit_rows()
+        if not rows:
+            return
+        titles = {
+            "costume": text.COSTUME_ROW,
+            "color": text.COLOR_ROW,
+            "pose": text.POSE_ROW,
+            "stand_pose": text.POSE_STAND_ROW,
+        }
+        active = rows[min(self.row, len(rows) - 1)]
+        for row in rows:
+            ids = self.choices(row)
+            current = getattr(self.loadout, row)
+            at = ids.index(current) + 1 if current in ids else 1
+            lit = WHITE if row == active else DIM
+            font.draw(surface, titles[row], (box.x + 5, y), lit)
+            font.draw(surface, f"{at}/{len(ids)}", (box.right - 5, y), lit, align="right")
+            y += 10
+        name, source = self._named(active)
+        if not name:
+            return
+        y = draw_wrapped(surface, f"< {name} >", (box.x + 5, y + 1), SIDE_W - 10, GOLD)
+        lines = font.wrap(source, SIDE_W - 10)[: max(0, (box.bottom - y) // 10)]
+        draw_wrapped(surface, " ".join(lines), (box.x + 5, y), SIDE_W - 10, DIM)

@@ -1,0 +1,72 @@
+# Stroheim stripped to his cyborg body: a costume of looks/stroheim.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Rudol von Stroheim, "Costumes": Special Costume A, origin
+#   "shirtless cyborg appearance" (https://jojowiki.com/Eyes_of_Heaven/Rudol_von_Stroheim).
+#   The page shows no render of it, only its origin: the panel of chapter 111
+#   (Ch_111_Stroheim_shirtless.png), looked at for the shapes.
+# - What it shows: no uniform jacket, the rebuilt body bare to the waist, all metal plates,
+#   the machine gun housed in the chest, the facial corset and monocle, trousers and tall
+#   boots.
+
+base = "stroheim"
+
+[costume]
+label = "Corps de cyborg"
+label_en = "Cyborg body"
+source = "Eyes of Heaven, costume spécial A : son corps de cyborg torse nu (chapitre 111)"
+
+[palette]
+plate = "#8a94a4"
+
+[body]
+torso = "plate"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "tower"
+volume = 5.6
+
+[[parts]]
+type = "face_mark"
+material = "steel"
+shape = "monocle"
+side = 1
+
+# The machine gun housed in the torso, now in plain sight.
+[[parts]]
+type = "emblem"
+material = "steel_dark"
+shape = "diamond"
+on = "chest"
+
+[[parts]]
+type = "stripes"
+material = "steel_dark"
+on = ["torso"]
+every = 4
+
+[[parts]]
+type = "belt"
+material = "boots"
+buckle = "trim"
+
+[[parts]]
+type = "boots"
+material = "boots"
+tall = true
+
+[colors.steel]
+label = "Acier"
+label_en = "Steel"
+source = "Le chapitre 111 et les couleurs de sa tenue normale"
+
+[colors.bronze]
+label = "Bronze"
+label_en = "Bronze"
+source = "Couleur inventée : aucune teinte de ce costume n'est montrée (ni rendu ni planche couleur)"
+
+[colors.bronze.palette]
+plate = "#a87a4a"
+steel = "#c8a070"

@@ -1,0 +1,79 @@
+# Wamuu in the "Ultimate Warriors from Ancient Times" arc: a costume of looks/wamuu.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Wamuu, "Costumes": Special Costume A,
+#   origin the "Ultimate Warriors from Ancient Times" arc (https://jojowiki.com/Eyes_of_Heaven/Wamuu).
+# - The render EOH_Wamuu_Special_A.png: the horn and a tall golden headdress, a bare
+#   chest, a long loincloth, gold knee plates, strapped sandals. Tint A a blue loincloth,
+#   tint B a red one.
+
+base = "wamuu"
+
+[costume]
+label = "Guerrier antique"
+label_en = "Ancient warrior"
+source = "Eyes of Heaven et ASBR, costume spécial A : l'arc des guerriers antiques"
+
+[palette]
+cloth = "#2a4a9a"
+
+[body]
+torso = "skin"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "spiky"
+volume = 5.2
+
+[[parts]]
+type = "face_mark"
+material = "tattoo"
+shape = "bar"
+
+[[parts]]
+type = "horns"
+material = "horn"
+single = true
+size = 0.78
+tip = "crown"
+
+[[parts]]
+type = "headband"
+material = "crown"
+gem = "horn"
+
+[[parts]]
+type = "gloves"
+material = "wrist"
+studs = "crown"
+
+[[parts]]
+type = "loincloth"
+material = "cloth"
+length = 0.8
+
+[[parts]]
+type = "belt"
+material = "crown"
+buckle = "horn"
+
+[[parts]]
+type = "boots"
+material = "crown"
+length = 0.3
+
+[colors.blue]
+label = "Bleu"
+label_en = "Blue"
+source = "Eyes of Heaven, spécial A, couleur A : pagne bleu"
+
+
+[colors.red]
+label = "Rouge"
+label_en = "Red"
+source = "Eyes of Heaven, spécial A, couleur B : pagne rouge"
+
+[colors.red.palette]
+cloth = "#a82a2a"
+

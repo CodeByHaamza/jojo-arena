@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
+from jojo_arena.combat.status import StatusDef, load_statuses
 from jojo_arena.engine.data import load_toml, seconds_to_frames
 
 RULES_PATH = Path(__file__).with_name("rules.toml")
@@ -73,6 +74,7 @@ class Rules:
     round_intro_f: int
     round_outro_f: int
     ko_slowmo_f: int
+    tbc_hold_f: int  # a fight won in style: the frozen "To Be Continued" picture
     sudden_death_hp: int
     carry_heart_heat: bool
     training_refill_f: int
@@ -82,12 +84,19 @@ class Rules:
     counter_freeze_f: int
     remote_hold_f: int
     remote_break_stun_f: int
+    remote_body: float  # how big a Stand away is, to what it is weak to
+    inside_tick_f: int  # a body inside another one eats it in bites this far apart
+    struggle_f: int  # each button the host mashes shortens the stay this much
+    hamon_struggle_mult: float  # the Ripple pushes the intruder out this much faster
+    hamon_expel_damage: int  # and burns it on the way out
+    expel_stun_f: int  # the host staggers when the body comes out of it
     throw_reach: float
     carry_speed_mult: float
     throw_speed: float  # px/frame
     throw_radius: float
     throw_lifetime_f: int
     throw_hitstun_f: int
+    erased_respawn_mult: float  # an erased prop comes back this much more slowly
     throw_knockback: float  # px/frame
     throw_hitstop_f: int
     prop_swing: dict  # the generic move that swings a carried prop
@@ -104,6 +113,7 @@ class Rules:
     hamon_max: float
     hamon_start: float
     hamon_breath_per_f: float
+    hamon_hold_f: int
     hamon_boost_mult: float
     hamon_weak_natures: tuple[str, ...]
     hamon_vs_weak_mult: float
@@ -123,6 +133,8 @@ class Rules:
     sun_burn_ramp_f: int
     sun_burn_max_mult: float
     sun_burn_cool_per_f: int
+    statuses: dict[str, StatusDef]  # fire, cold, a current: what a blow leaves behind
+    status_tick_f: int
 
     @classmethod
     def from_data(cls, data: dict) -> Rules:
@@ -142,6 +154,7 @@ class Rules:
             hamon_max=data["hamon"]["max"],
             hamon_start=data["hamon"]["start"],
             hamon_breath_per_f=data["hamon"]["breath_per_s"] / HZ,
+            hamon_hold_f=seconds_to_frames(data["hamon"]["hold_s"]),
             hamon_boost_mult=data["hamon"]["boost_mult"],
             hamon_weak_natures=tuple(data["hamon"]["weak_natures"]),
             hamon_vs_weak_mult=data["hamon"]["vs_weak_mult"],
@@ -161,10 +174,13 @@ class Rules:
             sun_burn_ramp_f=seconds_to_frames(data["sun"]["burn_ramp_s"]),
             sun_burn_max_mult=data["sun"]["burn_max_mult"],
             sun_burn_cool_per_f=data["sun"]["burn_cool_per_f"],
+            statuses=load_statuses(data["status"]),
+            status_tick_f=data["status"]["tick_every_f"],
             round_timer_f=seconds_to_frames(rnd["timer_s"]),
             round_intro_f=seconds_to_frames(rnd["intro_s"]),
             round_outro_f=seconds_to_frames(rnd["outro_s"]),
             ko_slowmo_f=seconds_to_frames(rnd["ko_slowmo_s"]),
+            tbc_hold_f=seconds_to_frames(rnd["tbc_hold_s"]),
             sudden_death_hp=rnd["sudden_death_hp"],
             carry_heart_heat=rnd["carry_heart_heat"],
             training_refill_f=seconds_to_frames(data["training"]["refill_after_s"]),
@@ -179,11 +195,18 @@ class Rules:
             throw_radius=data["throw"]["radius"],
             throw_lifetime_f=seconds_to_frames(data["throw"]["lifetime_s"]),
             throw_hitstun_f=data["throw"]["hitstun_f"],
+            erased_respawn_mult=data["throw"].get("erased_respawn_mult", 1.0),
             throw_knockback=per_frame(data["throw"]["knockback"]),
             throw_hitstop_f=data["throw"]["hitstop_f"],
             prop_swing=dict(data["prop_swing"]),
             strong_throw=data["throw"]["strong_throw"],
             remote_break_stun_f=seconds_to_frames(data["control"]["break_stun_s"]),
+            remote_body=data["control"].get("stand_body", 12),
+            inside_tick_f=data["infiltration"]["tick_every_f"],
+            struggle_f=data["infiltration"]["struggle_f"],
+            hamon_struggle_mult=data["infiltration"]["hamon_struggle_mult"],
+            hamon_expel_damage=data["infiltration"]["hamon_expel_damage"],
+            expel_stun_f=data["infiltration"]["expel_stun_f"],
             time_stop_damage_mult=stop["damage_mult"],
             clash_window_f=clash["window_f"],
             clash_duration_f=seconds_to_frames(clash["duration_s"]),

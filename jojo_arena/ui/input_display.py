@@ -11,7 +11,17 @@ from jojo_arena.engine import font
 from jojo_arena.engine.actions import InputFrame
 from jojo_arena.ui.widgets import DIM, GOLD, OUTLINE, WHITE
 
-ACTIONS = ("light", "heavy", "special", "stand", "dash", "guard", "heart_heat", "pose")
+ACTIONS = (
+    "light",
+    "heavy",
+    "special",
+    "stand",
+    "dash",
+    "guard",
+    "heart_heat",
+    "pose",
+    "power_up",
+)
 HISTORY = 7
 ARROWS = {
     (0, -1): "↑",

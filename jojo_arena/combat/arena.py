@@ -2,9 +2,69 @@
 
 from __future__ import annotations
 
+import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from jojo_arena.combat.hazards import Hazards
+from jojo_arena.combat.rules import HZ
+from jojo_arena.engine.data import seconds_to_frames
 from jojo_arena.engine.geometry import Rect, RoundedRect, Vec2, push_circle_out_of_rect
+
+
+@dataclass(frozen=True)
+class CollapseDef:
+    """A tall prop that does not just break: beaten down, it shakes and crumbles a
+    moment, then comes down across the floor and crushes whoever is under it."""
+
+    delay_f: int  # it crumbles this long before it falls (its shadow warns)
+    reach: float  # how far toward the middle of the arena the top of it lands
+    radius: float  # how wide the crash
+    damage: int
+    hitstun_f: int
+    knockback: float  # px/frame, away from where it lands
+
+    @classmethod
+    def from_data(cls, data: dict) -> CollapseDef:
+        return cls(
+            delay_f=seconds_to_frames(data["delay_s"]),
+            reach=data["reach"],
+            radius=data["radius"],
+            damage=data["damage"],
+            hitstun_f=data["hitstun_f"],
+            knockback=data.get("knockback", 0) / HZ,
+        )
+
+
+@dataclass(frozen=True)
+class FinishDef:
+    """A Situation Finish: when the blow that wins the whole fight is an ultimate that
+    sends the loser toward this spot of the arena, the fight ends with them thrown into
+    it, and the view plays the scene named by `look` for `length_f` frames."""
+
+    spot: Vec2
+    cone_deg: float  # how wide the aim may be, around the line to the spot
+    look: str
+    length_f: int
+
+    @classmethod
+    def from_data(cls, data: dict) -> FinishDef:
+        return cls(
+            spot=Vec2(*data["spot"]),
+            cone_deg=data.get("cone_deg", 90),
+            look=data["look"],
+            length_f=seconds_to_frames(data["length_s"]),
+        )
+
+    def aimed(self, pos: Vec2, push: Vec2) -> bool:
+        """Does a blow sending a body at `pos` along `push` send it toward the spot?"""
+        toward = self.spot - pos
+        if toward.length_sq() < 1e-6:
+            return True  # already there
+        if push.length_sq() < 1e-6:
+            return False
+        cos = push.normalized().dot(toward.normalized())
+        return cos >= math.cos(math.radians(self.cone_deg / 2))
 
 
 @dataclass
@@ -22,6 +82,9 @@ class Obstacle:
     respawn_left: int = 0
     carried_by: int | None = None  # index of the fighter holding it over their head
     flying: bool = False  # thrown: a projectile carries it
+    collapse: CollapseDef | None = None  # beaten down, it falls across the floor
+    crumbling: int = 0  # steps before it falls, once beaten down
+    fall_at: Vec2 | None = None  # where it comes down (marked when it starts to crumble)
 
     FLASH_FRAMES = 8
 
@@ -34,6 +97,8 @@ class Obstacle:
     def tick(self) -> None:
         if self.flash:
             self.flash -= 1
+        if self.crumbling:
+            self.flash = max(self.flash, 2)  # it shakes the whole time it crumbles
         if self.broken and self.respawn_f and self.respawn_left > 0:
             self.respawn_left -= 1
 
@@ -64,13 +129,17 @@ class Obstacle:
         return self.max_hp > 0
 
     def damage(self, amount: float) -> bool:
-        """Apply damage; return True only on the hit that breaks it."""
-        if self.broken or not self.breakable:
+        """Apply damage; return True only on the hit that breaks it. One that
+        collapses stays up, crumbling, until it falls (the match brings it down)."""
+        if self.broken or self.crumbling or not self.breakable:
             return False
         self.flash = self.FLASH_FRAMES
         self.hp = max(0, self.hp - round(amount))
         if self.hp == 0:
-            self.shatter()
+            if self.collapse is not None:
+                self.crumbling = max(1, self.collapse.delay_f)
+            else:
+                self.shatter()
             return True
         return False
 
@@ -95,7 +164,18 @@ class Arena:
     sun_after_f: int = 0
     sun_spread_f: int = 0  # frames for the beams to reach the far wall (0 = at once)
     sun_widen: float = 0.3  # how much wider a beam gets on the way, as a share of it
+    # Windows shaded by something in front of them (a curtain): window index -> index of
+    # that obstacle. While it stands, no sun comes through; once it is broken, it does.
+    sun_blinds: dict[int, int] = field(default_factory=dict)
     cage: Cage | None = None
+    hazards: Hazards = field(default_factory=Hazards)  # falling things, traps, slippery floor
+    name: str = ""  # which arena this is (the view draws it by this name)
+    # Weather that comes and goes (a sandstorm): seen by the players, never simulated.
+    # Each item answers `active(tick)` and `strength(tick)`; the view draws them.
+    weather: tuple = ()
+    finish: FinishDef | None = None  # its Situation Finish, if it has one
+    # Builds another arena by name, when an exit takes the fight there (stage layer).
+    elsewhere: Callable[[str], Arena] | None = None
 
     def sun_spread(self, tick: int) -> float:
         """How far the sun has climbed: 0 when dawn breaks, 1 once it fills the room."""
@@ -113,8 +193,16 @@ class Arena:
         widen = window.w * self.sun_widen * spread
         return Rect(window.x - widen / 2, window.y, window.w + widen, window.h + reach * spread)
 
+    def lit_windows(self) -> list[Rect]:
+        """The windows the sun comes through: those with nothing standing in front."""
+        return [
+            window
+            for i, window in enumerate(self.sun_windows)
+            if i not in self.sun_blinds or self.obstacles[self.sun_blinds[i]].broken
+        ]
+
     def in_sun(self, pos: Vec2, spread: float = 1.0) -> bool:
-        return any(self.sun_patch(w, spread).contains(pos) for w in self.sun_windows)
+        return any(self.sun_patch(w, spread).contains(pos) for w in self.lit_windows())
 
     def constrain(self, pos: Vec2, radius: float) -> tuple[Vec2, Vec2 | None, Obstacle | None]:
         """Keep a body inside the walls and out of solid obstacles.

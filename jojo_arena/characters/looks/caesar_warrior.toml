@@ -1,0 +1,69 @@
+# Caesar against the Pillar Men: a costume of looks/caesar.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven / All-Star Battle R ★ Caesar Anthonio Zeppeli, "Costumes":
+#   Special Costume B, origin the "Ultimate Warriors from Ancient Times" arc
+#   (https://jojowiki.com/Eyes_of_Heaven/Caesar_Anthonio_Zeppeli).
+# - The render EOH_Caesar_Anthonio_Zeppeli_Special_B.png: a black tank top, bare arms,
+#   fingerless gloves, loose trousers, the headband. Tint A black and grey, tint B green.
+
+base = "caesar"
+
+[costume]
+label = "Guerrier"
+label_en = "Warrior"
+source = "Eyes of Heaven et ASBR, costume spécial B : l'arc des guerriers antiques"
+
+[palette]
+tank = "#26242c"
+trousers = "#9a9aa4"
+
+[body]
+torso = "tank"
+arms = "skin"
+legs = "trousers"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "mane"
+volume = 7.3
+flare = 0.6
+fill = 0.45
+
+[[parts]]
+type = "headband"
+material = "band"
+triangles = "mark"
+feather = "feather"
+
+[[parts]]
+type = "top"
+material = "tank"
+neckline = 2
+
+[[parts]]
+type = "gloves"
+material = "tank"
+length = 0.2
+
+[[parts]]
+type = "boots"
+material = "shoes"
+length = 0.18
+
+[colors.black]
+label = "Noir"
+label_en = "Black"
+source = "Eyes of Heaven, spécial B, couleur A : débardeur noir, pantalon gris"
+
+
+[colors.green]
+label = "Vert"
+label_en = "Green"
+source = "Eyes of Heaven, spécial B, couleur B : vert"
+
+[colors.green.palette]
+tank = "#2a7a4a"
+trousers = "#2e8a56"
+

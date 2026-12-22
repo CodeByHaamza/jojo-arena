@@ -20,7 +20,7 @@ from jojo_arena.combat.traps import web_layout
 from jojo_arena.engine.effects import blit_glow, blit_shadow, radial_glow
 from jojo_arena.engine.geometry import Vec2
 from jojo_arena.engine.sprites import frame_index
-from jojo_arena.ui import sfx, text, vfx
+from jojo_arena.ui import sfx, sound_pack, text, vfx
 
 SCREEN = (480, 270)
 OUTLINE = (23, 18, 31)
@@ -197,46 +197,108 @@ class CutscenePlayer:
 
 
 def draw_road_roller(surface: pygame.Surface, foot: Vec2, face_right: bool, crack: float):
-    """A road roller seen from the side, bottom centre at `foot`. Generic heavy machinery,
-    drawn in the game's style: dark outline, three tones, a highlight."""
+    """A road roller seen from the side, bottom centre at `foot`: the steel drum in front
+    under its striped fender, the big rear wheel under the engine, the driver's seat and
+    wheel between them, the exhaust stack. Generic heavy machinery in the game's style:
+    dark outline, three tones, a highlight. `crack`: 0 to 1, how battered it is."""
     x, y = round(foot.x), round(foot.y)
     d = 1 if face_right else -1
     yellow, yellow_dark, yellow_light = (232, 184, 58), (172, 122, 30), (255, 226, 120)
     steel, steel_dark, steel_light = (138, 140, 152), (84, 86, 100), (196, 198, 210)
-    body = pygame.Rect(0, 0, 46, 20)
-    body.midbottom = (x - d * 4, y - 8)
-    cab = pygame.Rect(0, 0, 18, 15)
-    cab.bottomleft = (body.left + 3, body.top) if d > 0 else (body.right - 21, body.top)
-    drum = pygame.Rect(0, 0, 22, 20)
-    drum.midbottom = (x + d * 18, y)
-    wheel = (x - d * 16, y - 8)
-    for rect in (body, cab, drum):
-        pygame.draw.rect(surface, OUTLINE, rect.inflate(2, 2), border_radius=3)
-    pygame.draw.circle(surface, OUTLINE, wheel, 10)
-    pygame.draw.rect(surface, yellow, body, border_radius=2)
-    surface.fill(yellow_dark, (body.x, body.bottom - 6, body.w, 6))
-    surface.fill(yellow_light, (body.x + 2, body.y + 1, body.w - 4, 2))
-    pygame.draw.rect(surface, yellow, cab, border_radius=2)
-    surface.fill((40, 40, 60), cab.inflate(-6, -6))
-    surface.fill(yellow_light, (cab.x + 1, cab.y + 1, cab.w - 2, 1))
-    pygame.draw.rect(surface, steel, drum, border_radius=5)
-    for band in range(drum.x + 3, drum.right - 2, 5):
-        surface.fill(steel_dark, (band, drum.y + 2, 1, drum.h - 4))
-    surface.fill(steel_light, (drum.x + 2, drum.y + 2, drum.w - 4, 2))
-    pygame.draw.circle(surface, (40, 38, 46), wheel, 9)
-    pygame.draw.circle(surface, steel_dark, wheel, 4)
-    surface.fill(OUTLINE, (body.centerx - d * 10 - 1, body.top - 9, 4, 9))
+    rubber, seat = (40, 38, 46), (52, 44, 54)
+
+    def span(a: int, b: int, top: int, bottom: int) -> pygame.Rect:
+        left, right = sorted((x + d * a, x + d * b))
+        return pygame.Rect(left, y + top, right - left, bottom - top)
+
+    # The exhaust stack, behind everything.
+    stack = span(-27, -24, -44, -28)
+    surface.fill(OUTLINE, stack.inflate(2, 2))
+    surface.fill(steel_dark, stack)
+    surface.fill(OUTLINE, (stack.x - 1, stack.y - 2, stack.w + 2, 2))
+    # The engine body, rounded at the back, and the rear wheel under it.
+    body = span(-33, 6, -31, -14)
+    pygame.draw.rect(surface, OUTLINE, body.inflate(2, 2), border_radius=5)
+    pygame.draw.rect(surface, yellow, body, border_radius=4)
+    surface.fill(yellow_dark, (body.x + 1, body.bottom - 5, body.w - 2, 5))
+    surface.fill(yellow_light, (body.x + 3, body.y + 1, body.w - 6, 2))
+    grille = span(-31, -26, -27, -18)
+    surface.fill(OUTLINE, grille)
+    for gx in range(grille.x + 1, grille.right, 2):
+        surface.fill(steel_dark, (gx, grille.y + 1, 1, grille.h - 2))
+    wheel = (x - d * 19, y - 11)
+    pygame.draw.circle(surface, OUTLINE, wheel, 12)
+    pygame.draw.circle(surface, rubber, wheel, 11)
+    for k in range(8):  # the tread
+        angle = math.tau * k / 8
+        tread = (round(wheel[0] + math.cos(angle) * 10), round(wheel[1] + math.sin(angle) * 10))
+        surface.fill(OUTLINE, (tread[0], tread[1], 2, 2))
+    pygame.draw.circle(surface, steel_dark, wheel, 6)
+    pygame.draw.circle(surface, steel, wheel, 4)
+    surface.set_at((wheel[0] - 1, wheel[1] - 1), steel_light)
+    fender = span(-31, -7, -25, -22)  # over the rear wheel
+    surface.fill(OUTLINE, fender.inflate(2, 2))
+    surface.fill(yellow_dark, fender)
+    # The driver's seat and the steering wheel on its column.
+    back = span(-14, -10, -42, -31)
+    surface.fill(OUTLINE, back.inflate(2, 2))
+    surface.fill(seat, back)
+    cushion = span(-14, -5, -34, -31)
+    surface.fill(OUTLINE, cushion.inflate(2, 2))
+    surface.fill(seat, cushion)
+    pygame.draw.line(surface, OUTLINE, (x + d * 2, y - 31), (x + d * -1, y - 39), 2)
+    pygame.draw.ellipse(surface, OUTLINE, span(-5, 3, -42, -38))
+    # The front drum: a steel cylinder seen end on, its hub, its rim.
+    drum = (x + d * 19, y - 13)
+    pygame.draw.circle(surface, OUTLINE, drum, 14)
+    pygame.draw.circle(surface, steel_dark, drum, 13)
+    pygame.draw.circle(surface, steel, (drum[0] - 1, drum[1] - 1), 11)
+    pygame.draw.circle(surface, steel_dark, drum, 8, 1)
+    pygame.draw.circle(surface, OUTLINE, drum, 4)
+    pygame.draw.circle(surface, steel_light, drum, 2)
+    pygame.draw.arc(surface, steel_light, (drum[0] - 11, drum[1] - 11, 20, 20), 1.7, 2.9, 2)
+    # Its yoke: the fork arm down to the axle, and the striped fender over it.
+    arm = [
+        (x + d * 14, y - 27),
+        (x + d * 24, y - 27),
+        (x + d * 21, y - 13),
+        (x + d * 17, y - 13),
+    ]
+    pygame.draw.polygon(surface, OUTLINE, [(px - 1, py) for px, py in arm])
+    pygame.draw.polygon(surface, OUTLINE, [(px + 1, py) for px, py in arm])
+    pygame.draw.polygon(surface, yellow_dark, arm)
+    pygame.draw.line(surface, yellow, (x + d * 16, y - 26), (x + d * 18, y - 15), 1)
+    pygame.draw.circle(surface, OUTLINE, drum, 4)
+    pygame.draw.circle(surface, steel_light, drum, 2)
+    top = span(4, 34, -33, -27)
+    surface.fill(OUTLINE, top.inflate(2, 2))
+    surface.fill(yellow, top)
+    surface.fill(yellow_light, (top.x + 1, top.y, top.w - 2, 1))
+    clip = surface.get_clip()
+    surface.set_clip(top.clip(clip))
+    for k in range(top.x - 6, top.right, 6):  # hazard stripes
+        pygame.draw.line(surface, OUTLINE, (k, top.bottom - 1), (k + 4, top.y + 1), 2)
+    surface.set_clip(clip)
     if crack > 0:
         rng = random.Random(7)
-        for _ in range(round(crack * 9)):
-            sx = rng.randint(body.left + 3, body.right - 3)
-            sy = rng.randint(body.top + 2, body.bottom - 3)
-            ex, ey = sx + rng.randint(-7, 7), sy + rng.randint(-5, 5)
+        for _ in range(round(crack * 12)):
+            area = rng.choice((body, top))
+            sx = rng.randint(area.left + 2, max(area.left + 2, area.right - 3))
+            sy = rng.randint(area.top + 1, max(area.top + 1, area.bottom - 2))
+            ex, ey = sx + rng.randint(-7, 7), sy + rng.randint(-4, 4)
+            ex = min(max(ex, area.left + 1), area.right - 2)  # the crack stays on the metal
+            ey = min(max(ey, area.top + 1), area.bottom - 2)
             pygame.draw.line(surface, OUTLINE, (sx, sy), (ex, ey), 1)
+        for _ in range(round(crack * 4)):  # dents in the drum
+            dx, dy = rng.randint(-8, 8), rng.randint(-8, 8)
+            pygame.draw.circle(surface, steel_dark, (drum[0] + dx, drum[1] + dy), 2)
 
 
 class RoadRoller(CutscenePlayer):
     length = 330
+    AFTERSHOCKS = (298, 305, 314)
+    ROAD = (104, 98, 96)
+    WRECK = ((232, 184, 58), (172, 122, 30), (138, 140, 152), (84, 86, 100), (40, 38, 46))
 
     def camera(self, f):
         v = self.v
@@ -281,6 +343,11 @@ class RoadRoller(CutscenePlayer):
             words.add(sfx.DOGO, v + Vec2(0, -40), "impact", 3, 40, 0.3, 2)
             fx.dust(v, 16, 2.4, 5)
             fx.add(vfx.Ring(v + Vec2(0, -10), (255, 230, 170), 4.0, 18, 3))
+            # The road breaks under it: slabs of it thrown out (no fire yet).
+            for i in range(12):
+                push = Vec2.from_angle(6.283 * i / 12 + self.rng.uniform(-0.2, 0.2), 1.8)
+                rise = self.rng.uniform(1.5, 3.5)
+                fx.add(vfx.Debris(v, Vec2(push.x, push.y * 0.5), rise, 3, self.ROAD, 70))
             self.flash, self.shake = 6, 16
         if f == 180:
             self.words.add(sfx.DODODO, Vec2(360, 220), "menace", 2, 60, 0.2, 1)
@@ -294,13 +361,22 @@ class RoadRoller(CutscenePlayer):
         if f == 266:
             self.caption("... ET LE TEMPS REPREND SON COURS")
         if f == 292:
+            # Time moves again and the road roller blows up, in pieces of itself.
             center = v + Vec2(0, -14)
             for speed, life in ((3.0, 24), (5.0, 30), (7.5, 36)):
                 fx.add(vfx.Ring(center, (255, 200, 120), speed, life, 3))
-            fx.add(vfx.Flash(center, 60, (255, 210, 140), 16))
+            fx.explosion(center, 56, ground=v, debris=self.WRECK, pieces=22)
             fx.dust(v, 24, 3.2, 6, (120, 100, 90), 30)
             words.add(sfx.BAAN, center + Vec2(0, -20), "ko", 4, 40, 0.2, 2)
             self.flash, self.shake = 10, 24
+        if f in self.AFTERSHOCKS:
+            # The fuel tank, then the engine: smaller blasts around the first one.
+            spot = v + Vec2(self.rng.uniform(-26, 26), self.rng.uniform(-24, -4))
+            fx.explosion(spot, self.rng.uniform(20, 30), ground=v, debris=self.WRECK, pieces=6)
+            words.add(sfx.BOOM, spot + Vec2(0, -12), "impact", 2, 26, 0.4, 1)
+            self.shake = max(self.shake, 10)
+        if f > 292 and f % 3 == 0:
+            fx.smoke_column(v + Vec2(0, -10), 30)
 
     def roller_height(self, f: int) -> float:
         t = min(1.0, max(0.0, (f - 108) / 52))
@@ -334,7 +410,7 @@ class RoadRoller(CutscenePlayer):
             foot = v + jitter + Vec2(0, -height)
             crack = max(0.0, (f - 178) / 84) if f >= 178 else 0.0
             draw_road_roller(world, foot, right, crack)
-            top = foot + Vec2(-self.side * 4, -26)
+            top = foot + Vec2(self.side * 18, -33)  # on the fender over the drum
             if f < 262:
                 punch = 1 + (f // 3) % 2 if f >= 178 else 0
                 anim = "light" if f >= 178 else "idle"
@@ -1329,55 +1405,201 @@ class EsidisiTears(CutscenePlayer):
 # Kars: the Ultimate Thing -------------------------------------------------------------------
 
 
-class UltimateThing(CutscenePlayer):
-    """The Red Stone goes into the mask, the mask goes on, and what stands up afterwards
-    is not a Pillar Man any more. The light comes out of him, not onto him."""
+class JoestarBlood(CutscenePlayer):
+    """DIO has drunk a Joestar's blood and Jonathan's body is his at last: it fits, it
+    truly fits; his heart beats it through him, the clock of The World turns back, and he
+    has never felt so high. Nine seconds of stopped time are his now.
 
-    length = 252
-    MASK = 60
-    BURST = 140
-    LIGHT = (255, 244, 200)
-    HALO = (236, 160, 248)
+    The lines are those of that scene, as All-Star Battle R voices them: "なじむ 実に！
+    なじむぞ" and "最高に「ハイ！」ってやつだ" (DIO's battle bank, original_06 and _05)."""
+
+    length = 240
+    BEAT = 84  # the first heartbeat of a body that is his now
+    CLOCK = 120  # the clock of stopped time turns, nine strokes
+    HIGH = 168  # "I feel... high!"
+    BLOOD = (196, 24, 40)
+    DEEP = (90, 8, 20)
+    GOLD = (240, 196, 72)
 
     def camera(self, f):
-        if f < self.BURST:
-            return self.u + Vec2(0, -22), 3
-        return (self.u + self.v) * 0.5, 2
+        if f < self.BEAT:
+            return self.head(self.scene.user, self.u) + Vec2(0, 4), 4  # on his face
+        if f < self.HIGH:
+            return self.chest(self.scene.user, self.u), 3
+        return self.u + Vec2(0, -16), 2
 
     def cue(self, f):
-        fx, chest = self.fx, self.chest(self.scene.user, self.u)
+        fx, user = self.fx, self.scene.user
+        chest, head = self.chest(user, self.u), self.head(user, self.u)
         if f == 1:
-            self.shout(text.KARS_LINE, scale=2, life=50)
-        if f == self.MASK:
-            self.world_words.menace(self.head(self.scene.user, self.u), 1)
-            fx.add(vfx.Ring(chest, self.HALO, 2.0, 16, 2))
-            self.shake = 3
-        if self.MASK < f < self.BURST and f % 10 == 0:
-            fx.add(vfx.Ring(chest, self.HALO, 2.6, 20, 1))
-        if f == self.BURST:
-            fx.add(vfx.Flash(chest, 70, self.LIGHT, 16))
+            self.shout(text.DIO_BLOOD_LINE, scale=2, life=70)
+        if f < self.HIGH and f % 3 == 0:
+            # The blood rising into him from below, drop after drop.
+            start = self.u + Vec2(self.rng.uniform(-22, 22), self.rng.uniform(4, 12))
+            rise = Vec2((chest.x - start.x) * 0.03, -self.rng.uniform(0.9, 1.6))
+            fx.add(vfx.Dust(start, rise, 2, 30, self.BLOOD))
+        if f < self.BEAT and f % 10 == 0:
+            self.world_words.menace(head, 1 if (f // 10) % 2 else -1)
+        if f in (self.BEAT, self.BEAT + 14):
+            # Two beats of a heart, his and Jonathan's at once.
+            fx.add(vfx.Flash(chest, 34, self.BLOOD, 10))
+            fx.add(vfx.Ring(chest, self.BLOOD, 3.0, 20, 2))
+            self.world_words.add(sfx.DON, chest + Vec2(0, -16), "impact", 3, 30, 0.25, 2)
+            self.shake = 10
+        if f == self.CLOCK:
+            self.world_words.add(sfx.DODODO, chest + Vec2(0, -26), "menace", 2, 40, 0.2, 2)
+        if f == self.HIGH:
+            sound_pack.say(sound_pack.generic_slot(self.view.fighter_defs[user].id, "awaken"))
+            self.shout(text.DIO_HIGH_LINE, scale=3, life=64)
+            fx.add(vfx.Flash(chest, 100, self.BLOOD, 22))
+            fx.add(vfx.Ring(chest, self.GOLD, 5.0, 32, 3))
             fx.focus(chest, heavy=True)
-            self.flash, self.shake = 14, 16
-        if f > self.BURST and f % 12 == 0:
-            fx.add(vfx.Ring(chest, self.LIGHT, 4.0, 26, 2))
+            self.flash, self.shake = 16, 22
+        if f > self.HIGH and f % 10 == 0:
+            fx.add(vfx.Ring(chest, self.BLOOD, 4.0, 26, 2))
 
     def negative(self, f):
-        return self.BURST <= f < self.BURST + 4
+        return self.HIGH <= f < self.HIGH + 5
 
     def scene_draw(self, world, f):
         user, right = self.scene.user, self.side > 0
-        self.body(world, user, self.u, "pose", 2, right)
+        chest = self.chest(user, self.u)
+        if f < self.HIGH:
+            # The world reddens round him as the blood takes.
+            tint = pygame.Surface(world.get_size(), pygame.SRCALPHA)
+            tint.fill((*self.DEEP, min(110, f)))
+            world.blit(tint, (0, 0))
+        self.body(world, user, self.u, "pose" if f < self.HIGH else "special", 2, right)
+        if self.BEAT <= f < self.HIGH + 30:
+            self._clock(world, chest, f)
+        blit_glow(world, radial_glow(round(10 + min(f, 160) * 0.12), self.DEEP), chest)
+
+    def _clock(self, world, center, f):
+        """The face of stopped time: twelve marks, and one hand turning back, nine
+        strokes in all."""
+        radius = 34
+        pygame.draw.circle(world, self.GOLD, center.as_ints(), radius, 1)
+        for mark in range(12):
+            angle = math.tau * mark / 12
+            a = center + Vec2.from_angle(angle, radius - 4)
+            b = center + Vec2.from_angle(angle, radius)
+            pygame.draw.line(world, self.GOLD, a.as_ints(), b.as_ints(), 1)
+        strokes = min(9, max(0, (f - self.CLOCK) // 5))
+        angle = -math.pi / 2 - math.tau * strokes / 12
+        tip = center + Vec2.from_angle(angle, radius - 6)
+        pygame.draw.line(world, self.BLOOD, center.as_ints(), tip.as_ints(), 2)
+
+
+class UltimateThing(CutscenePlayer):
+    """The Red Stone goes into the mask, the mask goes on, the light comes out of him -
+    and what stands up afterwards is not a Pillar Man any more. The longest cutscene in
+    the game, because it changes the rest of the fight."""
+
+    length = 330
+    STONE = 40  # the Red Stone of Aja settles into the mask
+    MASK = 96  # the mask closes, the spikes drive in
+    TEAR = 170  # the light tears its way out
+    BURST = 206  # it wins
+    WINGS = 250  # and he opens what he has become
+    LIGHT = (255, 244, 200)
+    HALO = (236, 160, 248)
+    STONE_RED = (226, 54, 62)
+
+    def camera(self, f):
+        if f < self.MASK:
+            return self.head(self.scene.user, self.u) + Vec2(0, 2), 4  # on his face
+        if f < self.BURST:
+            return self.u + Vec2(0, -20), 3
+        return self.u + Vec2(0, -14), 2  # he fills the screen at the end
+
+    def cue(self, f):
+        fx, chest = self.fx, self.chest(self.scene.user, self.u)
+        head = self.head(self.scene.user, self.u)
+        if f == 1:
+            self.shout(text.KARS_LINE, scale=2, life=60)
+        if f == self.STONE:
+            # The stone drops into its setting: one hard note, and the mask lights up.
+            fx.add(vfx.Flash(head, 16, self.STONE_RED, 8))
+            self.world_words.add(sfx.BAKI, head + Vec2(0, -10), "impact", 2, 26, 0.3, 2)
+            self.shake = 4
+        if self.STONE < f < self.MASK and f % 8 == 0:
+            self.world_words.menace(head, 1)
+        if f == self.MASK:
+            # The spikes drive in. This is the part that kills anyone else.
+            fx.add(vfx.Flash(head, 28, self.STONE_RED, 10))
+            fx.add(vfx.Ring(head, self.HALO, 2.0, 18, 2))
+            fx.focus(head, heavy=True)
+            self.world_words.add(sfx.DOGO, head + Vec2(0, -12), "impact", 3, 36, 0.25, 2)
+            self.flash, self.shake = 8, 14
+        if self.MASK < f < self.TEAR and f % 9 == 0:
+            fx.add(vfx.Ring(chest, self.HALO, 2.6, 20, 1))
+            spit = Vec2(self.rng.uniform(-1.4, 1.4), self.rng.uniform(-1.8, -0.4))
+            fx.add(vfx.Dust(chest, spit, 2, 22, self.HALO))
+        if f == self.TEAR:
+            self.shout(text.KARS_ULTIMATE_LINE, scale=2, life=56)
+            self.shake = 10
+        if self.TEAR <= f < self.BURST and f % 4 == 0:
+            # The light is coming out of him now, not onto him.
+            angle = self.rng.uniform(0, math.tau)
+            spot = chest + Vec2.from_angle(angle, self.rng.uniform(8, 30))
+            fx.add(vfx.Flash(spot, 10, self.LIGHT, 6))
+        if f == self.BURST:
+            fx.add(vfx.Flash(chest, 90, self.LIGHT, 20))
+            fx.add(vfx.Ring(chest, self.LIGHT, 5.0, 30, 3))
+            fx.focus(chest, heavy=True)
+            self.world_words.add(sfx.DODODO, chest + Vec2(0, -18), sfx.HAMON, 3, 54, 0.2, 2)
+            self.flash, self.shake = 18, 20
+        if f == self.WINGS:
+            fx.add(vfx.Ring(chest, self.LIGHT, 3.4, 26, 2))
+            self.world_words.menace(chest + Vec2(0, -20), 2)
+        if f > self.BURST and f % 14 == 0:
+            fx.add(vfx.Ring(chest, self.LIGHT, 4.0, 26, 2))
+
+    def negative(self, f):
+        return self.BURST <= f < self.BURST + 5 or self.MASK <= f < self.MASK + 2
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        pose = "pose" if f < self.BURST else "special"
+        self.body(world, user, self.u, pose, 2, right)
         if f >= self.BURST:
             self.victim(world, f)
         chest = self.chest(user, self.u)
+        head = self.head(user, self.u)
+        if f < self.MASK:
+            # The mask, held before his face, with the Red Stone set into it.
+            grow = min(1.0, f / self.STONE)
+            vfx.draw_stone_mask(world, head + Vec2(0, -4), 0.5 + 0.5 * grow)
+            if f >= self.STONE:
+                pulse = 2 + (f % 10) // 5
+                pygame.draw.circle(world, self.STONE_RED, head.as_ints(), pulse)
+                blit_glow(world, radial_glow(10, (90, 20, 24)), head)
+        if self.MASK <= f < self.BURST:
+            # It is on him, and something underneath is pushing out.
+            vfx.draw_stone_mask(world, head, 1.0)
+            cracks = min(8, (f - self.MASK) // 8)
+            for i in range(cracks):
+                angle = math.tau * i / 8 + 0.3
+                start = head + Vec2.from_angle(angle, 4)
+                end = head + Vec2.from_angle(angle, 10 + (f - self.MASK) * 0.08)
+                pygame.draw.line(world, self.LIGHT, start.as_ints(), end.as_ints(), 1)
         if f >= self.MASK:
-            # Light coming out of him, in rays that get longer.
-            grow = min(1.0, (f - self.MASK) / 70)
-            for i in range(10):
-                angle = math.tau * i / 10 + f * 0.02
-                tip = chest + Vec2.from_angle(angle, 14 + 46 * grow)
-                color = self.LIGHT if f >= self.BURST else self.HALO
+            grow = min(1.0, (f - self.MASK) / 80)
+            for i in range(12):
+                angle = math.tau * i / 12 + f * 0.02
+                tip = chest + Vec2.from_angle(angle, 14 + 54 * grow)
+                color = self.LIGHT if f >= self.TEAR else self.HALO
                 pygame.draw.line(world, color, chest.as_ints(), tip.as_ints(), 1)
+        if f >= self.WINGS:
+            # The wings, opening wider every frame: the shape he chose for himself.
+            span = min(1.0, (f - self.WINGS) / 40)
+            for way in (1, -1):
+                root = chest + Vec2(way * 4, -2)
+                for feather in range(5):
+                    lift = -14 + feather * 6
+                    tip = root + Vec2(way * (10 + 26 * span), lift - 10 * span)
+                    pygame.draw.line(world, OUTLINE, root.as_ints(), tip.as_ints(), 3)
+                    pygame.draw.line(world, self.LIGHT, root.as_ints(), tip.as_ints(), 1)
 
 
 # Stroheim: the German spirit ------------------------------------------------------------
@@ -1392,6 +1614,8 @@ class SelfDestruct(CutscenePlayer):
     BLOW = 110
     FIRE = (255, 180, 70)
     WHITE = (255, 246, 214)
+    CHAIN = (6, 13, 21, 30)  # frames after the blast when the next charges go off
+    PARTS = ((150, 156, 170), (96, 100, 116), (92, 88, 60), (60, 58, 40))  # steel, uniform
 
     def camera(self, f):
         if f < self.BLOW:
@@ -1408,13 +1632,22 @@ class SelfDestruct(CutscenePlayer):
         if f == self.BLOW:
             fx.add(vfx.Flash(chest, 90, self.WHITE, 18))
             fx.add(vfx.Ring(chest, self.FIRE, 6.0, 30, 4))
+            fx.explosion(chest, 64, ground=self.u, debris=self.PARTS, pieces=24)
             fx.focus(chest, heavy=True)
             self.world_words.add(sfx.DON, chest + Vec2(0, -14), "impact", 3, 50, 0.2, 2)
             self.flash, self.shake = 16, 22
-        if f > self.BLOW and f % 7 == 0:
-            fx.add(vfx.Ring(chest, self.FIRE, 3.4, 22, 2))
-            blast = Vec2(self.rng.uniform(-1.8, 1.8), self.rng.uniform(-1.4, 0.2))
-            fx.add(vfx.Dust(self.chest(self.scene.target, self.v), blast, 3, 20, self.FIRE))
+        if f - self.BLOW in self.CHAIN:
+            # The rest of the machinery going off, one charge after the other, out to
+            # whoever stood too close.
+            step = self.CHAIN.index(f - self.BLOW) + 1
+            toward = self.chest(self.scene.target, self.v) - chest
+            spot = chest + toward * (step / len(self.CHAIN))
+            spot = spot + Vec2(self.rng.uniform(-14, 14), self.rng.uniform(-10, 10))
+            fx.explosion(spot, self.rng.uniform(26, 38), ground=Vec2(spot.x, self.u.y + 2))
+            self.world_words.add(sfx.BOOM, spot + Vec2(0, -14), "impact", 2, 30, 0.4, 1)
+            self.shake = max(self.shake, 12)
+        if f > self.BLOW and f % 4 == 0:
+            fx.smoke_column(self.u + Vec2(0, -8), 36)
 
     def negative(self, f):
         return self.BLOW <= f < self.BLOW + 4
@@ -1431,9 +1664,11 @@ class SelfDestruct(CutscenePlayer):
             pygame.draw.rect(world, OUTLINE, plate.inflate(2, 2))
             pulse = 0.5 + 0.5 * math.sin(f * 0.4)
             pygame.draw.rect(world, tuple(round(c * pulse) for c in self.FIRE), plate)
-        if f >= self.BLOW:
-            grow = min(1.0, (f - self.BLOW) / 16)
-            pygame.draw.circle(world, self.FIRE, chest.as_ints(), round(10 + 70 * grow), 2)
+        if self.BLOW <= f < self.BLOW + 20:
+            # The blast front, sweeping out and fading.
+            grow = (f - self.BLOW) / 20
+            tone = tuple(round(c * (1 - grow)) for c in self.FIRE)
+            pygame.draw.circle(world, tone, chest.as_ints(), round(10 + 80 * grow), 2)
 
 
 # Kars: the deluge of light ----------------------------------------------------------------
@@ -1640,7 +1875,810 @@ class OverdriveBeat(CutscenePlayer):
                 pygame.draw.circle(world, (210, 60, 70), ball.as_ints(), 2)
 
 
+# Avdol: Crossfire Hurricane Special --------------------------------------------------------
+
+
+class CrossfireSpecial(CutscenePlayer):
+    """Magician's Red spreads its arms and the ankhs light up one by one in a ring round
+    the opponent; the ring turns, then every ankh comes in, one after the other, and
+    what is in the middle goes up in a single blaze."""
+
+    length = 252
+    ANKHS = 6
+    RING = 34
+    LIT = 92  # all of them are burning in the ring by now
+    VOLLEY = 140  # they start coming in
+    BLAZE = 196
+
+    def ankh(self, i: int, f: int) -> Vec2:
+        """Where ankh `i` is: lit in its place on the ring, turning, then flying in."""
+        hit = self.chest(self.scene.target, self.v)
+        angle = math.tau * i / self.ANKHS + f * 0.03
+        radius = self.RING
+        start = self.VOLLEY + i * 8
+        if f >= start:
+            radius *= max(0.0, 1.0 - (f - start) / 8)
+        return hit + Vec2.from_angle(angle, radius)
+
+    def stand_spot(self) -> Vec2:
+        return self.u + Vec2(-self.side * 10, -4)
+
+    def camera(self, f):
+        if f < 34:
+            return self.u + Vec2(0, -18), 3  # Avdol, and the bird rising behind him
+        return self.v + Vec2(0, -12), 2
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.CROSSFIRE_SPECIAL_LINE, scale=2, life=60)
+        if 20 <= f < self.LIT and (f - 20) % 12 == 0:
+            i = (f - 20) // 12
+            if i < self.ANKHS:
+                spot = self.ankh(i, f)
+                fx.add(vfx.Ring(spot, vfx.FIRE, 1.6, 12, 2))
+                fx.add(vfx.Flash(spot, 10, vfx.FIRE_LIGHT, 6))
+        if f == self.LIT:
+            self.world_words.menace(self.head(self.scene.target, self.v), 1)
+        for i in range(self.ANKHS):
+            if f == self.VOLLEY + i * 8 + 8:
+                fx.add(vfx.Flash(hit, 22, vfx.FIRE, 8))
+                spit = Vec2(self.rng.uniform(-1.4, 1.4), self.rng.uniform(-1.6, -0.2))
+                fx.add(vfx.Dust(hit, spit, 3, 18, vfx.FIRE))
+                self.shake = max(self.shake, 6)
+        if f == self.BLAZE:
+            fx.add(vfx.Flash(hit, 70, vfx.FIRE_CORE, 18))
+            fx.add(vfx.Ring(hit, vfx.FIRE, 5.5, 30, 4))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.FLARE, hit + Vec2(0, -18), sfx.FIRE, 3, 50, 0.2, 2)
+            self.flash, self.shake = 14, 20
+        if f > self.BLAZE and f % 5 == 0:
+            spit = Vec2(self.rng.uniform(-1.2, 1.2), self.rng.uniform(-1.8, -0.6))
+            fx.add(vfx.Dust(hit, spit, 2, 22, vfx.FIRE))
+
+    def negative(self, f):
+        return self.BLAZE <= f < self.BLAZE + 3
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        rise = min(1.0, f / 24)
+        self.body(world, user, self.stand_spot(), "pose", 2, right, lift=6 * rise, stand=True)
+        self.body(world, user, self.u, "special", 2, right)
+        self.victim(world, f)
+        hit = self.chest(self.scene.target, self.v)
+        for i in range(self.ANKHS):
+            lit_at = 20 + i * 12
+            gone_at = self.VOLLEY + i * 8 + 8
+            if f < lit_at or f >= gone_at:
+                continue
+            spot = self.ankh(i, f)
+            vfx.draw_projectile(world, "ankh", spot, hit - spot, 6, vfx.FIRE)
+        if f >= self.BLAZE:
+            grow = min(1.0, (f - self.BLAZE) / 18)
+            vfx.draw_flame_burst(world, hit, 8 + 22 * grow, f)
+        elif f >= self.VOLLEY + 8:
+            vfx.draw_body_ablaze(world, self.v, 40, f, 3)
+
+
+# Old Joseph: Hermit Purple and Ripple ---------------------------------------------------------
+
+
+class HermitOverdrive(CutscenePlayer):
+    """The vine has caught. Hermit Purple winds round the opponent, lifts them and brings
+    them down on the floor; the Ripple runs along the vine; one pull, and they arrive
+    under the edge of his hand."""
+
+    length = 240
+    BOUND = 34
+    LIFT = 52
+    SLAM = 84
+    PULSE = 100
+    PULL = 160
+    FINISH = 200
+    HAMON = (255, 228, 120)
+
+    def where(self, f) -> tuple[Vec2, float]:
+        """The opponent's feet and how high off the floor they are, at frame `f`."""
+        if f < self.LIFT:
+            return self.v, 0.0
+        if f < self.SLAM:
+            t = (f - self.LIFT) / (self.SLAM - self.LIFT)
+            return self.v, 34 * math.sin(t * math.pi) if t < 0.8 else 34 * (1 - t) * 3
+        if f < self.PULL:
+            return self.v, 0.0
+        t = min(1.0, (f - self.PULL) / (self.FINISH - self.PULL - 6))
+        arrive = self.u + Vec2(self.side * 18, 0)
+        return self.v + (arrive - self.v) * (t * t), 0.0
+
+    def camera(self, f):
+        if f < self.BOUND:
+            return self.v + Vec2(0, -10), 3  # the vines closing round them
+        if f < self.PULL:
+            return (self.u + self.v) * 0.5, 2
+        return self.u + Vec2(self.side * 10, -12), 3
+
+    def cue(self, f):
+        fx = self.fx
+        pos, _ = self.where(f)
+        hit = self.chest(self.scene.target, pos)
+        if f == 1:
+            self.shout(text.HERMIT_BIND_LINE, scale=2, life=44)
+        if f == self.BOUND:
+            self.world_words.add(sfx.GA, hit + Vec2(0, -8), "impact", 2, 26, 0.3, 2)
+            self.shake = 4
+        if f == self.SLAM:
+            fx.add(vfx.Ring(self.v, (220, 214, 232), 4.0, 20, 2))
+            self.world_words.add(sfx.DOGO, self.v + Vec2(0, -14), "impact", 3, 40, 0.2, 2)
+            self.shake = 14
+        if self.PULSE <= f < self.PULL and (f - self.PULSE) % 14 == 0:
+            fx.add(vfx.Flash(hit, 10, self.HAMON, 6))
+            self.world_words.add(sfx.CRACKLE, hit + Vec2(0, -10), "impact", 2, 20, 0.35, 2)
+        if f == self.PULL:
+            self.shout(text.HERMIT_RIPPLE_LINE, scale=2, life=40)
+            fx.add(vfx.Ring(self.chest(self.scene.user, self.u), self.HAMON, 2.4, 18, 2))
+        if f == self.FINISH:
+            fx.add(vfx.Flash(hit, 54, self.HAMON, 14))
+            fx.add(vfx.Ring(hit, self.HAMON, 5.0, 26, 3))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 48, 0.2, 2)
+            self.flash, self.shake = 14, 18
+
+    def negative(self, f):
+        return self.FINISH <= f < self.FINISH + 3
+
+    def scene_draw(self, world, f):
+        user, target, right = self.scene.user, self.scene.target, self.side > 0
+        pos, lift = self.where(f)
+        anim = "heavy" if f >= self.FINISH - 6 else "special"
+        self.body(world, user, self.u, anim, 2, right)
+        jitter = Vec2(self.rng.choice((-1, 0, 1)), 0) if f % 4 < 2 else Vec2()
+        self.body(world, target, pos + jitter, "hurt", 0, self.side < 0, lift=lift)
+        if f >= self.FINISH:
+            return  # let go: the chop is all there is to see
+        hand = self.chest(user, self.u) + Vec2(self.side * 6, 2)
+        held = self.chest(target, pos, lift=lift)
+        vfx.draw_reach(world, hand, held, vfx.VINE, "vine", 2)
+        # The coils round the body, tighter as they close.
+        coils = 1 if f < self.BOUND // 2 else (2 if f < self.BOUND else 3)
+        for i in range(coils):
+            box = pygame.Rect(0, 0, 15, 5)
+            box.center = (round(held.x), round(held.y - 6 + i * 6))
+            pygame.draw.ellipse(world, OUTLINE, box.inflate(2, 2), 3)
+            pygame.draw.ellipse(world, vfx.VINE, box, 1)
+        if self.PULSE <= f < self.PULL:
+            # The Ripple on its way down the vine, one spark after another.
+            t = ((f - self.PULSE) % 14) / 14
+            spark = hand + (held - hand) * t
+            blit_glow(world, radial_glow(7, (150, 120, 30)), (spark.x, spark.y))
+            world.set_at((round(spark.x), round(spark.y)), self.HAMON)
+
+
+# Vanilla Ice: the Miasma of the Void --------------------------------------------------------
+
+
+def draw_void(surface: pygame.Surface, center: Vec2, radius: float, f: int) -> None:
+    """Cream having swallowed itself: a ball of nothing. Black inside, a thin rim that
+    shivers, and the specks of whatever it is erasing drifting into it."""
+    x, y = center.as_ints()
+    r = max(2, round(radius))
+    pygame.draw.circle(surface, OUTLINE, (x, y), r + 1)
+    pygame.draw.circle(surface, VoidMiasma.NOTHING, (x, y), r)
+    for i in range(10):
+        angle = i * math.tau / 10 + f * 0.11
+        wobble = r + (1 if (f + i) % 4 < 2 else 0)
+        dot = (round(x + math.cos(angle) * wobble), round(y + math.sin(angle) * wobble))
+        surface.set_at(dot, VoidMiasma.RIM)
+
+
+class VoidMiasma(CutscenePlayer):
+    """Cream opens its mouth and swallows itself, Vanilla Ice with it: the void is all
+    that is left. It closes on the opponent and turns round them in a circle that takes
+    them off the floor, round and round in its spiral, until the last blow throws them
+    up; and then he peeks out of the void."""
+
+    length = 270
+    SWALLOW = 40  # Cream has swallowed itself: only the void is left
+    CIRCLE = 70  # the void reaches the opponent and starts turning round them
+    BLOW = 206  # the last blow, upward
+    PEEK = 236  # he puts his head out of the void
+    NOTHING = (14, 10, 22)
+    RIM = (150, 96, 220)
+    SPECK = (120, 112, 132)
+
+    def orbit(self, f: int) -> Vec2:
+        """Where the void is at frame `f`."""
+        if f < self.SWALLOW:
+            return self.u + Vec2(0, -14)
+        if f < self.CIRCLE:
+            t = (f - self.SWALLOW) / (self.CIRCLE - self.SWALLOW)
+            start, end = self.u + Vec2(0, -14), self.v + Vec2(0, 8)
+            return start + (end - start) * (t * t)
+        if f < self.BLOW:
+            # Round and round them, the circle closing a little each turn.
+            t = (f - self.CIRCLE) / (self.BLOW - self.CIRCLE)
+            angle = math.pi / 2 + t * math.tau * 3
+            radius = 30 - 12 * t
+            return self.v + Vec2(
+                math.cos(angle) * radius, -14 - self.lift(f) + math.sin(angle) * radius
+            )
+        return self.v + Vec2(0, -6)
+
+    def lift(self, f: int) -> float:
+        """How high off the floor the opponent is, caught in the spiral."""
+        if f < self.CIRCLE:
+            return 0.0
+        if f < self.BLOW:
+            return 18 * (f - self.CIRCLE) / (self.BLOW - self.CIRCLE)
+        t = (f - self.BLOW) / (self.length - self.BLOW)
+        return max(0.0, 18 + 60 * t - 140 * t * t)  # thrown up, then down
+
+    def camera(self, f):
+        if f < self.SWALLOW:
+            return self.u + Vec2(0, -20), 3  # close on Cream opening its mouth
+        return self.v + Vec2(0, -20), 2
+
+    def cue(self, f):
+        fx = self.fx
+        if f == 1:
+            self.shout(text.VOID_MIASMA_LINE, scale=2, life=50)
+        if f == self.SWALLOW:
+            fx.add(vfx.Ring(self.orbit(f), self.RIM, 2.0, 18, 1))
+            self.world_words.menace(self.head(self.scene.user, self.u), 1)
+        if self.CIRCLE <= f < self.BLOW and f % 3 == 0:
+            # What it passes through is gone: specks of floor and cloth drift into it.
+            drift = Vec2(self.rng.uniform(-0.6, 0.6), self.rng.uniform(-0.6, 0.6))
+            spot = self.orbit(f) + Vec2(self.rng.randint(-10, 10), self.rng.randint(-8, 8))
+            fx.add(vfx.Dust(spot, drift, 1, 14, self.SPECK))
+        if self.CIRCLE <= f < self.BLOW and (f - self.CIRCLE) % 22 == 0:
+            hit = self.chest(self.scene.target, self.v, lift=self.lift(f))
+            self.world_words.add(sfx.GA, hit + Vec2(0, -10), "impact", 2, 20, 0.3, 2)
+            self.shake = 4
+        if f == self.BLOW:
+            hit = self.chest(self.scene.target, self.v, lift=self.lift(f))
+            fx.add(vfx.Flash(hit, 44, self.RIM, 12))
+            fx.add(vfx.Ring(hit, self.RIM, 5.0, 26, 3))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.DOGO, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 18
+        if f == self.PEEK:
+            self.world_words.menace(self.orbit(f) + Vec2(0, -18), 1)
+
+    def negative(self, f):
+        return self.BLOW <= f < self.BLOW + 3
+
+    def scene_draw(self, world, f):
+        user, target, right = self.scene.user, self.scene.target, self.side > 0
+        if f < self.SWALLOW:
+            # Cream behind him opens its mouth, and him and Cream go into it, feet last.
+            fade = max(0, 255 - round(255 * f / self.SWALLOW))
+            self.body(world, user, self.u, "pose", 2, right, alpha=fade)
+            self.body(
+                world,
+                user,
+                self.u + Vec2(-self.side * 8, -6),
+                "special",
+                2,
+                right,
+                stand=True,
+                alpha=fade,
+            )
+            draw_void(world, self.orbit(f), 2 + 10 * f / self.SWALLOW, f)
+        lift = self.lift(f)
+        jitter = Vec2(self.rng.choice((-1, 0, 1)), 0) if f % 4 < 2 else Vec2()
+        spinning = self.CIRCLE <= f < self.BLOW + 20
+        face = (f // 6) % 2 == 0 if spinning else self.side < 0
+        self.body(world, target, self.v + jitter, "hurt", 0, face, lift=lift)
+        if self.SWALLOW <= f < self.PEEK:
+            draw_void(world, self.orbit(f), 12, f)
+        if f >= self.PEEK:
+            # He peeks out of it to look: his head, then the rest of him.
+            spot = self.orbit(f)
+            draw_void(world, spot, max(2.0, 12 - (f - self.PEEK) * 0.6), f)
+            if f >= self.PEEK + 10:
+                self.body(world, user, spot + Vec2(-self.side * 18, 10), "pose", 2, right)
+
+
+# Hol Horse: Hol Horse is gonna kill ya! ------------------------------------------------------
+
+
+class EmperorHangedMan(CutscenePlayer):
+    """The bottles have burst: their shards hang in the air round the opponent. In one of
+    them, Hanged Man; it comes out of the reflection and stabs them in the shoulder,
+    pinning them. Hol Horse raises Emperor and fires; the bullet curves from shard to
+    shard, and goes into the forehead."""
+
+    length = 300
+    SHARDS = 30  # the glass hangs round them
+    STAB = 70  # Hanged Man out of a shard
+    AIM = 120  # Emperor raised
+    SHOT = 150  # the bullet leaves
+    HIT = 206  # and arrives
+    GLASS = (196, 226, 240)
+    BANDAGE = (206, 194, 168)
+
+    def shards(self) -> list[Vec2]:
+        """Where the shards hang: a loose ring round the opponent's head."""
+        head = self.head(self.scene.target, self.v)
+        rng = random.Random(self.scene.serial)
+        spots = []
+        for i in range(9):
+            angle = i * math.tau / 9 + rng.uniform(-0.2, 0.2)
+            reach = rng.uniform(16, 30)
+            spots.append(head + Vec2(math.cos(angle) * reach, math.sin(angle) * reach * 0.7))
+        return spots
+
+    def bullet(self, f: int) -> Vec2:
+        """The bullet on its way: from the muzzle, through three shards, to the brow."""
+        shards = self.shards()
+        path = [self.chest(self.scene.user, self.u) + Vec2(self.side * 10, -2)]
+        path += [shards[2], shards[6], shards[4], self.head(self.scene.target, self.v)]
+        t = min(1.0, max(0.0, (f - self.SHOT) / (self.HIT - self.SHOT)))
+        leg = min(len(path) - 2, int(t * (len(path) - 1)))
+        local = t * (len(path) - 1) - leg
+        return path[leg] + (path[leg + 1] - path[leg]) * local
+
+    def camera(self, f):
+        if f < self.SHARDS:
+            return self.u + Vec2(0, -16), 2
+        if f < self.AIM:
+            return self.v + Vec2(0, -24), 3  # the shards, and what is in them
+        if f < self.SHOT:
+            return self.u + Vec2(0, -20), 3  # Emperor raised
+        return (self.u + self.v) * 0.5 + Vec2(0, -16), 2
+
+    def cue(self, f):
+        fx = self.fx
+        if f == 1:
+            self.shout(text.HOL_HORSE_KILL_LINE, scale=2, life=50)
+            fx.add(vfx.Ring(self.u, self.GLASS, 4.0, 24, 2))
+            self.shake = 8
+        if f < self.SHARDS and f % 2 == 0:
+            drift = Vec2.from_angle(self.rng.uniform(0, math.tau), self.rng.uniform(1.0, 2.4))
+            fx.add(vfx.Dust(self.u + Vec2(0, -10), drift, 1, 16, self.GLASS))
+        if f == self.STAB:
+            hit = self.chest(self.scene.target, self.v) + Vec2(-self.side * 4, -4)
+            fx.add(vfx.Flash(hit, 16, self.GLASS, 6))
+            self.world_words.add(sfx.GA, hit + Vec2(0, -10), "impact", 2, 30, 0.3, 2)
+            self.shake = 6
+        if f == self.SHOT:
+            muzzle = self.bullet(f)
+            fx.add(vfx.Flash(muzzle, 14, (255, 236, 160), 5))
+            self.world_words.add(sfx.DON, muzzle + Vec2(0, -12), "impact", 2, 30, 0.2, 2)
+        if f == self.HIT:
+            brow = self.head(self.scene.target, self.v)
+            fx.add(vfx.Flash(brow, 44, (255, 236, 160), 12))
+            fx.add(vfx.Ring(brow, self.GLASS, 5.0, 26, 3))
+            fx.focus(brow, heavy=True)
+            self.world_words.add(sfx.BAKI, brow + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 18
+
+    def negative(self, f):
+        return self.HIT <= f < self.HIT + 3
+
+    def scene_draw(self, world, f):
+        user, target, right = self.scene.user, self.scene.target, self.side > 0
+        anim = "light" if self.AIM <= f < self.HIT + 30 else "pose"
+        self.body(world, user, self.u, anim, 2, right)
+        self.victim(world, f)
+        if f >= self.SHARDS and f < self.HIT + 10:
+            # The shards hanging in the air, glinting one after the other.
+            for i, spot in enumerate(self.shards()):
+                color = (255, 255, 255) if (f // 4 + i) % 9 == 0 else self.GLASS
+                world.fill(OUTLINE, (round(spot.x) - 1, round(spot.y) - 1, 3, 3))
+                world.set_at(spot.as_ints(), color)
+        if self.STAB - 14 <= f < self.HIT:
+            # Hanged Man: out of the nearest shard, its blade in the shoulder.
+            shard = self.shards()[0]
+            shoulder = self.chest(target, self.v) + Vec2(-self.side * 4, -4)
+            reach = min(1.0, max(0.0, (f - self.STAB + 14) / 14))
+            tip = shard + (shoulder - shard) * reach
+            pygame.draw.line(world, OUTLINE, shard.as_ints(), tip.as_ints(), 4)
+            pygame.draw.line(world, self.BANDAGE, shard.as_ints(), tip.as_ints(), 2)
+            pygame.draw.line(
+                world,
+                (214, 220, 234),
+                tip.as_ints(),
+                (tip + (shoulder - shard).normalized() * 4).as_ints(),
+                1,
+            )
+        if self.SHOT <= f < self.HIT:
+            spot = self.bullet(f)
+            back = self.bullet(max(self.SHOT, f - 3))
+            pygame.draw.line(world, (255, 236, 160), back.as_ints(), spot.as_ints(), 1)
+            vfx.draw_projectile(world, "bullet", spot, spot - back, 3, self.aura(user))
+
+
+# Mariah: You little turds! ------------------------------------------------------------------
+
+
+def draw_car(surface: pygame.Surface, foot: Vec2, face_right: bool, color) -> None:
+    """A car seen from the side, bottom centre at `foot`: body, cabin, two wheels."""
+    x, y = round(foot.x), round(foot.y)
+    d = 1 if face_right else -1
+    body = pygame.Rect(0, 0, 40, 11)
+    body.midbottom = (x, y - 4)
+    cabin = pygame.Rect(0, 0, 20, 9)
+    cabin.midbottom = (x - d * 3, body.top + 1)
+    for rect in (body, cabin):
+        pygame.draw.rect(surface, OUTLINE, rect.inflate(2, 2), border_radius=3)
+    pygame.draw.rect(surface, color, body, border_radius=3)
+    pygame.draw.rect(surface, color, cabin, border_radius=3)
+    surface.fill((150, 190, 220), cabin.inflate(-6, -4))
+    surface.fill(tuple(min(255, c + 50) for c in color), (body.x + 2, body.y + 1, body.w - 4, 1))
+    for wx in (x - 12, x + 12):
+        pygame.draw.circle(surface, OUTLINE, (wx, y - 4), 5)
+        pygame.draw.circle(surface, (60, 60, 70), (wx, y - 4), 3)
+
+
+class BastetCars(CutscenePlayer):
+    """Bastet has come up under them: they are a magnet now, as strong as it gets. The
+    live wires find them first, then the nuts and bolts, then everything heavier; and two
+    cars, drawn from either side, meet where they stand."""
+
+    length = 300
+    WIRES = 30  # the cables whip in
+    BOLTS = 90  # the hardware hails in
+    CARS = 170  # the cars start rolling
+    CRASH = 220  # and meet
+    METAL = (150, 150, 162)
+    RED_CAR, BLUE_CAR = (190, 50, 50), (60, 90, 170)
+
+    def camera(self, f):
+        if f < self.CARS:
+            return self.v + Vec2(0, -18), 3
+        return self.v + Vec2(0, -12), 2
+
+    def car_x(self, f: int) -> float:
+        """How far each car still is from them."""
+        t = min(1.0, max(0.0, (f - self.CARS) / (self.CRASH - self.CARS)))
+        return 200 * (1 - t * t)
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.MARIAH_GHA_LINE, scale=2, life=50)
+            fx.add(vfx.Ring(self.v, vfx.MAGNET, 3.0, 22, 2))
+        if f == self.WIRES:
+            fx.add(vfx.Flash(hit, 20, (255, 244, 170), 8))
+            self.world_words.add(sfx.CRACKLE, hit + Vec2(0, -14), sfx.HAMON, 2, 30, 0.3, 2)
+            self.shake = 6
+        if self.BOLTS <= f < self.CARS and f % 3 == 0:
+            angle = self.rng.uniform(0, math.tau)
+            fx.add(
+                vfx.Dust(
+                    hit + Vec2.from_angle(angle, 4), Vec2.from_angle(angle, 1.2), 1, 12, self.METAL
+                )
+            )
+        if self.BOLTS <= f < self.CARS and (f - self.BOLTS) % 16 == 0:
+            self.world_words.add(
+                sfx.GA, hit + Vec2(self.rng.randint(-8, 8), -12), "impact", 2, 20, 0.3, 2
+            )
+            self.shake = 3
+        if f == self.CRASH:
+            fx.add(vfx.Flash(hit, 54, (255, 200, 120), 14))
+            fx.add(vfx.Ring(hit, (255, 200, 120), 5.0, 28, 3))
+            fx.add(vfx.Fireball(hit, 16, self.scene.serial, 30))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BOOM, hit + Vec2(0, -18), "impact", 3, 48, 0.2, 2)
+            self.flash, self.shake = 14, 20
+
+    def negative(self, f):
+        return self.CRASH <= f < self.CRASH + 3
+
+    def scene_draw(self, world, f):
+        target = self.scene.target
+        vfx.draw_outlet(world, self.v + Vec2(0, 4), f)
+        self.victim(world, f)
+        hit = self.chest(target, self.v)
+        if self.WIRES - 12 <= f < self.CRASH:
+            # The live wires, whipping in from above and wrapping round them.
+            for i, side in enumerate((-1, 1, -0.4)):
+                top = hit + Vec2(side * 40, -50 - i * 6)
+                reach = min(1.0, max(0.0, (f - self.WIRES + 12) / 12))
+                end = top + (hit - top) * reach
+                pygame.draw.line(world, OUTLINE, top.as_ints(), end.as_ints(), 3)
+                pygame.draw.line(world, (60, 60, 70), top.as_ints(), end.as_ints(), 1)
+        if self.BOLTS <= f < self.CRASH:
+            # Nuts and bolts stuck all over them, more and more.
+            count = min(14, (f - self.BOLTS) // 5)
+            rng = random.Random(self.scene.serial)
+            for _ in range(count):
+                spot = hit + Vec2(rng.uniform(-6, 6), rng.uniform(-14, 10))
+                world.fill(OUTLINE, (round(spot.x) - 1, round(spot.y) - 1, 3, 3))
+                world.set_at(spot.as_ints(), self.METAL)
+        if self.CARS <= f < self.CRASH + 8:
+            gap = self.car_x(f)
+            draw_car(world, self.v + Vec2(-gap - 18, 6), True, self.RED_CAR)
+            draw_car(world, self.v + Vec2(gap + 18, 6), False, self.BLUE_CAR)
+
+
+# N'Doul: Shoot him! ---------------------------------------------------------------------------
+
+
+class GebSpike(CutscenePlayer):
+    """Geb has them. The water hand closes round them and lifts them, slams them into the
+    floor; it strikes again and again from underneath; then the water hardens into a spike
+    and goes in. N'Doul has not moved: he listens."""
+
+    length = 270
+    LIFT = 40  # up off the floor
+    SLAM = 70  # and down
+    BELOW = 90  # the blows from under the floor
+    SPIKE = 190  # the spike
+    WATER, SHEEN = (86, 120, 156), (176, 206, 230)
+
+    def where(self, f: int) -> tuple[Vec2, float]:
+        if f < self.LIFT:
+            return self.v, 0.0
+        if f < self.SLAM:
+            t = (f - self.LIFT) / (self.SLAM - self.LIFT)
+            return self.v, 40 * math.sin(t * math.pi * 0.5) if t < 0.85 else 40 * (1 - t) * 6
+        return self.v, 0.0
+
+    def camera(self, f):
+        if f < self.BELOW:
+            return self.v + Vec2(0, -24), 3
+        if f < self.SPIKE - 20:
+            return self.v + Vec2(0, -16), 2
+        return self.v + Vec2(0, -20), 3
+
+    def cue(self, f):
+        fx = self.fx
+        pos, lift = self.where(f)
+        hit = self.chest(self.scene.target, pos, lift=lift)
+        if f == 1:
+            self.shout(text.NDOUL_GHA_LINE, scale=2, life=46)
+        if f == self.SLAM:
+            fx.add(vfx.Ring(self.v, self.SHEEN, 4.0, 22, 2))
+            self.world_words.add(sfx.DOGO, self.v + Vec2(0, -14), "impact", 3, 40, 0.2, 2)
+            self.shake = 14
+        if self.BELOW <= f < self.SPIKE and (f - self.BELOW) % 14 == 0:
+            fx.add(vfx.Flash(hit, 10, self.SHEEN, 5))
+            self.world_words.add(
+                sfx.GA, hit + Vec2(self.rng.randint(-6, 6), -10), "impact", 2, 20, 0.3, 2
+            )
+            self.shake = 4
+        if f == self.SPIKE:
+            fx.add(vfx.Flash(hit, 46, self.SHEEN, 12))
+            fx.add(vfx.Ring(hit, self.SHEEN, 5.0, 26, 3))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 18
+
+    def negative(self, f):
+        return self.SPIKE <= f < self.SPIKE + 3
+
+    def scene_draw(self, world, f):
+        target = self.scene.target
+        pos, lift = self.where(f)
+        vfx.draw_water_puddle(world, self.v + Vec2(0, 4), 16, f)
+        jitter = Vec2(self.rng.choice((-1, 0, 1)), 0) if f % 4 < 2 else Vec2()
+        self.body(world, target, pos + jitter, "hurt", 0, self.side < 0, lift=lift)
+        held = self.chest(target, pos, lift=lift)
+        if f < self.SLAM + 6:
+            # The water hand round them.
+            base = self.v + Vec2(0, 2)
+            pygame.draw.line(world, OUTLINE, base.as_ints(), held.as_ints(), 6)
+            pygame.draw.line(world, self.WATER, base.as_ints(), held.as_ints(), 4)
+            box = pygame.Rect(0, 0, 14, 6)
+            box.center = held.as_ints()
+            pygame.draw.ellipse(world, OUTLINE, box.inflate(2, 2), 3)
+            pygame.draw.ellipse(world, self.SHEEN, box, 1)
+        if f >= self.SPIKE - 6:
+            # The spike of hardened water, up out of the floor and through them.
+            grow = min(1.0, (f - self.SPIKE + 6) / 6)
+            base = self.v + Vec2(0, 4)
+            tip = base + (held + Vec2(0, -10) - base) * grow
+            pygame.draw.polygon(
+                world,
+                OUTLINE,
+                [(base + Vec2(-4, 0)).as_ints(), (base + Vec2(4, 0)).as_ints(), tip.as_ints()],
+            )
+            pygame.draw.polygon(
+                world,
+                self.SHEEN,
+                [(base + Vec2(-2, 0)).as_ints(), (base + Vec2(2, 0)).as_ints(), tip.as_ints()],
+            )
+
+
+# Anubis: through everything ----------------------------------------------------------------
+
+
+class AnubisThrough(CutscenePlayer):
+    """The blade has found them. A pillar rises between the two: the sword goes into the
+    stone, and out the other side, and the stone has not a scratch. Then the cut, all the
+    way through."""
+
+    length = 270
+    PILLAR = 20  # the pillar between them
+    INTO = 80  # the blade into the stone
+    OUT = 130  # and out the other side, into them
+    CUT = 190  # the cut
+    STONE, STONE_DARK, STONE_LIGHT = (168, 160, 150), (110, 104, 98), (210, 204, 196)
+    STEEL = (214, 220, 234)
+
+    def pillar(self) -> pygame.Rect:
+        mid = (self.u + self.v) * 0.5
+        rect = pygame.Rect(0, 0, 14, 40)
+        rect.midbottom = (round(mid.x), round(mid.y + 4))
+        return rect
+
+    def camera(self, f):
+        if f < self.OUT:
+            return (self.u + self.v) * 0.5 + Vec2(0, -18), 3
+        return (self.u + self.v) * 0.5 + Vec2(0, -14), 2
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.ANUBIS_GHA_LINE, scale=2, life=48)
+        if f == self.INTO:
+            self.world_words.menace(Vec2(*self.pillar().midtop), 1)
+        if f == self.OUT:
+            fx.add(vfx.Flash(hit, 16, self.STEEL, 6))
+            self.world_words.add(sfx.GA, hit + Vec2(0, -10), "impact", 2, 26, 0.3, 2)
+            self.shake = 6
+        if f == self.CUT:
+            fx.add(vfx.Flash(hit, 50, self.STEEL, 12))
+            fx.add(vfx.Ring(hit, self.STEEL, 5.0, 26, 3))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 18
+
+    def negative(self, f):
+        return self.CUT <= f < self.CUT + 3
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        anim = "light" if f >= self.INTO - 10 else "pose"
+        self.body(world, user, self.u, anim, 2, right)
+        self.victim(world, f)
+        pillar = self.pillar()
+        if f >= self.PILLAR:
+            world.fill(OUTLINE, pillar.inflate(2, 2))
+            world.fill(self.STONE, pillar)
+            world.fill(self.STONE_LIGHT, (pillar.x + 2, pillar.y, 3, pillar.h))
+            world.fill(self.STONE_DARK, (pillar.right - 3, pillar.y, 3, pillar.h))
+        if self.INTO - 10 <= f < self.CUT + 20:
+            # The blade, from his hand, through the stone without a mark, into them.
+            hand = self.chest(user, self.u) + Vec2(self.side * 8, 0)
+            hit = self.chest(self.scene.target, self.v)
+            reach = min(1.0, max(0.0, (f - self.INTO + 10) / (self.OUT - self.INTO + 10)))
+            tip = hand + (hit - hand) * reach
+            pygame.draw.line(world, OUTLINE, hand.as_ints(), tip.as_ints(), 3)
+            pygame.draw.line(world, self.STEEL, hand.as_ints(), tip.as_ints(), 1)
+            if pillar.collidepoint(tip.as_ints()):
+                # Inside the stone: only a faint shimmer shows where it passes.
+                world.set_at(tip.as_ints(), (255, 255, 255))
+
+
+# Iggy: Serves you right! -------------------------------------------------------------------
+
+
+class SandWave(CutscenePlayer):
+    """A wave of sand rears up and comes down on them; The Fool batters them in it, and
+    Iggy leaps out of the sand and bites their nose."""
+
+    length = 270
+    WAVE = 40  # the wave comes down
+    BLOWS = 70  # The Fool's blows in the sand
+    BITE = 200  # the bite
+
+    def camera(self, f):
+        if f < self.BLOWS:
+            return (self.u + self.v) * 0.5 + Vec2(0, -16), 2
+        return self.v + Vec2(0, -20), 3
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.IGGY_GHA_LINE, scale=2, life=48)
+        if f == self.WAVE:
+            fx.add(vfx.Ring(self.v, vfx.SAND, 4.0, 24, 3))
+            self.world_words.add(sfx.DOGO, self.v + Vec2(0, -18), "impact", 3, 40, 0.2, 2)
+            self.shake = 12
+        if self.BLOWS <= f < self.BITE and (f - self.BLOWS) % 12 == 0:
+            fx.add(vfx.Flash(hit, 10, vfx.SAND_LIGHT, 5))
+            self.world_words.add(
+                sfx.GA, hit + Vec2(self.rng.randint(-8, 8), -10), "impact", 2, 20, 0.3, 2
+            )
+            self.shake = 3
+        if f == self.BITE:
+            fx.add(vfx.Flash(hit, 44, (255, 255, 255), 12))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 16
+
+    def negative(self, f):
+        return self.BITE <= f < self.BITE + 3
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        self.victim(world, f)
+        if f < self.WAVE:
+            # The wave rears up between them.
+            grow = f / self.WAVE
+            mid = (self.u + self.v) * 0.5
+            box = pygame.Rect(0, 0, 70, round(10 + 40 * grow))
+            box.midbottom = (round(mid.x + self.side * 20 * grow), round(mid.y + 4))
+            pygame.draw.ellipse(world, OUTLINE, box.inflate(2, 2))
+            pygame.draw.ellipse(world, vfx.SAND, box)
+            self.body(world, user, self.u, "special", 2, right)
+        elif f < self.BITE:
+            # Buried to the waist; The Fool's mask through the sand.
+            vfx.draw_sand_dome(world, self.v, 22, f)
+            if (f // 6) % 2 == 0:
+                self.body(
+                    world, user, self.v + Vec2(-self.side * 16, 0), "heavy", 2, right, stand=True
+                )
+        else:
+            self.body(world, user, self.v + Vec2(-self.side * 8, -6), "light", 2, right)
+
+
+# Pet Shop: SKRAAAAAW -------------------------------------------------------------------------
+
+
+class HorusIce(CutscenePlayer):
+    """He dives and perches; the ice closes over them, a block of it; the missile."""
+
+    length = 270
+    ICE_IN = 50  # the ice closes
+    MISSILE = 170  # the missile leaves
+    HIT = 210  # and lands
+
+    def camera(self, f):
+        if f < self.MISSILE:
+            return self.v + Vec2(0, -20), 3
+        return (self.u + self.v) * 0.5 + Vec2(0, -18), 2
+
+    def missile(self, f) -> Vec2:
+        start = self.u + Vec2(0, -30)
+        end = self.chest(self.scene.target, self.v)
+        t = min(1.0, max(0.0, (f - self.MISSILE) / (self.HIT - self.MISSILE)))
+        return start + (end - start) * t
+
+    def cue(self, f):
+        fx = self.fx
+        hit = self.chest(self.scene.target, self.v)
+        if f == 1:
+            self.shout(text.PET_SHOP_GHA_LINE, scale=2, life=48)
+        if f == self.ICE_IN:
+            fx.add(vfx.Ring(hit, vfx.ICE, 3.0, 20, 2))
+            self.world_words.add(sfx.FREEZE, hit + Vec2(0, -14), sfx.ICE, 2, 30, 0.3, 2)
+            self.shake = 6
+        if f == self.HIT:
+            fx.add(vfx.Flash(hit, 50, vfx.ICE_LIGHT, 12))
+            fx.add(vfx.Ring(hit, vfx.ICE, 5.0, 26, 3))
+            fx.focus(hit, heavy=True)
+            self.world_words.add(sfx.BAKI, hit + Vec2(0, -16), "impact", 3, 46, 0.2, 2)
+            self.flash, self.shake = 12, 18
+
+    def negative(self, f):
+        return self.HIT <= f < self.HIT + 3
+
+    def scene_draw(self, world, f):
+        user, right = self.scene.user, self.side > 0
+        self.body(world, user, self.u, "special" if f >= self.MISSILE - 10 else "idle", 1, right)
+        self.victim(world, f)
+        if self.ICE_IN <= f < self.HIT + 10:
+            # A block of ice round them.
+            grow = min(1.0, (f - self.ICE_IN) / 12)
+            box = pygame.Rect(0, 0, round(26 * grow) + 2, round(44 * grow) + 2)
+            box.midbottom = (round(self.v.x), round(self.v.y + 3))
+            layer = pygame.Surface(box.size, pygame.SRCALPHA)
+            layer.fill((*vfx.ICE, 120))
+            world.blit(layer, box.topleft)
+            pygame.draw.rect(world, vfx.ICE_LIGHT, box, 1)
+        if self.MISSILE <= f < self.HIT:
+            vfx.draw_icicle(world, self.missile(f), 1.4)
+
+
 CUTSCENES = {
+    "hermit_overdrive": HermitOverdrive,
     "road_roller": RoadRoller,
     "star_finish": StarFinish,
     "chariot_clones": ChariotClones,
@@ -1656,10 +2694,19 @@ CUTSCENES = {
     "atmospheric_rift": AtmosphericRift,
     "esidisi_tears": EsidisiTears,
     "ultimate_thing": UltimateThing,
+    "joestar_blood": JoestarBlood,
     "light_deluge": LightDeluge,
     "burn_black": BurnBlack,
     "overdrive_beat": OverdriveBeat,
     "self_destruct": SelfDestruct,
+    "crossfire_special": CrossfireSpecial,
+    "void_miasma": VoidMiasma,
+    "emperor_hanged_man": EmperorHangedMan,
+    "bastet_cars": BastetCars,
+    "geb_spike": GebSpike,
+    "anubis_through": AnubisThrough,
+    "sand_wave": SandWave,
+    "horus_ice": HorusIce,
 }
 
 

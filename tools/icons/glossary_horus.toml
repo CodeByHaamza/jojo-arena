@@ -1,0 +1,26 @@
+# Horus: Pet Shop's Stand of ice, bound to his body. Its glossary page shows what it makes:
+# a great icicle, point down, shards round it (JoJo Wiki, "Horus": icicles and ice missiles).
+
+pixels = [
+    "................",
+    "..o..oooooo..o..",
+    ".oLo.oLLIIo.oLo.",
+    "..o..oLIIIo..o..",
+    "......oLIIo.....",
+    "......oLIIo.....",
+    ".o....oLIo....o.",
+    "oLo...oLIo...oLo",
+    ".o....oLIo....o.",
+    ".......oIo......",
+    ".......oIo......",
+    ".......oIo......",
+    "........o.......",
+    "................",
+    "................",
+    "................",
+]
+
+[palette]
+o = "#17121f"
+L = "#f0fcff"
+I = "#b0dcf4"

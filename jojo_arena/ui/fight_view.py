@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pygame
 
@@ -25,12 +25,16 @@ from jojo_arena.engine.sprites import (
 )
 from jojo_arena.paths import SPRITES_DIR
 from jojo_arena.stages.base import StageDef
-from jojo_arena.ui import sfx, sounds, text, vfx
+from jojo_arena.ui import sfx, sound_pack, sounds, text, vfx
 from jojo_arena.ui.cutscenes import make_cutscene
 from jojo_arena.ui.duel_view import DuelScreen
+from jojo_arena.ui.fight_camera import FightCamera
+from jojo_arena.ui.loadout import Loadout, outfit_sheet, resolve_loadout
 from jojo_arena.ui.widgets import draw_cap
 
 OUTLINE = (23, 18, 31)
+FLESH, FLESH_LIGHT = (214, 128, 120), (246, 196, 180)  # a body moving where it should not
+MOUND = (112, 102, 98)  # the floor heaving over something under it
 AWAKEN_F = 70  # how long the mask hangs over whoever awakened
 STAND_ALPHA = 215  # Stands look a little spectral
 STAND_FLOAT = 6  # Stands hover this many pixels above the ground
@@ -77,6 +81,10 @@ STATE_ANIMS = {
 }
 
 
+TRAIL_LEN = 16  # steps of a curving shot's path drawn behind it
+BULLET_TRAIL = (255, 196, 90)  # a bullet's trail: hot brass
+
+
 def sun_amount(match: Match) -> float:
     """How bright the dawn is: the windows start to glow a few seconds before the sun
     comes in, then it rises to full light in a second."""
@@ -87,32 +95,97 @@ def sun_amount(match: Match) -> float:
     return max(0.0, 0.3 * (now - (after - lead)) / lead)
 
 
+# A body under a status effect takes its colour (added to the sprite, so it reads at
+# any distance): fire warms it, cold drains it, a current flickers over it. Kept low:
+# added light saturates a pale sprite into one flat colour, and then nobody can tell
+# who is on fire.
+STATUS_TINTS = {
+    "burn": (48, 16, 0, 0),
+    "chill": (14, 38, 64, 0),
+    "shock": (26, 20, 0, 0),
+    "magnet": (24, 0, 34, 0),
+}
+
+
+def status_tint(fighter: Fighter) -> tuple[int, int, int, int] | None:
+    """The tint of the statuses on this body, pulsing with what is left of them."""
+    names = fighter.statuses.active
+    if not names:
+        return None
+    red = green = blue = 0
+    for name in names:
+        tint = STATUS_TINTS.get(name)
+        if tint is None:
+            continue
+        beat = 0.6 if name == "shock" and (fighter.statuses.frames(name) // 3) % 2 else 1.0
+        red, green, blue = (
+            min(255, red + round(tint[0] * beat)),
+            min(255, green + round(tint[1] * beat)),
+            min(255, blue + round(tint[2] * beat)),
+        )
+    return (red, green, blue, 0) if red or green or blue else None
+
+
 class FighterView:
-    def __init__(self, fighter_def: FighterDef) -> None:
+    def __init__(
+        self, fighter_def: FighterDef, loadout: Loadout | None = None, only: tuple[str, ...] = ()
+    ) -> None:
+        """`only`: load just these animations of each sheet (a menu's idle and poses)."""
         self.fighter_def = fighter_def
+        self.pounded = False  # under a barrage right now (softer hit flashes)
+        # The outfit picked: a costume is another sheet, a colour is that sheet repainted.
+        loadout = loadout or Loadout()
+        if loadout.costume not in fighter_def.costumes:
+            loadout = replace(loadout, costume="")
         sheet = None
-        if fighter_def.sprite:
-            base = SPRITES_DIR / fighter_def.sprite
+        name = outfit_sheet(fighter_def, loadout)
+        if name:
+            base = SPRITES_DIR / name
             sheet = SheetSprites.load(
-                base.with_suffix(".png"), base.with_suffix(".toml"), fighter_def.palette or None
+                base.with_suffix(".png"),
+                base.with_suffix(".toml"),
+                fighter_def.palette or None,
+                color=loadout.color,
+                only=only,
             )
         self.sprites = sheet or PlaceholderSprites(fighter_def.color)
+        # The Stand goes with it: the colour of its own that the fighter's colour names.
+        worn = self.sprites.colors.get(loadout.color)
+        stand_color = worn.stand if worn is not None else ""
         # Effects happen at chest height, not on the ground; labels go over the head.
         self.chest = Vec2(0, -self.sprites.chest)
         self.height = self.sprites.height
         self.shadow = (round(14 + self.height * 0.25), 7)
         self.stand: SheetSprites | None = None
         self.stands: dict[str, SheetSprites] = {}
+        # A stance that changes the body itself: its own sheet.
+        self.bodies: dict[str, SheetSprites] = {}
+        for stance, name in fighter_def.body_sprites.items():
+            base = SPRITES_DIR / name
+            self.bodies[stance] = SheetSprites.load(
+                base.with_suffix(".png"),
+                base.with_suffix(".toml"),
+                fighter_def.palette or None,
+                only=only,
+            )
         self.throw_f = 0  # frames left of the Stand's throw pose (view only)
         if fighter_def.stand_sprite:
             base = SPRITES_DIR / fighter_def.stand_sprite
-            self.stand = SheetSprites.load(base.with_suffix(".png"), base.with_suffix(".toml"))
+            self.stand = SheetSprites.load(
+                base.with_suffix(".png"), base.with_suffix(".toml"), color=stand_color, only=only
+            )
         for stance, sheet in fighter_def.stand_sprites.items():
             base = SPRITES_DIR / sheet
             self.stands[stance] = SheetSprites.load(
-                base.with_suffix(".png"), base.with_suffix(".toml")
+                base.with_suffix(".png"), base.with_suffix(".toml"), color=stand_color, only=only
             )
         self.stand = self.stand or next(iter(self.stands.values()), None)
+        # The poses picked on the select screen (the sheet's first ones by default).
+        self.loadout = resolve_loadout(self.sprites, loadout)
+        # Showing off (an entrance, a fight just won): standing free, it strikes its pose,
+        # its Stand out beside it even when it was called back.
+        self.celebrating = False
+        self.celebrate_f = 0
 
     @staticmethod
     def resolve(sprites, anim: str) -> tuple[str, AnimSpec]:
@@ -128,19 +201,33 @@ class FighterView:
             name = "idle"  # an animation nobody planned for: never crash, stand still
         return name, sprites.spec(name) or AnimSpec(name, 1)
 
+    def body_sheet(self, fighter: Fighter):
+        """The sheet this body is drawn from: another one once he has become something
+        else (Kars in his Ultimate form)."""
+        return self.bodies.get(fighter.stance, self.sprites)
+
     def current_frame(self, fighter: Fighter, sprites=None) -> pygame.Surface:
         """The fighter's frame; with `sprites`, the same animation from another sheet."""
-        sprites = sprites or self.sprites
+        own = self.body_sheet(fighter)
+        sprites = sprites or own
         phase = None
-        if fighter.state == State.ATTACK and fighter.attack is not None:
+        if (
+            fighter.state == State.ATTACK
+            and fighter.attack is not None
+            and not (fighter.remote and self.stand is None and sprites is own)
+        ):
             anim = fighter.attack.move.anim
             phase = fighter.attack.phase_info()
+        elif fighter.remote and sprites is own:
+            anim = "idle"  # its Stand strikes far away: the user stays where it sits
+        elif self.posing(fighter):
+            anim = self.pose_anim(fighter)
         else:
             anim = STATE_ANIMS.get(fighter.state, "idle")
             hands_free = fighter.kit.prop_hold == "hair"  # his hair holds it for him
             if (
                 fighter.carrying is not None
-                and sprites is self.sprites
+                and sprites is own
                 and self.stand is None
                 and not hands_free
             ):
@@ -157,7 +244,11 @@ class FighterView:
         image = sprites.frame(name, direction, flip, index)
         if fighter.state in (State.HITSTUN, State.GUARD_BROKEN) and fighter.state_f < 3:
             image = image.copy()
-            image.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGB_MAX)
+            if self.pounded:
+                # Under a barrage: a lighter flinch, not a white body all the way through.
+                image.fill((70, 60, 50, 0), special_flags=pygame.BLEND_RGB_ADD)
+            else:
+                image.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGB_MAX)
         elif fighter.iced_f > 0:
             # Frozen solid: an icy blue, glinting.
             image = image.copy()
@@ -165,9 +256,26 @@ class FighterView:
             if (fighter.iced_f // 6) % 2 == 0:
                 image.fill((30, 30, 30, 0), special_flags=pygame.BLEND_RGB_ADD)
         elif fighter.possessed_f > 0 and (fighter.possessed_f // 4) % 2 == 0:
+            # Steered from inside: the Stand's green, or the flush of a body in there.
             image = image.copy()
-            image.fill((0, 70, 30, 0), special_flags=pygame.BLEND_RGB_ADD)
+            flush = (70, 10, 0, 0) if fighter.host else (0, 70, 30, 0)
+            image.fill(flush, special_flags=pygame.BLEND_RGB_ADD)
+        elif tint := status_tint(fighter):
+            image = image.copy()
+            image.fill(tint, special_flags=pygame.BLEND_RGB_ADD)
         return image
+
+    def posing(self, fighter: Fighter) -> bool:
+        """Striking a pose: the Pose key held, or the fight just won."""
+        return fighter.state == State.POSE or (self.celebrating and fighter.state == State.IDLE)
+
+    def pose_anim(self, fighter: Fighter) -> str:
+        """The animation the Pose key plays: the pose struck with the Stand when it is out
+        and there is one, else the pose struck alone, else the generic pose."""
+        showing = self.celebrating and fighter.state == State.IDLE and self.stand is not None
+        if self.loadout.stand_pose and (showing or self.stand_presence(fighter) > 0):
+            return f"pose_{self.loadout.stand_pose}"
+        return f"pose_{self.loadout.pose}" if self.loadout.pose else "pose"
 
     # The Stand ---------------------------------------------------------------------------
 
@@ -193,7 +301,28 @@ class FighterView:
             return 1.0  # it surges out for this one blow
         if fighter.carrying is not None or self.throw_f > 0:
             return 1.0  # the Stand holds (or throws) a prop, even when called back
-        return 1.0 if fighter.aura_active else 0.0
+        if fighter.aura_active:
+            return 1.0
+        if self.celebrating and fighter.state == State.IDLE and self.loadout.stand_pose:
+            return min(1.0, self.celebrate_f / 12)  # it comes out to pose with its user
+        return 0.0
+
+    def stand_draw_spot(self, fighter: Fighter) -> Vec2:
+        """Where the Stand is drawn: the spot the simulation uses for hits on it, except
+        while its user strikes a pose with it, when it stands where that pose puts it (on
+        screen only: the hit boxes do not move)."""
+        anim = self.pose_anim(fighter) if self.posing(fighter) else ""
+        info = self.sprites.poses.get(anim.removeprefix("pose_")) if anim else None
+        if info is None or not info.stand:
+            return fighter.stand_spot()
+        ahead, aside = info.stand_offset
+        facing = fighter.facing
+        # In profile the sprite is mirrored: "aside" stays on the same side of the screen
+        # (towards the viewer), so a Stand behind does not jump in front when its user
+        # turns round.
+        profile = abs(facing.x) >= abs(facing.y)
+        beside = Vec2(0, 1) if profile else Vec2(-facing.y, facing.x)
+        return fighter.pos + facing * ahead + beside * aside
 
     def _stand_pose(self, fighter: Fighter, anim: str, index: int) -> pygame.Surface:
         name, spec = self.resolve(self.stand, anim)
@@ -204,14 +333,18 @@ class FighterView:
         presence = self.stand_presence(fighter)
         if presence <= 0:
             return
-        pos = fighter.stand_spot()  # same spot the simulation uses for hits on the Stand
+        pos = self.stand_draw_spot(fighter)
         lift = STAND_FLOAT + round(math.sin(tick * 0.08) * 1.5)
         chest = pos + Vec2(0, -self.stand.chest - lift)
         aura = tuple(round(c * 0.45 * presence) for c in self.fighter_def.aura)
         blit_glow(surface, radial_glow(26, aura), chest)
         if self.throw_f > 0:
             image = self._stand_pose(fighter, "heavy", 2).copy()  # the throw
-        elif fighter.carrying is not None and fighter.state != State.ATTACK:
+        elif (
+            fighter.carrying is not None
+            and fighter.state != State.ATTACK
+            and fighter.kit.prop_hold == "hands"
+        ):
             image = self._stand_pose(fighter, "carry", 0).copy()  # holding it up
         else:
             image = self.current_frame(fighter, self.stand).copy()
@@ -259,7 +392,7 @@ class FighterView:
     def draw(self, surface: pygame.Surface, fighter: Fighter, tick: int) -> None:
         self.draw_aura(surface, fighter, tick)
         image = self.current_frame(fighter)
-        ax, ay = self.sprites.anchor
+        ax, ay = self.body_sheet(fighter).anchor
         ay += round(self.lift(fighter))
         _, flip = sprite_direction(fighter.facing.x, fighter.facing.y)
         if flip:
@@ -285,6 +418,8 @@ class FighterView:
             # A faint second pass over the body so the aura also tints the sprite.
             tint = tuple(round(c * 0.18) for c in self.fighter_def.aura)
             blit_glow(surface, radial_glow(18, tint), fighter.pos + self.chest)
+        if fighter.statuses.active:
+            vfx.draw_statuses(surface, fighter.pos, self.height, fighter.statuses.active, tick)
         if fighter.state == State.GUARD_BROKEN:
             # Dizzy stars circling over the head.
             for i in range(3):
@@ -308,18 +443,56 @@ class Spark:
 HELD_FX = ("gun", "vortex", "cables")
 # A multi-hit move only draws a flurry of blows when the blows are what it is: a
 # tornado or a vein is not a barrage of fists, whatever its hit count says.
-FLURRY_FX = ("", "limb", "blade", "blade_hair")
+FLURRY_FX = ("", "limb", "blade", "blade_hair", "rise", "clackers", "stomps")
+# What a barrage throws, by its move's fx: fists unless said otherwise.
+FLURRY_KINDS = {
+    "blade": "blade",
+    "blade_hair": "blade",
+    "clackers": "clackers",
+    "stomps": "stomps",
+}
+RUSH_HITS = 4  # this many blows or more in one move is a barrage (backdrop, camera)
+HAMON_GOLD = (255, 214, 70)  # the Ripple's sunlight
+# A single blow drawn as a swing (fists, feet, a Stand's punch): a thrown blade or a
+# vein draws itself.
+SMEAR_FX = ("",)
+
+
+def hidden(fighter: Fighter) -> bool:
+    """Not drawn at all: inside the opponent's body, travelling under the floor, or gone
+    into a void of its own."""
+    if fighter.inside is not None or fighter.vanished:
+        return True
+    attack = fighter.attack
+    return (
+        fighter.state == State.ATTACK
+        and attack is not None
+        and attack.move.burrow
+        and attack.phase == 0
+    )
 
 
 class FightView:
-    def __init__(self, stage: StageDef, fighter_defs: list[FighterDef]) -> None:
+    def __init__(
+        self,
+        stage: StageDef,
+        fighter_defs: list[FighterDef],
+        loadouts: list[Loadout | None] | None = None,
+        size: tuple[int, int] = (480, 270),
+    ) -> None:
         from jojo_arena.stages import stage_renderer
 
         self.renderer = stage_renderer(stage)
-        self.fighter_views = [FighterView(d) for d in fighter_defs]
+        loadouts = list(loadouts or [])
+        loadouts += [None] * (len(fighter_defs) - len(loadouts))
+        self.fighter_views = [
+            FighterView(d, loadout) for d, loadout in zip(fighter_defs, loadouts, strict=False)
+        ]
+
         self.fighter_defs = fighter_defs
         self.sparks: list[Spark] = []
         self._fx_voiced: dict[int, tuple[int, int]] = {}  # a move's own sound, once
+        self._blown: dict[int, int] = {}  # attack serial whose explosion already went off
         self.shake = 0
         self.flash = 0  # white screen flash frames left
         self.waves: list[list] = []  # time stop shockwaves: [center, age]
@@ -331,6 +504,7 @@ class FightView:
         self.duel: DuelScreen | None = None  # the rush duel close-up, while a clash lasts
         self.debug = False  # F3: draw the circles the simulation hits with
         self.cutscene = None  # the ultimate's cutscene being played, if any
+        self.absent: set[int] = set()  # fighters thrown out of the fight by its finish
         self.pose_keys: tuple[str, str] = ("", "")  # shown over a prop that can be picked up
         # Impact frames: a couple of stark black and white frames on the biggest blows,
         # then a short punch-in of the camera on the point of impact.
@@ -339,10 +513,36 @@ class FightView:
         self.awaken_f = 0  # frames left of the awakening flourish
         self.awaken_at = 0  # which fighter is awakening
         self.impact_at = Vec2(240, 135)
+        # The camera that frames the fight (zoom, punches, follows): see fight_camera.py.
+        self.director = FightCamera(size)
+        # The last positions of each curving shot (by id), for the trail drawn behind it.
+        self._trails: dict[int, list[Vec2]] = {}
+        self._seen_shots: set[int] = set()  # shots already greeted with a sound
         self._block_word_f = [0, 0]
         self._burst_word_f = 0
 
     # Reacting to the simulation ------------------------------------------------------
+
+    def draw_spotlight(self, surface: pygame.Surface, fighter: Fighter, strength: float) -> None:
+        """Dim the whole arena and draw this fighter again over it, its Stand with it: the
+        winner's moment. `strength` goes from 0 (nothing) to 1."""
+        if strength <= 0:
+            return
+        dark = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
+        dark.fill((10, 8, 24, round(120 * min(1.0, strength))))
+        surface.blit(dark, (0, 0))
+        view = self.fighter_views[fighter.index]
+        behind = self.stand_layer_y(fighter) <= fighter.pos.y
+        if behind:
+            view.draw_stand(surface, fighter, self.tick)
+        view.draw(surface, fighter, self.tick)
+        if not behind:
+            view.draw_stand(surface, fighter, self.tick)
+
+    def stand_layer_y(self, fighter: Fighter) -> float:
+        """The depth a fighter's Stand is sorted at: where it is drawn (a pose can put
+        it somewhere else than its usual spot)."""
+        return self.fighter_views[fighter.index].stand_draw_spot(fighter).y
 
     def chest(self, index: int | None) -> Vec2:
         """Chest offset of one fighter, or the average of both when nobody in particular."""
@@ -355,6 +555,7 @@ class FightView:
         sounds.play_events(events)
         if match is not None:
             self._comic(events, match)
+            self.director.on_events(events, match, self.chest)
         for event in events:
             pos = event.pos + self.chest(event.fighter) if event.pos is not None else None
             if event.kind == "hit":
@@ -398,6 +599,9 @@ class FightView:
             elif event.kind == "trap_triggered":
                 aura = self.fighter_defs[event.fighter].aura
                 self.sparks.append(Spark(event.pos + Vec2(0, -8), 12, 12, aura, 12, 6))
+            elif event.kind == "trap_popped":
+                # A lens going out without firing: a bubble, and nothing else.
+                self.sparks.append(Spark(event.pos + Vec2(0, -6), 9, 9, (200, 240, 255), 10, 5))
             elif event.kind == "drain":
                 self.sparks.append(Spark(pos, 16, 16, (230, 40, 60), 12, 6))
             elif event.kind == "hamon":
@@ -422,6 +626,36 @@ class FightView:
     def _head(self, fighter: Fighter) -> Vec2:
         return fighter.pos + Vec2(0, -self.fighter_views[fighter.index].height - 8)
 
+    def _status_event(self, kind: str, event: Event, match: Match, pos: Vec2) -> None:
+        """A status catching, and the beat of one that is already working. The word is
+        said once, when it takes; after that it is the body that shows it."""
+        fx, words = self.fx, self.words
+        if kind == "status_tick":
+            active = match.fighters[event.fighter].statuses.active
+            colors = {
+                "burn": (120, 70, 40),
+                "chill": (210, 236, 255),
+                "shock": (240, 220, 120),
+                "magnet": (176, 96, 236),
+            }
+            for name in active:
+                fx.dust(event.pos + Vec2(0, -10), 3, 1.0, 1, colors.get(name, (150, 140, 160)), 20)
+            return
+        name = kind.removeprefix("status_")
+        if name == "burn":
+            fx.add(vfx.Flash(pos, 14, (255, 170, 60), 7))
+            fx.dust(event.pos, 6, 1.4, 2, (160, 90, 40), 22)
+            words.add(sfx.SIZZLE, pos + Vec2(0, -15), "impact", 2, 28, 0.4, 1)
+        elif name == "chill":
+            fx.add(vfx.Ring(pos, (190, 230, 255), 2.0, 12, 2))
+            words.add(sfx.FREEZE, pos + Vec2(0, -15), sfx.ICE, 2, 26, 0.4, 1)
+        elif name == "shock":
+            fx.add(vfx.Flash(pos, 14, (255, 244, 170), 6))
+            words.add(sfx.CRACKLE, pos + Vec2(0, -15), sfx.HAMON, 2, 26, 0.4, 1)
+        elif name == "magnet":
+            fx.add(vfx.Ring(pos, vfx.MAGNET, 2.0, 14, 2))
+            words.add(sfx.CRACKLE, pos + Vec2(0, -15), "impact", 2, 26, 0.4, 1)
+
     def _comic(self, events: list[Event], match: Match) -> None:
         """Sound effects written on screen and impact effects, comic-book style."""
         words, fx = self.words, self.fx
@@ -443,9 +677,18 @@ class FightView:
                         words.add(sfx.DOGO, pos + Vec2(0, -16), "impact", 3, 36, 0.4, 1)
                         fx.add(vfx.Ring(pos, (255, 240, 200), 3.0, 12, 3))
                         fx.focus(pos, heavy=True)
-                    else:
-                        words.scatter(word, center, 24, style=style, scale=2, life=20, rise=0.9)
-                    fx.add(vfx.Flash(pos, 12))
+                    elif attack.hits_done % 3 == 1:
+                        # A shout every third blow, beside the thrower, away from the blows:
+                        # the barrage itself stays in sight.
+                        back = Vec2(-attack.aim.x, 0) * 26
+                        short = len(word) <= 5  # ORA, MUDA: big; OVERDRIVE: smaller
+                        scale = 3 if short and attack.hits_done % 2 else 2 if short else 1
+                        words.scatter(
+                            word, center + back, 12, style=style, scale=scale, life=24, rise=0.7
+                        )
+                    fx.add(vfx.Flash(pos, 12 if attack.hits_done % 2 else 7))
+                    if attack.hamon:
+                        fx.add(vfx.Ring(pos, HAMON_GOLD, 1.6, 9, 1))  # the Ripple running in
                     continue
                 if event.value >= 70:
                     self.impact(pos)
@@ -477,6 +720,7 @@ class FightView:
                 fx.dust(event.pos, 10, 1.8, 4)
             elif kind == "ko" and event.fighter is not None:
                 loser = match.fighters[event.fighter]
+                sound_pack.say(sound_pack.generic_slot(self.fighter_defs[loser.index].id, "ko"))
                 self.impact(pos, frames=3, punch=10)
                 words.add(sfx.BAAN, self._head(loser) + Vec2(0, -6), "ko", 4, 80, 0.15, 1)
                 fx.add(vfx.Ring(pos, (255, 90, 90), 3.5, 18, 3))
@@ -564,6 +808,63 @@ class FightView:
                 aura = self.fighter_defs[1 - event.fighter].aura
                 fx.add(vfx.Ring(pos, aura, 3.0, 18, 3))
                 words.add(sfx.MENACE * 4, self._head(victim), "menace", 2, 60, 0.25, 1)
+            elif kind == "arena_exit":
+                # Through the wall: the fight goes on in the arena behind it.
+                self.follow_arena(match)
+                self.impact(event.pos, frames=2, punch=6)
+                self.shake = max(self.shake, 16)
+                self.flash = max(self.flash, 8)
+                fx.dust(event.pos, 18, 2.8, 5, (150, 150, 168), 30)
+                words.add(sfx.BAAN, event.pos + Vec2(0, 30), "ko", 3, 50, 0.2, 2)
+            elif kind == "hazard_warn":
+                # Something overhead starts to give.
+                words.add(sfx.MENACE * 3, event.pos + Vec2(0, -30), "menace", 2, 40, 0.3, 1)
+            elif kind == "hazard_drop":
+                self.impact(event.pos, frames=1, punch=4)
+                self.shake = max(self.shake, 12)
+                fx.dust(event.pos, 14, 2.4, 4, (120, 110, 104), 26)
+                fx.add(vfx.Ring(event.pos, (255, 220, 160), (event.value or 20) / 6, 16, 2))
+                words.add(sfx.DOGO, event.pos + Vec2(0, -22), "impact", 3, 40, 0.3, 2)
+            elif kind == "crumble":
+                # Beaten down: it groans, cracks run up it, and it starts to lean.
+                self.shake = max(self.shake, 10)
+                fx.dust(event.pos, 10, 1.6, 4, (150, 140, 124), 30)
+                words.add(sfx.MENACE * 4, event.pos + Vec2(0, -40), "menace", 3, 70, 0.25, 2)
+            elif kind == "collapse":
+                self.impact(event.pos, frames=2, punch=6)
+                self.shake = max(self.shake, 18)
+                self.flash = max(self.flash, 6)
+                fx.dust(event.pos, 26, 3.0, 6, (160, 148, 130), 40)
+                fx.add(vfx.Ring(event.pos, (230, 214, 180), (event.value or 30) / 5, 20, 3))
+                words.add(sfx.BOOM, event.pos + Vec2(0, -30), "impact", 3, 60, 0.25, 2)
+            elif kind == "dust":
+                fx.dust(event.pos, 10, 1.8, 3, (206, 178, 120), 22)
+            elif kind == "stand_struck":
+                # What the Stand away is weak to reached it: Geb's water boils away.
+                fx.dust(event.pos, 14, 2.2, 4, (226, 232, 240), 30)
+                words.add(sfx.SIZZLE, event.pos + Vec2(0, -20), "impact", 2, 40, 0.3, 1)
+            elif kind == "rain":
+                # The water Geb threw up comes back down.
+                fx.dust(event.pos + Vec2(0, -16), 14, 2.0, 3, (150, 190, 222), 26)
+            elif kind == "lurker_warn":
+                # Heard: the floor where they stood starts to churn.
+                words.add(sfx.MENACE * 3, pos + Vec2(0, -26), "menace", 2, 34, 0.3, 1)
+            elif kind == "lurker_strike":
+                self.shake = max(self.shake, 8)
+                fx.dust(event.pos, 12, 2.2, 3, (120, 160, 196), 24)
+                fx.add(vfx.Ring(event.pos, (176, 206, 230), (event.value or 15) / 6, 14, 2))
+                words.add(sfx.BAKI, event.pos + Vec2(0, -22), "impact", 2, 34, 0.35, 1)
+            elif kind == "hazard_spikes":
+                self.shake = max(self.shake, 8)
+                fx.focus(pos, heavy=True)
+                words.add(sfx.BAKI, pos + Vec2(0, -16), "impact", 2, 30, 0.4, 1)
+            elif kind in ("infiltrate", "infiltrate_end") and event.fighter is not None:
+                # A body going into another one, or tearing back out of it.
+                flesh = self.fighter_defs[event.fighter].color
+                fx.dust(event.pos, 8, 1.6, 3, shade(flesh, -20), 20)
+                fx.add(vfx.Ring(pos, shade(flesh, 40), 2.2, 14, 2))
+                if kind == "infiltrate_end":
+                    words.add(sfx.BAKI, pos + Vec2(0, -14), "impact", 2, 30, 0.4, 1)
             elif kind == "counter" and event.fighter is not None:
                 user = match.fighters[event.fighter]
                 self.impact(pos)
@@ -576,7 +877,12 @@ class FightView:
                 burns = bool(event.value)
                 fx.add(vfx.Ring(pos, (255, 220, 80), 3.5 if burns else 2.5, 14, 2))
                 fx.add(vfx.Flash(pos, 20 if burns else 14, (255, 210, 60), 8))
-                words.add(sfx.CRACKLE, pos + Vec2(0, -12), sfx.HAMON, 2, 26, 0.5, 1)
+                pounding = event.fighter is not None and any(
+                    self._rush_contact(f) is not None for f in match.fighters
+                )
+                if not pounding or self.tick % 4 == 0:
+                    # Under a barrage the crackle would cover the blows: now and then only.
+                    words.add(sfx.CRACKLE, pos + Vec2(0, -12), sfx.HAMON, 2, 26, 0.5, 1)
             elif kind == "cage":
                 self.impact(pos)
                 words.add(sfx.RATTLE, pos + Vec2(0, -24), "impact", 3, 40, 0.3, 2)
@@ -595,6 +901,8 @@ class FightView:
                 fx.add(vfx.Flash(pos, 16, (200, 236, 255), 8))
                 fx.dust(event.pos, 6, 1.2, 2, (220, 240, 255), 18)
                 words.add(sfx.FREEZE, pos + Vec2(0, -14), sfx.ICE, 2, 30, 0.4, 1)
+            elif kind.startswith("status_") and event.fighter is not None:
+                self._status_event(kind, event, match, pos)
             elif kind == "sunburn" and event.fighter is not None:
                 fx.dust(event.pos + Vec2(0, -10), 3, 0.8, 1, (120, 110, 110), 22)
                 if event.value:
@@ -602,9 +910,8 @@ class FightView:
             elif kind == "explosion":
                 blast = event.pos + Vec2(0, -6)
                 self.impact(blast, frames=1, punch=4)
-                fx.add(vfx.Ring(blast, (255, 200, 90), event.value / 8, 16, 3))
-                fx.add(vfx.Flash(blast, round(event.value), (255, 150, 50), 12))
-                fx.dust(event.pos, 12, 2.2, 4, (90, 80, 76), 26)
+                fx.explosion(blast, event.value, ground=event.pos)
+                fx.dust(event.pos, 10, 2.2, 4, (90, 80, 76), 26)
                 words.add(sfx.BOOM, blast + Vec2(0, -14), "impact", 3, 40, 0.4, 2)
             elif kind == "reflect" and event.fighter is not None:
                 aura = self.fighter_defs[event.fighter].aura
@@ -623,6 +930,29 @@ class FightView:
             elif kind == "armor":
                 fx.add(vfx.Flash(pos, 16, (255, 150, 60), 6))
                 fx.add(vfx.Ring(pos, (255, 170, 80), 2.0, 10))
+            elif kind == "revealed" and event.pos is not None:
+                # Found, wherever it hid: a ring round it.
+                fx.add(vfx.Ring(event.pos + Vec2(0, -14), (255, 230, 150), 2.4, 18, 2))
+            elif kind == "roamer_windup":
+                words.add(text.LALIHO, event.pos + Vec2(0, -60), "impact", 2, 40, 0.2, 2)
+            elif kind == "roamer_hit" and event.pos is not None:
+                fx.add(vfx.Flash(event.pos, 12, (255, 255, 255), 5))
+            elif kind == "roamer_banished" and event.pos is not None:
+                fx.add(vfx.Ring(event.pos + Vec2(0, -20), (200, 120, 230), 3.0, 22, 2))
+                fx.dust(event.pos, 8, 1.4, 2, (150, 90, 170), 24)
+            elif kind == "learned" and event.fighter is not None:
+                # A blow it has taken before: it is met, steel on steel.
+                knower = match.fighters[event.fighter]
+                fx.add(vfx.Flash(event.pos + Vec2(0, -14), 18, (255, 255, 255), 6))
+                words.add(
+                    text.LEARNED_WORD, self._head(knower), self._shout_style(knower.index), 2, 50
+                )
+            elif kind == "learn" and event.fighter is not None:
+                # A new blow remembered: it grows.
+                learner = match.fighters[event.fighter]
+                aura = self.fighter_defs[learner.index].aura
+                fx.add(vfx.Ring(learner.pos + Vec2(0, -14), aura, 1.6, 14, 1))
+                words.add(text.LEARN_WORD, self._head(learner), "white", 1, 30)
 
     def _rush_word(self, fighter: Fighter) -> str:
         """What a fighter shouts while mashing a rush: its rush move's shout."""
@@ -638,6 +968,8 @@ class FightView:
             last_state, last_serial = self._seen[i]
             attack = fighter.attack
             serial = attack.serial if attack is not None else last_serial
+            if fighter.state == State.POSE and last_state != State.POSE:
+                sound_pack.say(sound_pack.generic_slot(self.fighter_defs[i].id, "pose"))
             if fighter.state == State.DASH and last_state != State.DASH:
                 audio.play("whoosh", 0.5)
                 self.fx.dust(fighter.pos, 5, 1.0)
@@ -645,10 +977,27 @@ class FightView:
             if attack is not None and serial != last_serial and fighter.state == State.ATTACK:
                 move = attack.move
                 audio.play("beam" if move.fx == "beam" else "whoosh", 0.7 if move.fx else 0.35)
+                # The player's sound pack may have this fighter's voice for this move.
+                fighter_id = self.fighter_defs[i].id
+                sound_pack.say(sound_pack.move_slot(fighter_id, fighter.kit, fighter.stance, move))
                 if move.shout and move.hits <= 1:
                     self.words.add(move.shout, self._head(fighter), self._shout_style(i), 2, 46)
                 elif move.hits > 1:
                     self.words.add(sfx.DODODO, self._head(fighter), "menace", 2, 30, 0.4, 1)
+            if (
+                attack is not None
+                and attack.move.fx == "explosion"
+                and attack.active
+                and self._blown.get(i) != attack.serial
+            ):
+                # The fighter is the bomb: it goes off around them, as wide as the move.
+                self._blown[i] = attack.serial
+                radius = max(20.0, attack.move.radius)
+                center = fighter.pos + self.chest(i)
+                self.fx.explosion(center, radius, ground=fighter.pos, pieces=14)
+                self.impact(center, frames=2, punch=6)
+                self.shake = max(self.shake, 16)
+                self.words.add(sfx.BOOM, center + Vec2(0, -22), "impact", 3, 44, 0.3, 2)
             if fighter.state == State.BREATHE and fighter.state_f % 14 == 0:
                 # Ripples of Hamon spreading from the breathing fighter.
                 self.fx.add(vfx.Ring(fighter.pos + self.chest(i), (255, 214, 80), 1.8, 18, 1))
@@ -684,13 +1033,26 @@ class FightView:
             self._seen[i] = (fighter.state, serial)
             self._block_word_f[i] = max(0, self._block_word_f[i] - 1)
 
+    def follow_arena(self, match: Match) -> None:
+        """Draw the arena the fight is really in: another one after an exit, the first
+        one again when a new round starts in it."""
+        name = match.arena.name
+        if name and name != self.renderer.stage.id:
+            from jojo_arena.stages import load_stage, stage_renderer
+
+            self.renderer = stage_renderer(load_stage(name))
+
     def update(self, match: Match | None = None) -> None:
+        if match is not None:
+            self.follow_arena(match)
         for view in self.fighter_views:
             view.throw_f = max(0, view.throw_f - 1)
         self.impact_f = max(0, self.impact_f - 1)
         self.punch_f = max(0, self.punch_f - 1)
         self.awaken_f = max(0, self.awaken_f - 1)
         self._burst_word_f = max(0, self._burst_word_f - 1)
+        for view in self.fighter_views:
+            view.celebrate_f = view.celebrate_f + 1 if view.celebrating else 0
         if match is not None:
             for view, fighter in zip(self.fighter_views, match.fighters, strict=True):
                 view.use_stance(fighter)
@@ -703,6 +1065,18 @@ class FightView:
                 self.cutscene = None
             elif self.cutscene is not None:
                 self.cutscene.update(match.cutscene.frame)
+            self._follow_trails(match)
+            for view, fighter in zip(self.fighter_views, match.fighters, strict=True):
+                view.pounded = self._rush_contact(match.opponent(fighter)) is not None
+            if match.cutscene is not None or match.clash is not None:
+                self.director.reset()  # those screens have their own framing
+            else:
+                for fighter in match.fighters:
+                    contact = self._rush_contact(fighter)
+                    if contact is not None:
+                        self.director.camera.focus(contact, 1.6, 4, priority=2)
+                        self.shake = max(self.shake, 2)
+                self.director.update(match, self.chest, hidden)
         self.words.update()
         self.fx.update()
         for wave in self.waves:
@@ -737,6 +1111,8 @@ class FightView:
         if draw_sun is not None and match.arena.sun_windows:
             draw_sun(surface, match.arena, sun_amount(match), match.arena.sun_spread(match.tick))
         for fighter in match.fighters:
+            if hidden(fighter) or fighter.index in self.absent:
+                continue
             shadow = self.fighter_views[fighter.index].shadow
             blit_shadow(surface, (fighter.pos.x, fighter.pos.y), *shadow)
         for projectile in match.projectiles:
@@ -749,14 +1125,23 @@ class FightView:
             aura = self.fighter_defs[web.owner].aura
             for a, b in web.edges:
                 vfx.draw_thread(surface, web.nodes[a], web.nodes[b], aura, self.tick)
+        self._draw_hazards_under(surface, match)
         for fighter in match.fighters:
             self._draw_falling_strike(surface, fighter)
+        for fighter in match.fighters:
+            contact = self._rush_contact(fighter)
+            if contact is not None:
+                color = self._rush_color(fighter)
+                vfx.draw_rush_backdrop(surface, contact, color, self.tick)
         drawables = [(o.rect.bottom, 0, o) for o in match.arena.obstacles if o.solid]
-        drawables += [(f.pos.y, 1, f) for f in match.fighters]
+        drawables += [
+            (f.pos.y, 1, f) for f in match.fighters if not hidden(f) and f.index not in self.absent
+        ]
         for fighter in match.fighters:
             view = self.fighter_views[fighter.index]
-            if view.stand_presence(fighter) > 0:
-                drawables.append((fighter.stand_spot().y, 2, fighter))
+            present = not hidden(fighter) and fighter.index not in self.absent
+            if view.stand_presence(fighter) > 0 and present:
+                drawables.append((self.stand_layer_y(fighter), 2, fighter))
         for _, kind, item in sorted(drawables, key=lambda d: (d[0], d[1])):
             if kind == 0:
                 self.renderer.draw_obstacle(surface, item)
@@ -764,32 +1149,71 @@ class FightView:
                 self.fighter_views[item.index].draw(surface, item, self.tick)
             else:
                 self.fighter_views[item.index].draw_stand(surface, item, self.tick)
+        for roamer in match.arena.hazards.roamers:
+            if roamer.present:
+                vfx.draw_roamer(surface, roamer)
+        for lurker in match.arena.hazards.lurkers:
+            if lurker.lash and lurker.struck_at is not None:
+                # Out of its pool to where it heard them, then back under the water.
+                fade = lurker.lash / 14
+                vfx.draw_water_lash(surface, lurker.defn.spot, lurker.struck_at, fade, self.tick)
+        for drop in match.arena.hazards.drops:
+            if drop.spot is not None:
+                vfx.draw_falling(surface, drop.defn.look, drop.spot, drop.warning)
         for fighter in match.fighters:
+            self._draw_hidden(surface, fighter, match)
             self._voice_of_move(fighter)
             self._draw_reach(surface, fighter)
             self._draw_rush(surface, fighter)
+            self._draw_smear(surface, fighter)
             self._draw_reticle(surface, fighter)
             self._draw_remote(surface, fighter)
         for projectile in match.projectiles:
+            trail = self._trails.get(id(projectile))
+            if trail:
+                vfx.draw_trail(surface, trail, self._trail_color(projectile))
             self._draw_projectile(surface, projectile, match)
         self._draw_carried_props(surface, match)
         for fighter in match.fighters:
-            # Putting the mask on: it closes over his face while he stands there.
             charge = fighter.awakening_charge
             if charge > 0:
                 view = self.fighter_views[fighter.index]
-                head = fighter.pos + Vec2(0, -view.height + 2)
-                vfx.draw_stone_mask(surface, head, 0.4 + 0.6 * charge)
+                if fighter.kit.awakening.flourish == "mask":
+                    # Putting the mask on: it closes over his face while he stands there.
+                    head = fighter.pos + Vec2(0, -view.height + 2)
+                    vfx.draw_stone_mask(surface, head, 0.4 + 0.6 * charge)
+                else:
+                    # Power welling up: the aura swells round the body as the gauge fills.
+                    aura = self.fighter_defs[fighter.index].aura
+                    radius = round(10 + 18 * charge)
+                    blit_glow(surface, radial_glow(radius, aura), fighter.pos + view.chest)
                 if (self.tick // 6) % 2 == 0:
                     self.words.menace(fighter.pos + self.chest(fighter.index), 1)
 
         if self.awaken_f and self.awaken_at < len(match.fighters):
-            # The mask and the Red Stone, growing over the one who put them on.
             user = match.fighters[self.awaken_at]
             grow = min(1.0, (AWAKEN_F - self.awaken_f) / 18)
-            head = user.pos + Vec2(0, -self.fighter_views[user.index].height - 10)
-            vfx.draw_stone_mask(surface, head, grow)
+            if user.kit.awakening is not None and user.kit.awakening.flourish == "mask":
+                # The mask and the Red Stone, growing over the one who put them on.
+                head = user.pos + Vec2(0, -self.fighter_views[user.index].height - 10)
+                vfx.draw_stone_mask(surface, head, grow)
+            else:
+                # The power let loose: rings of the aura sweeping out from the body.
+                aura = self.fighter_defs[user.index].aura
+                center = user.pos + self.chest(user.index)
+                for k in range(3):
+                    radius = round(8 + (AWAKEN_F - self.awaken_f) * (1.6 + k * 0.7))
+                    if radius < 140:
+                        pygame.draw.circle(surface, aura, center.as_ints(), radius, 2)
         self.renderer.draw_lights(surface, self.tick)
+        for i, dust in enumerate(match.dusts):
+            if dust.defn.look == "rain":
+                fade = dust.life / max(1, dust.defn.lifetime_f)
+                seed = i * 17 + dust.owner
+                vfx.draw_rain(surface, dust.pos, dust.defn.radius, fade, self.tick, seed)
+        draw_weather = getattr(self.renderer, "draw_weather", None)
+        if draw_weather is not None:
+            draw_weather(surface, match, match.tick)
         for fighter in match.fighters:
             if fighter.state in (State.GUARD, State.BLOCKSTUN):
                 shield = fighter.pos + fighter.facing * 10 + self.chest(fighter.index)
@@ -801,7 +1225,8 @@ class FightView:
             aura = self.fighter_defs[user.index].aura
             glow = radial_glow(40, tuple(c // 2 for c in aura))
             blit_glow(surface, glow, user.pos + self.chest(user.index))
-            self.fighter_views[user.index].draw(surface, user, self.tick)
+            if not hidden(user):
+                self.fighter_views[user.index].draw(surface, user, self.tick)
         for spark in self.sparks:
             self._draw_spark(surface, spark)
         for center, age in self.waves:
@@ -853,8 +1278,9 @@ class FightView:
         blit_glow(surface, radial_glow(18, (255, 255, 255) if not light else (90, 80, 70)), center)
 
     def _finish_frame(self, surface: pygame.Surface) -> None:
-        """Screen-wide touches applied last: camera punch-in, white flash and shake."""
-        if self.punch_f and not self.impact_f:
+        """Screen-wide touches applied last: camera punch-in, white flash and shake. The
+        punch-in is the old fixed one, for when the moving camera is off."""
+        if self.punch_f and not self.impact_f and not self.director.enabled:
             width, height = surface.get_width() // 2, surface.get_height() // 2
             x = round(min(max(self.impact_at.x - width / 2, 0), surface.get_width() - width))
             y = round(min(max(self.impact_at.y - height / 2, 0), surface.get_height() - height))
@@ -887,8 +1313,24 @@ class FightView:
         return self._overlays[key]
 
     def _draw_trap(self, surface: pygame.Surface, trap) -> None:
-        """Threads laid on the ground: faint lines in the owner's color, a slight shimmer."""
+        """Threads laid on the ground: faint lines in the owner's color, a slight shimmer.
+        A trap that erupts in fire is an ankh drawn into the floor instead."""
         aura = self.fighter_defs[trap.owner].aura
+        if trap.defn.projectile.look == "eruption":
+            vfx.draw_floor_ankh(surface, trap.pos, self.tick, aura)
+            return
+        if trap.defn.projectile.look == "tar":
+            vfx.draw_tar_puddle(surface, trap.pos, trap.defn.radius, self.tick)
+            return
+        if trap.defn.projectile.look == "reflection":
+            vfx.draw_water_puddle(surface, trap.pos, trap.defn.radius, self.tick)
+            return
+        if trap.defn.projectile.look == "outlet":
+            vfx.draw_outlet(surface, trap.pos, self.tick)
+            return
+        if trap.defn.projectile.look == "live_wire":
+            vfx.draw_power_line(surface, trap.pos, trap.defn.pull_range, self.tick)
+            return
         dim = tuple(c // 3 for c in aura)
         r = trap.defn.radius
         center = trap.pos
@@ -906,7 +1348,7 @@ class FightView:
         attack = fighter.attack
         if attack is None or not attack.move.at_target or attack.phase > 1:
             return
-        if attack.move.fx in ("tentacle", "hair"):
+        if attack.move.fx in ("tentacle", "hair", "vine"):
             self._draw_ground_tentacles(surface, fighter)
             return
         if attack.move.fx == "beam":
@@ -917,6 +1359,24 @@ class FightView:
             return
         if attack.move.fx == "bubbles":
             self._draw_bubble_dome(surface, fighter)
+            return
+        if attack.move.fx == "ankhs":
+            self._draw_closing_ankhs(surface, fighter)
+            return
+        if attack.move.fx == "rise":
+            self._draw_floor_opening(surface, fighter)
+            return
+        if attack.move.fx == "ice_spikes":
+            up = 1.0 if attack.phase else (attack.frame + 1) / max(1, attack.move.startup_f)
+            vfx.draw_ice_spikes(
+                surface, attack.target, attack.move.radius, up if attack.phase else up * 0.3
+            )
+            return
+        if attack.move.fx == "icicle":
+            if attack.phase == 0:
+                t = (attack.frame + 1) / max(1, attack.move.startup_f)
+                blit_shadow(surface, (attack.target.x, attack.target.y), round(12 * t) + 4, 4)
+                vfx.draw_icicle(surface, attack.target - Vec2(0, (1 - t * t) * 120 + 4), 1.0)
             return
         if attack.phase != 0:
             return
@@ -930,6 +1390,21 @@ class FightView:
         surface.fill(OUTLINE, block.inflate(2, 2))
         surface.fill((90, 96, 108), block)
         surface.fill((140, 146, 160), (block.x, block.y, block.w, 4))
+
+    def _draw_floor_opening(self, surface: pygame.Surface, fighter: Fighter) -> None:
+        """Something coming up through the floor on a spot: the floor cracks open there
+        through the startup, and gapes while the blows come up out of it."""
+        attack = fighter.attack
+        target = attack.target
+        progress = 1.0 if attack.phase else (attack.frame + 1) / max(1, attack.move.startup_f)
+        size = round(attack.move.radius * 2 * (0.4 + 0.6 * progress))
+        blit_shadow(surface, (target.x, target.y), size, max(3, size // 3))
+        rng = random.Random(attack.serial)
+        for _ in range(6):
+            angle = rng.uniform(0, math.tau)
+            reach = size * (0.45 + 0.35 * rng.random()) * progress
+            end = target + Vec2(math.cos(angle) * reach, math.sin(angle) * reach * 0.45)
+            pygame.draw.line(surface, OUTLINE, target.as_ints(), end.as_ints())
 
     def _draw_falling_beam(self, surface: pygame.Surface, fighter: Fighter) -> None:
         """A beam coming straight down on a spot: a thread of light while it gathers,
@@ -975,6 +1450,24 @@ class FightView:
             blit_glow(surface, radial_glow(round(move.radius), (150, 120, 40)), target)
             pygame.draw.circle(surface, (255, 236, 170), target.as_ints(), 4)
 
+    def _draw_closing_ankhs(self, surface: pygame.Surface, fighter: Fighter) -> None:
+        """Burning ankhs gathering in a ring around a spot, then closing on it."""
+        attack, move = fighter.attack, fighter.attack.move
+        target = attack.target - Vec2(0, 12)  # around the chest, not the ankles
+        count = 6
+        progress = 1.0
+        if attack.phase == 0:
+            progress = attack.frame / max(1, move.startup_f)
+        radius = move.radius * (2.2 - 1.2 * progress)
+        if attack.phase > 0:
+            radius *= max(0.2, 1.0 - attack.active_offset / max(1, move.active_f))
+        for i in range(count):
+            angle = math.tau * i / count + self.tick * 0.06
+            spot = target + Vec2.from_angle(angle, radius)
+            vfx.draw_projectile(surface, "ankh", spot, target - spot, 6, (255, 120, 40))
+        if attack.phase > 0:
+            vfx.draw_flame_burst(surface, target, move.radius * 0.6, self.tick)
+
     def _draw_bubble_dome(self, surface: pygame.Surface, fighter: Fighter) -> None:
         """A dome of bubbles swelling around a spot, and then it bursts."""
         attack, move = fighter.attack, fighter.attack.move
@@ -1015,6 +1508,90 @@ class FightView:
             root = target + Vec2(math.cos(angle) * move.radius * 0.6, math.sin(angle) * 4)
             tip = root + Vec2(math.cos(angle) * 3, -26 * rise)
             vfx.draw_reach(surface, root, tip, aura, move.fx, 2)
+
+    def _draw_hazards_under(self, surface: pygame.Surface, match: Match) -> None:
+        """On the floor, under everyone: the wreck of what fell, the shadow of what is
+        about to, and spikes that have sprung."""
+        hazards = match.arena.hazards
+        for i, drop in enumerate(hazards.drops):
+            if drop.wreck_left > 0 and drop.wreck_at is not None:
+                vfx.draw_wreck(surface, drop.defn.look, drop.wreck_at, i * 31 + drop.turn)
+            if drop.spot is not None:
+                vfx.draw_drop_shadow(surface, drop.spot, drop.defn.radius, drop.warning)
+        for obstacle in match.arena.obstacles:
+            collapse = obstacle.collapse
+            if obstacle.crumbling and collapse is not None and obstacle.fall_at is not None:
+                # Its shadow reaching across the floor as it leans over.
+                warning = 1.0 - obstacle.crumbling / max(1, collapse.delay_f)
+                vfx.draw_drop_shadow(surface, obstacle.fall_at, collapse.radius, warning)
+        for i, dust in enumerate(match.dusts):
+            fade = dust.life / max(1, dust.defn.lifetime_f)
+            seed = i * 17 + dust.owner
+            if dust.defn.look == "rain":
+                vfx.draw_rain_floor(surface, dust.pos, dust.defn.radius, fade, self.tick, seed)
+            else:
+                vfx.draw_dust(surface, dust.pos, dust.defn.radius, fade, seed)
+        for lurker in hazards.lurkers:
+            if lurker.target is not None:
+                vfx.draw_churning(surface, lurker.target, lurker.warning, self.tick)
+        for zone in hazards.zones:
+            if zone.defn.look not in ("", "spikes"):
+                continue  # a hole in the floor has nothing to spring
+            if zone.sprung_left > 0 and zone.defn.rearm_f > 0:
+                rect = pygame.Rect(
+                    *(round(v) for v in (zone.defn.rect.x, zone.defn.rect.y)),
+                    round(zone.defn.rect.w),
+                    round(zone.defn.rect.h),
+                )
+                vfx.draw_spikes(surface, rect, zone.sprung_left / zone.defn.rearm_f)
+
+    def _draw_hidden(self, surface: pygame.Surface, fighter: Fighter, match: Match) -> None:
+        """A body that is not on screen still shows where it is: a mound of flesh running
+        under the floor, or something moving under the skin of the one it got into."""
+        if fighter.inside is not None:
+            host = match.fighters[fighter.inside]
+            height = self.fighter_views[host.index].height
+            for i in range(3):
+                phase = self.tick * 0.35 + i * 2.1
+                spot = host.pos + Vec2(math.sin(phase) * 4, -height * (0.3 + 0.2 * i))
+                radius = 3 + round(1.5 * (1 + math.sin(phase * 1.7)))
+                pygame.draw.circle(surface, OUTLINE, spot.as_ints(), radius + 1)
+                pygame.draw.circle(surface, FLESH, spot.as_ints(), radius)
+                surface.set_at((round(spot.x) - 1, round(spot.y) - 1), FLESH_LIGHT)
+            return
+        if not hidden(fighter):
+            return
+        if fighter.vanished:
+            # In the void: nothing to see but the air bending around a ball of nothing,
+            # and the floor scored where it passes.
+            pos = fighter.pos + Vec2(0, -12)
+            wobble = (self.tick // 2) % 3
+            for i, shade_ in enumerate((40, 28, 18)):
+                radius = 9 - i * 2 + (wobble if i == 0 else 0)
+                pygame.draw.circle(
+                    surface, (shade_, shade_ - 8, shade_ + 6), pos.as_ints(), radius, 1
+                )
+            surface.set_at((round(pos.x) + 3, round(pos.y) - 4), (120, 110, 140))
+            pygame.draw.line(
+                surface,
+                OUTLINE,
+                (round(fighter.pos.x) - 5, round(fighter.pos.y)),
+                (round(fighter.pos.x) + 5, round(fighter.pos.y)),
+                1,
+            )
+            return
+        # Under the floor: the ground heaves over him, and cracks behind.
+        pos = fighter.pos
+        bulge = 3 + (self.tick // 3) % 2
+        pygame.draw.ellipse(surface, OUTLINE, (pos.x - 11, pos.y - 3 - bulge, 22, 7 + bulge))
+        pygame.draw.ellipse(surface, MOUND, (pos.x - 10, pos.y - 2 - bulge, 20, 5 + bulge))
+        pygame.draw.ellipse(surface, FLESH, (pos.x - 4, pos.y - 2 - bulge, 8, 3))
+        for i in range(3):  # the floor cracking open around it
+            angle = i * 2.1 + self.tick * 0.05
+            tip = pos + Vec2(math.cos(angle) * 14, math.sin(angle) * 5)
+            pygame.draw.line(surface, OUTLINE, pos.as_ints(), tip.as_ints(), 1)
+        if self.tick % 4 == 0:
+            self.fx.dust(pos, 3, 0.8, 2, (120, 108, 100), 14)
 
     def _draw_clash(self, surface: pygame.Surface, match: Match) -> None:
         clash = match.clash
@@ -1066,6 +1643,36 @@ class FightView:
                 # About to blow: it blinks, a red glow under it.
                 blit_glow(surface, radial_glow(10, (120, 20, 10)), (pos.x, pos.y))
         vfx.draw_projectile(surface, look, pos, projectile.velocity, projectile.radius, aura)
+
+    def _follow_trails(self, match: Match) -> None:
+        """Keep the last steps of every shot that curves (homing, steered, weaving), and
+        greet each new shot: its sound, and a flash at the muzzle for a bullet."""
+        live = {}
+        sounded = False
+        for projectile in match.projectiles:
+            if id(projectile) not in self._seen_shots:
+                self._seen_shots.add(id(projectile))
+                if projectile.defn.sound and not sounded:
+                    audio.play(projectile.defn.sound)  # one per step, however many fly
+                    sounded = True
+                if projectile.defn.look == "bullet":
+                    start = projectile.pos + self.chest(projectile.owner) * 0.8
+                    self.fx.muzzle_flash(start, projectile.velocity)
+            defn = projectile.defn
+            if not (defn.weave or defn.dodge or defn.steer or defn.homing):
+                continue
+            key = id(projectile)
+            trail = self._trails.get(key, [])
+            if not projectile.hanging:
+                trail.append(projectile.pos + self.chest(projectile.owner) * 0.8)
+            live[key] = trail[-TRAIL_LEN:]
+        self._trails = live
+        self._seen_shots &= {id(p) for p in match.projectiles}
+
+    def _trail_color(self, projectile) -> tuple[int, int, int]:
+        if projectile.defn.look == "bullet":
+            return BULLET_TRAIL
+        return self.fighter_defs[projectile.owner].aura
 
     def _draw_debug(self, surface: pygame.Surface, match: Match) -> None:
         """Hurt circles in blue, hit circles in red, projectiles in yellow (on the ground)."""
@@ -1179,6 +1786,10 @@ class FightView:
             end = fighter.remote_pos + Vec2(0, -view.stand.chest - 6)
             vfx.draw_reach(surface, start, end, shade(aura, -30), "tentacle", 1)
             return
+        if fighter.remote:
+            # A Stand with no body of its own (water): drawn where it has been sent.
+            vfx.draw_water_stand(surface, fighter.remote_pos, self.tick)
+            return
         hold = fighter.stand_hold_f
         need = fighter.rules.remote_hold_f
         if fighter.style.params.get("remote") and 4 < hold < need:
@@ -1215,25 +1826,87 @@ class FightView:
             return fighter.stand_spot() + Vec2(0, -view.stand.chest - 6)
         return fighter.pos + view.chest
 
+    def _draw_smear(self, surface: pygame.Surface, fighter: Fighter) -> None:
+        """A single blow (a fist, a foot, a Stand's punch) leaves the smear of its swing
+        while it can hit: its sweep, in the color of whoever throws it."""
+        attack = fighter.attack
+        if fighter.state != State.ATTACK or attack is None or not attack.active:
+            return
+        move = attack.move
+        if (
+            move.hits > 1
+            or move.projectile is not None
+            or move.at_target
+            or move.shape != "circle"
+            or move.fx not in SMEAR_FX
+            or fighter.frozen
+            or fighter.vanished
+        ):
+            return
+        spent = attack.active_offset / max(1, move.active_f)
+        color = self.fighter_defs[fighter.index].aura
+        heavy = move.damage >= 60 or move.knockback >= 4  # px/frame: a blow that sends far
+        vfx.draw_smear(
+            surface,
+            self._strike_origin(fighter),
+            attack.aim,
+            move.reach + move.radius * 0.5,
+            color,
+            spent,
+            heavy,
+        )
+
     def _draw_rush(self, surface: pygame.Surface, fighter: Fighter) -> None:
         """Rushes and clashes: a flurry of fists (or thrusts) a new spread every frame."""
-        if fighter.frozen:
-            return
+        if fighter.frozen or fighter.vanished:
+            return  # nothing to see of a body gone into a void
         attack = fighter.attack
         if fighter.state == State.ATTACK and attack is not None and attack.move.hits > 1:
             if not attack.active or attack.move.fx not in FLURRY_FX:
                 return  # a storm, veins or cables draw themselves: no fists on top of them
             aim, length = attack.aim, attack.move.reach + attack.move.radius
-            kind = {"blade": "blade", "blade_hair": "blade"}.get(attack.move.fx, "fists")
+            kind = FLURRY_KINDS.get(attack.move.fx, "fists")
+            if attack.move.at_target:
+                # The blows come up out of the floor under the spot, not from the user.
+                color = self.fighter_defs[fighter.index].aura
+                seed = self.tick * 13 + fighter.index * 7
+                origin = attack.target + Vec2(0, 4)
+                vfx.draw_flurry(
+                    surface, origin, Vec2(0, -1), color, seed, attack.move.radius * 2, 12, kind
+                )
+                return
         elif fighter.state == State.CLASH:
             aim, length = fighter.facing, 26.0
             kind = "fists"
         else:
             return
-        color = self.fighter_defs[fighter.index].aura
+        color = self._rush_color(fighter)
         seed = self.tick * 13 + fighter.index * 7
         origin = self._strike_origin(fighter)
-        vfx.draw_flurry(surface, origin, aim, color, seed, length, 12, kind)
+        vfx.draw_flurry(surface, origin, aim, color, seed, length, 14, kind)
+
+    def _rush_contact(self, fighter: Fighter) -> Vec2 | None:
+        """Where a barrage being thrown right now pounds (None when there is none): a
+        real barrage only, a few blows are not one."""
+        attack = fighter.attack
+        if (
+            fighter.state != State.ATTACK
+            or attack is None
+            or not attack.active
+            or attack.move.hits < RUSH_HITS
+            or attack.move.fx not in FLURRY_FX
+            or attack.move.at_target
+            or fighter.frozen
+        ):
+            return None
+        return self._strike_origin(fighter) + attack.aim * (attack.move.reach * 0.8)
+
+    def _rush_color(self, fighter: Fighter) -> tuple[int, int, int]:
+        """A barrage in its thrower's color; a barrage of the Ripple shines its gold."""
+        attack = fighter.attack
+        if attack is not None and attack.hamon:
+            return HAMON_GOLD
+        return self.fighter_defs[fighter.index].aura
 
     def _voice_of_move(self, fighter: Fighter) -> None:
         """A move with an effect of its own makes its own noise, once, as it goes active:
@@ -1246,6 +1919,11 @@ class FightView:
         name = sounds.FX_SOUNDS.get(attack.move.fx)
         if name:
             audio.play(name)
+        if attack.move.fx == "revolver":
+            # A shot at point-blank: the flash at the muzzle and the bullet's streak.
+            muzzle = fighter.pos + self.fighter_views[fighter.index].chest + attack.aim * 10
+            self.fx.muzzle_flash(muzzle, attack.aim)
+            self.fx.tracer(muzzle, muzzle + attack.aim * attack.move.reach)
 
     def _draw_reach(self, surface: pygame.Surface, fighter: Fighter) -> None:
         """A finger, tentacle or blade stretching out while the move is active."""
@@ -1287,6 +1965,8 @@ class FightView:
                 14 + move.radius * 0.9,
             )
             return
+        if move.fx == "explosion":
+            return  # a burst of effects as it goes off (see _observe), nothing held
         if move.fx == "shock":
             # A blow into the floor: it travels out along the ground, not out of a fist.
             grow = min(1.0, (attack.active_offset + 1) / max(1, move.active_f))
@@ -1312,9 +1992,27 @@ class FightView:
             vein = fighter.pos + view.chest
             vfx.draw_blood_jet(surface, vein, attack.aim, move.reach, self.tick)
             return
+        if move.fx == "flame_jet":
+            nozzle = fighter.pos + view.chest + attack.aim * 6
+            vfx.draw_flame_jet(surface, nozzle, attack.aim, move.reach, self.tick)
+            return
         if move.fx == "gun":
             hip = fighter.pos + view.chest + Vec2(0, 3)
             vfx.draw_gun(surface, hip, attack.aim, self.tick)
+            return
+        if move.fx == "sand_dome":
+            vfx.draw_sand_dome(surface, fighter.pos, 16, self.tick)
+            return
+        if move.fx == "water_shell":
+            # Water wrapped all round the body.
+            center = fighter.strike_origin() + Vec2(0, -8)
+            vfx.draw_water_shell(surface, center, move.radius, self.tick)
+            return
+        if move.fx == "flame_burst":
+            # Fire out of the whole body, all round where the blow is centred.
+            grow = min(1.0, (attack.active_offset + 1) / 3)
+            center = fighter.strike_origin() + attack.aim * move.reach + Vec2(0, -10)
+            vfx.draw_flame_burst(surface, center, move.radius * (0.5 + 0.5 * grow), self.tick)
             return
         if move.fx == "beam":
             # From the eyes, straight ahead, at once.
@@ -1325,10 +2023,16 @@ class FightView:
             return
         if view.stand_presence(fighter) > 0 and view.stand is not None:
             start = fighter.stand_spot() + Vec2(0, -view.stand.chest - 6)
+        elif fighter.remote:
+            start = fighter.remote_pos + Vec2(0, -14)  # a Stand with no body, sent away
         else:
             start = fighter.pos + view.chest
         grow = min(1.0, (attack.active_offset + 1) / 3)
-        tip = fighter.pos + attack.aim * (move.reach * grow) + view.chest
+        base = start if fighter.remote and view.stand is None else fighter.pos + view.chest
+        tip = base + attack.aim * (move.reach * grow)
+        if move.fx == "fire_rope":
+            vfx.draw_fire_rope(surface, start, tip, self.tick)
+            return
         width = 3 if move.reach > 40 else 2
         vfx.draw_reach(surface, start, tip, aura, move.fx, width)
 

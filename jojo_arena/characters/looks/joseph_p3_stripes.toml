@@ -1,0 +1,52 @@
+# Old Joseph in a striped tank top: a costume of looks/joseph_p3.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Old Joseph Joestar, "Costumes": Special Costume C (no
+#   origin given) (https://jojowiki.com/Eyes_of_Heaven/Old_Joseph_Joestar).
+# - The render EOH_Old_Joseph_Joestar_Special_C.png: a tank top with wide horizontal
+#   stripes, bare arms, gloves, jeans and white shoes, no hat. Tint A red and white
+#   stripes with blue jeans, tint B blue and white stripes with yellow trousers.
+
+base = "joseph_p3"
+
+[costume]
+label = "Débardeur"
+label_en = "Tank top"
+source = "Eyes of Heaven, costume spécial C"
+
+[palette]
+shirt = "#f2eee6"
+stripe = "#c8343a"
+trousers = "#3a5a9a"
+shoes = "#e8e8ec"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "short"
+volume = 6.6
+
+[[parts]]
+type = "stripes"
+material = "stripe"
+on = ["torso"]
+every = 3
+
+[[parts]]
+type = "belt"
+material = "belt"
+buckle = "gold"
+
+[colors.red]
+label = "Rouge et blanc"
+label_en = "Red and white"
+source = "Eyes of Heaven, spécial C, couleur A : rayures rouges, jean bleu"
+
+[colors.blue]
+label = "Bleu et blanc"
+label_en = "Blue and white"
+source = "Eyes of Heaven, spécial C, couleur B : rayures bleues, pantalon jaune"
+
+[colors.blue.palette]
+stripe = "#2a5aaa"
+trousers = "#c8b030"

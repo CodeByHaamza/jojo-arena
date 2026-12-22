@@ -22,7 +22,7 @@ from collections.abc import Callable
 
 from .look import Look
 from .raster import OUTLINE, Part, Pixel, Point, capsule, disc, points, polygon, rect
-from .skeleton import Skeleton
+from .skeleton import Limb, Skeleton
 
 
 def _center(q: Pixel) -> Point:
@@ -46,11 +46,13 @@ def _mirror(sk: Skeleton, pixels: set[Pixel]) -> set[Pixel]:
 
 def hair(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     """style: short | long | tower | spiky | swept (volume swept up and back) | crest
-    (a fin on top of a helmet; crest_color) | mane (wild curved tufts flaring up and out).
+    (a fin on top of a helmet; crest_color) | mane (wild curved tufts flaring up and out) |
+    knots (small round knots over the crown, Bantu knots; knot_size).
 
     Options (head units): volume, length (long), height (tower, crest), back_length (locks over
     the nape; a mane flows down behind the shoulders), flare (mane: how far its tufts reach),
-    fill (mane: 0 = separate spikes, 1 = one full mass);
+    fill (mane: 0 = separate spikes, 1 = one full mass), ponytail (length of one tail
+    hanging down the back);
     bangs = curl | fringe, bangs_side = left | right (seen from the front), bangs_length,
     bangs_width and bangs_spread (curl: distance from the face).
     """
@@ -81,14 +83,35 @@ def hair(sk: Skeleton, p: dict, look: Look) -> list[Part]:
 
     if style == "long":
         length = p.get("length", 10)
+        # `wind`: the locks are not hanging, they are streaming. Head units sideways.
+        wind = p.get("wind", 0.0)
         if sk.view == "down":
-            locks = capsule(*at(-6.5, -1), *at(-6.8, length), 2.1 * k)
-            locks |= capsule(*at(6.5, -1), *at(6.8, length), 2.1 * k)
+            locks = capsule(*at(-6.5, -1), *at(-6.8 - wind * 0.5, length), 2.1 * k)
+            locks |= capsule(*at(6.5, -1), *at(6.8 + wind * 0.5, length), 2.1 * k)
         elif sk.view == "up":
             locks = capsule(*at(0, 0), *at(0, length), 6.2 * k)
         else:
-            locks = capsule(*at(-3.5, 0), *at(-5, length), 3.0 * k)
+            locks = capsule(*at(-3.5, 0), *at(-5 - wind * 0.4, length), 3.0 * k)
         parts.append(Part(mat, locks, z=53))
+        if wind:
+            # Loose hair caught by the wind: long tufts blown out behind the head.
+            if sk.view == "right":
+                blown = [((-3.5, -4), (-4 - wind, -9)), ((-4, -1), (-5 - wind, -5))]
+            elif sk.view == "up":
+                blown = [((-5, 0), (-6 - wind, 5)), ((5, 0), (6 + wind, 5))]
+            else:
+                blown = [
+                    ((-6, -3), (-6 - wind, -9)),
+                    ((6, -3), (6 + wind, -9)),
+                    ((-5.5, 0.5), (-6 - wind * 0.9, -3)),
+                    ((5.5, 0.5), (6 + wind * 0.9, -3)),
+                    ((-6, -5.5), (-4 - wind * 0.6, -12)),
+                    ((6, -5.5), (4 + wind * 0.6, -12)),
+                ]
+            streaming: set[Pixel] = set()
+            for base, tip in blown:
+                streaming |= _tuft(sk, base, tip, 2.4)
+            parts.append(Part(mat, streaming, z=52.5))
     elif style == "tower":
         h = p.get("height", 6)
         if sk.view == "right":
@@ -154,6 +177,30 @@ def hair(sk: Skeleton, p: dict, look: Look) -> list[Part]:
         else:
             fin = polygon([at(-1.3, -5), at(1.3, -5), at(0.9, -11 - h), at(-0.9, -11 - h)])
         parts.append(Part(p.get("crest_color", mat), fin, z=55))
+    elif style == "knots":
+        # Each knot sits proud of the head's outline, with its own glint, so they read
+        # as separate knobs and not as one mass of hair.
+        if sk.view == "right":
+            spots = [(2.5, -8.2), (-1.5, -9.6), (-5.6, -8), (-8.2, -4)]
+        else:
+            spots = [(-6, -6.6), (-3, -9.2), (0.4, -10), (3.8, -9), (6.4, -6.4)]
+        size = p.get("knot_size", 2.0) * k
+        for x, y in spots:
+            knot = disc(*at(x, y), size)
+            parts.append(Part(mat, knot, z=55.2, highlight={min(knot)}))
+
+    ponytail = p.get("ponytail", 0)
+    if ponytail:
+        # One tail from the back of the head, down between the shoulder blades.
+        if sk.view == "down":
+            tail = capsule(*at(0, 1), *at(0.6, ponytail), 1.9 * k)
+            parts.append(Part(mat, tail, z=4))
+        elif sk.view == "up":
+            tail = capsule(*at(0, 0), *at(0, ponytail), 2.2 * k)
+            parts.append(Part(mat, tail, z=53))
+        else:
+            tail = capsule(*at(-5.5, -1), *at(-7.5, ponytail), 1.9 * k)
+            parts.append(Part(mat, tail, z=4))
 
     back_length = p.get("back_length", 0)
     if back_length and style == "mane":
@@ -510,7 +557,8 @@ def coat(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     cuffs = p.get("cuffs")
     if cuffs and sk.view != "right":  # in profile the dot reads as a sparkle on the hand
         dots = set()
-        for (hx2, hy2), (sx, sy) in zip(sk.hands, sk.shoulders, strict=True):
+        for (hx2, hy2), shoulder, arm in zip(sk.hands, sk.shoulders, sk.arms, strict=True):
+            sx, sy = _forearm_root(arm, shoulder)
             dx, dy = sx - hx2, sy - hy2
             norm = max(1e-6, (dx * dx + dy * dy) ** 0.5)
             reach = sk.build.hand_r + 1.2
@@ -570,11 +618,14 @@ def belt(sk: Skeleton, p: dict, look: Look) -> list[Part]:
 
 
 def chain(sk: Skeleton, p: dict, look: Look) -> list[Part]:
-    """A chain hanging from the collar on the wearer's left. Option: length (links)."""
+    """A chain hanging from the collar on the wearer's left. Options: length (links),
+    side (left | right: the wearer's shoulder it hangs from)."""
     length = p.get("length", 5)
     hx, r, shoulder = sk.head[0], sk.head_r, sk.shoulder_y
+    # Seen from the front, the wearer's left is the right of the picture.
+    sign = -1 if p.get("side", "left") == "right" else 1
     if sk.view == "down":
-        links = [(hx + 0.6 * r - i * 0.3, shoulder - 1 + i) for i in range(length)]
+        links = [(hx + sign * (0.6 * r - i * 0.3), shoulder - 1 + i) for i in range(length)]
     elif sk.view == "right":
         links = [(hx + 0.3 * r + i * 0.2, shoulder + i) for i in range(length // 2 + 1)]
     else:
@@ -608,12 +659,12 @@ def emblem(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     limbs = [1] if side else [0, 1]
     if where == "knees" and sk.view != "up":
         for i in limbs:
-            (px, py), (fx, fy) = sk.hips[i], sk.feet[i]
-            spots.append(((px + fx) / 2, (py + fy) / 2, 36.7 if side else 11.7))
+            x, y = sk.legs[i].joint
+            spots.append((x, y, 36.7 if side else 11.7))
     elif where == "elbows":
         for i in limbs:
-            (sx, sy), (hx, hy) = sk.shoulders[i], sk.hands[i]
-            spots.append(((sx + hx) / 2, (sy + hy) / 2, 60.7 if side else 20.7))
+            x, y = sk.arms[i].joint
+            spots.append((x, y, 60.7 if side else 20.7))
     elif where == "chest" and sk.view == "down":
         spots.append((sk.center_x, sk.torso[0][1] + 1, 34))
     elif where == "belt" and sk.view != "up":
@@ -680,6 +731,40 @@ def seam(sk: Skeleton, p: dict, look: Look) -> list[Part]:
 
 def _lerp(a: Point, b: Point, t: float) -> Point:
     return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+
+
+# Following a limb that may bend (poses). Each helper takes the straight computation the
+# part always made and returns it untouched when the limb is straight: every sheet drawn
+# before elbows and knees existed stays the same, pixel for pixel.
+
+
+def _on_limb(limb: Limb, t: float, straight: Point) -> Point:
+    """The point `t` of the way along the limb, from its root."""
+    return limb.point(t) if limb.bent else straight
+
+
+def _limb_shape(limb: Limb, r: float, t0: float, t1: float, straight: set[Pixel]) -> set[Pixel]:
+    """The part of the limb from `t0` to `t1`, `r` thick."""
+    return limb.pixels(r, t0, t1) if limb.bent else straight
+
+
+def _limb_line(
+    limb: Limb, t0: float, t1: float, line, straight: set[Pixel], shift: Point = (0.0, 0.0)
+) -> set[Pixel]:
+    """A line drawn along the limb from `t0` to `t1` (a seam, a vein), bending with it."""
+    if not limb.bent:
+        return straight
+    corners = [(x + shift[0], y + shift[1]) for x, y in limb.path(t0, t1)]
+    found: set[Pixel] = set()
+    for a, b in zip(corners, corners[1:], strict=False):
+        found |= line(a, b)
+    return found
+
+
+def _forearm_root(limb: Limb, root: Point) -> Point:
+    """Where the last segment starts (elbow or knee when bent): what a hand or a foot
+    points away from."""
+    return limb.joint if limb.bent else root
 
 
 def _wavy(a: Point, b: Point, amp: float = 0.8, period: float = 4.0) -> set[Pixel]:
@@ -852,15 +937,15 @@ def gloves(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     b = sk.build
     if sk.view == "right":
         arms = [
-            (sk.shoulders[0], sk.hands[0], 5.5, b.arm_r * 0.95),
-            (sk.shoulders[1], sk.hands[1], 60.5, b.arm_r * 1.05),
+            (sk.arms[0], sk.shoulders[0], sk.hands[0], 5.5, b.arm_r * 0.95),
+            (sk.arms[1], sk.shoulders[1], sk.hands[1], 60.5, b.arm_r * 1.05),
         ]
     else:
-        arms = [(sk.shoulders[i], sk.hands[i], 20.5, b.arm_r) for i in (0, 1)]
+        arms = [(sk.arms[i], sk.shoulders[i], sk.hands[i], 20.5, b.arm_r) for i in (0, 1)]
     parts = []
-    for shoulder, hand, z, r in arms:
-        start = _lerp(hand, shoulder, length)
-        sleeve = capsule(*start, *hand, r * 1.15)
+    for arm, shoulder, hand, z, r in arms:
+        start = _on_limb(arm, 1 - length, _lerp(hand, shoulder, length))
+        sleeve = _limb_shape(arm, r * 1.15, 1 - length, 1, capsule(*start, *hand, r * 1.15))
         parts.append(Part(mat, sleeve, z=z))
         if p.get("ribbed"):
             parts.append(Part(mat, _rings(sleeve, start, hand), z=z + 0.01, tone=0))
@@ -877,6 +962,30 @@ def gloves(sk: Skeleton, p: dict, look: Look) -> list[Part]:
             x, y = sk.hands[1]
             knuckles |= points([(x + 1, y - 1), (x + 1, y), (x + 1, y + 1)])
         parts.append(Part(studs, knuckles, z=62, tone=2))
+    return parts
+
+
+def sleeves(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Short sleeves over the upper arms, from the shoulder down: the rest of the arm keeps
+    its [body] color. Options: length (share of the arm covered, from the shoulder), cuff
+    (color of a band at the hem)."""
+    mat = p["material"]
+    length = p.get("length", 0.4)
+    b = sk.build
+    if sk.view == "right":
+        arms = [
+            (sk.arms[0], sk.shoulders[0], sk.hands[0], 5.4, b.arm_r * 0.95),
+            (sk.arms[1], sk.shoulders[1], sk.hands[1], 60.4, b.arm_r * 1.05),
+        ]
+    else:
+        arms = [(sk.arms[i], sk.shoulders[i], sk.hands[i], 20.4, b.arm_r) for i in (0, 1)]
+    parts = []
+    for arm, shoulder, hand, z, r in arms:
+        end = _on_limb(arm, length, _lerp(shoulder, hand, length))
+        sleeve = _limb_shape(arm, r * 1.2, 0, length, capsule(*shoulder, *end, r * 1.2))
+        parts.append(Part(mat, sleeve, z=z))
+        if p.get("cuff"):
+            parts.append(Part(p["cuff"], _band(sleeve, end, shoulder, 1.2), z=z + 0.02))
     return parts
 
 
@@ -926,9 +1035,11 @@ def body_lines(sk: Skeleton, p: dict, look: Look) -> list[Part]:
         near_hip, near_foot = sk.hips[1], sk.feet[1]
         torso_line = line((ta[0] + tr - 1.5, shoulder + 2), (tb[0] + tr - 1.5, hip - 1))
         leg_line = line((near_hip[0] + 1, near_hip[1] + 1), (near_foot[0] + 1, near_foot[1] - 2))
+        leg_line = _limb_line(sk.legs[1], 0, 1, line, leg_line, shift=(1.0, 0.0))
+        arm_line = line(near_sh, _lerp(near_sh, near_hand, 0.6))
         return [
             Part(mat, torso_line, z=30.3, tone=2),
-            Part(mat, line(near_sh, _lerp(near_sh, near_hand, 0.6)), z=60.3, tone=2),
+            Part(mat, _limb_line(sk.arms[1], 0, 0.6, line, arm_line), z=60.3, tone=2),
             Part(mat, leg_line, z=35.3, tone=2),
         ]
     parts = []
@@ -939,9 +1050,11 @@ def body_lines(sk: Skeleton, p: dict, look: Look) -> list[Part]:
             torso_line = line((sh[0] - sign * 3.5, shoulder + 1), chest)
             torso_line |= line(chest, (cx + sign * 1.5, hip - 2))
             parts.append(Part(mat, torso_line, z=30.3, tone=2))
-        parts.append(Part(mat, line(sh, _lerp(sh, hand, 0.6)), z=20.3, tone=2))
+        arm_line = _limb_line(sk.arms[i], 0, 0.6, line, line(sh, _lerp(sh, hand, 0.6)))
+        parts.append(Part(mat, arm_line, z=20.3, tone=2))
         leg_top, foot = sk.hips[i], sk.feet[i]
         leg_line = line((leg_top[0] + sign, leg_top[1] + 1), (foot[0] + sign, foot[1] - 2))
+        leg_line = _limb_line(sk.legs[i], 0, 1, line, leg_line, shift=(float(sign), 0.0))
         parts.append(Part(mat, leg_line, z=10.3, tone=2))
     return parts
 
@@ -965,18 +1078,19 @@ def veins(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     parts = [Part(mat, lines & torso, z=30.2, tone=0)]
     arms = [1] if sk.view == "right" else [0, 1]
     for i in arms:
-        sh, hand = sk.shoulders[i], sk.hands[i]
-        arm = capsule(*sh, *hand, sk.build.arm_r)
+        sh, hand, limb = sk.shoulders[i], sk.hands[i], sk.arms[i]
+        arm = _limb_shape(limb, sk.build.arm_r, 0, 1, capsule(*sh, *hand, sk.build.arm_r))
         z = 60.2 if sk.view == "right" else 20.2
-        parts.append(
-            Part(mat, _wavy(sh, _lerp(sh, hand, 0.8), amp=0.6, period=3) & arm, z=z, tone=0)
-        )
+        wave = _wavy(sh, _lerp(sh, hand, 0.8), amp=0.6, period=3)
+        wave = _limb_line(limb, 0, 0.8, lambda a, b: _wavy(a, b, amp=0.6, period=3), wave)
+        parts.append(Part(mat, wave & arm, z=z, tone=0))
     if p.get("legs"):
         for i in arms:
-            hip, foot = sk.hips[i], sk.feet[i]
-            leg = capsule(*hip, *foot, sk.build.leg_r)
+            hip, foot, limb = sk.hips[i], sk.feet[i], sk.legs[i]
+            leg = _limb_shape(limb, sk.build.leg_r, 0, 1, capsule(*hip, *foot, sk.build.leg_r))
             z = 35.2 if sk.view == "right" else 10.2
             wave = _wavy(hip, _lerp(hip, foot, 0.85), amp=0.6, period=3)
+            wave = _limb_line(limb, 0, 0.85, lambda a, b: _wavy(a, b, amp=0.6, period=3), wave)
             parts.append(Part(mat, wave & leg, z=z, tone=0))
     return parts
 
@@ -991,10 +1105,102 @@ def tendrils(sk: Skeleton, p: dict, look: Look) -> list[Part]:
         hip, foot = sk.hips[i], sk.feet[i]
         outward = -1 if (sk.view == "right" or i == 0) else 1
         for j in range(count):
-            start = _lerp(hip, foot, 0.55 + 0.2 * j)
+            start = _on_limb(sk.legs[i], 0.55 + 0.2 * j, _lerp(hip, foot, 0.55 + 0.2 * j))
             end = (start[0] + outward * (length - j * 1.5), start[1] + 2 + j * 1.5)
             strands |= _wavy(start, end, amp=0.8, period=3)
     return [Part(p["material"], strands, z=34 if sk.view == "right" else 9.5, tone=1)]
+
+
+def wings(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Feathered wings growing from the shoulder blades.
+
+    Options: span (px from the shoulder to the longest feather), feathers (per wing),
+    sweep (radians the last feather is swept back), tip (material of the outer
+    feathers), spread (0 folded against the back, 1 opened wide).
+
+    Seen from above - which is how this game is seen - a wing is a fan: the first
+    feather points straight out from the shoulder, each next one is shorter and swept
+    further back, so the tips draw the curved trailing edge. Behind the body when it
+    faces the camera, over its back when it is turned away, and in profile only the far
+    wing shows.
+    """
+    mat = p["material"]
+    tip_mat = p.get("tip", mat)
+    span = p.get("span", 16.0)
+    count = max(3, p.get("feathers", 6))
+    sweep = p.get("sweep", 1.15)
+    spread = p.get("spread", 0.85)
+    y = sk.shoulder_y + 1
+    if sk.view == "right":
+        roots, ways, z = [(sk.shoulders[0][0] + 1.5, y)], [-1], 1.0
+        back = -1  # facing right: behind is to the left, and the wing lies along it
+    elif sk.view == "up":
+        (lx, _), (rx, _) = sk.shoulders
+        roots, ways, z = [(lx + 1, y), (rx - 1, y)], [-1, 1], 40.0  # we see his back
+        back = 1
+    else:
+        (lx, _), (rx, _) = sk.shoulders
+        roots, ways, z = [(lx + 1, y), (rx - 1, y)], [-1, 1], 1.0
+        back = -1
+    parts: list[Part] = []
+    for (root_x, root_y), way in zip(roots, ways, strict=True):
+        for i in range(count):
+            t = i / (count - 1)
+            angle = sweep * t * (0.5 + 0.5 * spread)
+            length = span * (1.0 - 0.45 * t) * (0.55 + 0.45 * spread)
+            tip_x = root_x + way * length * math.cos(angle)
+            tip_y = root_y + back * length * math.sin(angle) - 1
+            # A wing that leaves the cell is a wing cut off by the sprite's edge.
+            thick = 1.6 - 0.7 * t
+            low, high = 2 + thick, look.cell - 3 - thick
+            tip_x = max(low, min(high, tip_x))
+            tip_y = max(low, min(high, tip_y))
+            feather = capsule(root_x, root_y - 0.5, tip_x, tip_y, thick)
+            material = tip_mat if t > 0.55 else mat
+            parts.append(Part(material, feather, z=z - i * 0.02, tone=1 if t > 0.55 else None))
+    return parts
+
+
+def arm_blade(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """A curved blade growing out of a forearm - part of the arm, not something held.
+
+    Options: length (px past the hand), width (at the root), curve (how far the tip
+    sweeps aside), back (how far it also runs back toward the elbow), both (false: only
+    the near arm in profile).
+
+    Kars does not carry a sword: the Light Blades come out of his forearms and sweep
+    round like a scythe, which is why this is a body part with a curve to it.
+    """
+    mat = p["material"]
+    length = p.get("length", 13)
+    width = p.get("width", 1.5)
+    curve = p.get("curve", 5.0)
+    back = p.get("back", 6.0)
+    parts: list[Part] = []
+    arms = [0, 1] if (sk.view != "right" or p.get("both", True)) else [1]
+    for arm in arms:
+        shoulder, hand = _forearm_root(sk.arms[arm], sk.shoulders[arm]), sk.hands[arm]
+        dx, dy = hand[0] - shoulder[0], hand[1] - shoulder[1]
+        norm = math.hypot(dx, dy) or 1e-6
+        ux, uy = dx / norm, dy / norm
+        side = -1 if hand[0] < sk.center_x else 1  # it sweeps away from the body
+        px, py = uy * side, -ux * side  # perpendicular, pointing away from the body
+        low, high = 2 + width, look.cell - 3 - width
+        root = (hand[0] - ux * back + px * 0.9, hand[1] - uy * back + py * 0.9)
+        blade: set[Pixel] = set()
+        previous, steps = root, 10
+        for i in range(1, steps + 1):
+            t = i / steps
+            point = (
+                root[0] + ux * length * t + px * curve * t * t,
+                root[1] + uy * length * t + py * curve * t * t,
+            )
+            point = (max(low, min(high, point[0])), max(low, min(high, point[1])))
+            blade |= capsule(*previous, *point, max(0.5, width * (1 - 0.75 * t)))
+            previous = point
+        z = {"down": 59.5, "up": 14.5, "right": 61.5 if arm else 8.0}[sk.view]
+        parts.append(Part(mat, blade, z=z, tone=2))
+    return parts
 
 
 def sword(sk: Skeleton, p: dict, look: Look) -> list[Part]:
@@ -1003,7 +1209,7 @@ def sword(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     Options: length (px), guard (color of the hand guard). The tip is kept inside the
     sprite cell, so the blade looks shorter when the arm is stretched far out.
     """
-    shoulder, hand = sk.shoulders[1], sk.hands[1]
+    shoulder, hand = _forearm_root(sk.arms[1], sk.shoulders[1]), sk.hands[1]
     dx, dy = hand[0] - shoulder[0], hand[1] - shoulder[1]
     norm = max(1e-6, math.hypot(dx, dy))
     ux, uy = dx / norm, dy / norm
@@ -1044,6 +1250,44 @@ def sword(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     return parts
 
 
+def pistol(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """A handgun in the screen-right (profile: near) hand, pointing along the forearm.
+
+    Options: length (px of barrel past the fist), orb (color of a ball set in the frame
+    over the fist), grip (color of the grip, showing under the fist).
+    """
+    shoulder, hand = _forearm_root(sk.arms[1], sk.shoulders[1]), sk.hands[1]
+    dx, dy = hand[0] - shoulder[0], hand[1] - shoulder[1]
+    norm = max(1e-6, math.hypot(dx, dy))
+    ux, uy = dx / norm, dy / norm
+    length = p.get("length", 7)
+    low, high = 2, look.cell - 3
+    for axis_pos, axis_dir in ((hand[0], ux), (hand[1], uy)):
+        if axis_dir > 0:
+            length = min(length, (high - axis_pos) / axis_dir)
+        elif axis_dir < 0:
+            length = min(length, (axis_pos - low) / -axis_dir)
+    length = max(0.0, length)
+    tip = (hand[0] + ux * length, hand[1] + uy * length)
+    steps = max(1, round(length * 2))
+    barrel = points([_lerp(hand, tip, i / steps) for i in range(steps + 1)])
+    # The frame over the barrel: a second row along its back half, toward the fist.
+    frame = points(
+        [(hand[0] + ux * t * length + uy, hand[1] + uy * t * length - ux) for t in (0.2, 0.45, 0.7)]
+    )
+    z = {"down": 59.5, "up": 14.5, "right": 61.5}[sk.view]
+    parts = [Part(p["material"], barrel | frame, z=z, tone=1)]
+    orb = p.get("orb")
+    if orb:
+        ball = points([(hand[0] + ux * 2.2 + uy * 0.8, hand[1] + uy * 2.2 - ux * 0.8)])
+        parts.append(Part(orb, ball, z=z + 0.2, tone=2))
+    grip = p.get("grip")
+    if grip:
+        handle = points([(hand[0] - uy * 1.6, hand[1] + ux * 1.6)])
+        parts.append(Part(grip, handle, z=z - 0.2, tone=1))
+    return parts
+
+
 def _rings(pixels: set[Pixel], a: Point, b: Point, spacing: int = 2) -> set[Pixel]:
     """Pixels of a limb piece lying on rings across its length (a ribbed tube)."""
     length = max(1e-6, math.hypot(b[0] - a[0], b[1] - a[1]))
@@ -1065,18 +1309,17 @@ def boots(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     b = sk.build
     if sk.view == "right":
         legs = [
-            (sk.hips[0], sk.feet[0], 8.5, b.leg_r * 0.96),
-            (sk.hips[1], sk.feet[1], 36.5, b.leg_r),
+            (sk.legs[0], sk.hips[0], sk.feet[0], 8.5, b.leg_r * 0.96),
+            (sk.legs[1], sk.hips[1], sk.feet[1], 36.5, b.leg_r),
         ]
     else:
-        legs = [(sk.hips[i], sk.feet[i], 11.5, b.leg_r) for i in (0, 1)]
+        legs = [(sk.legs[i], sk.hips[i], sk.feet[i], 11.5, b.leg_r) for i in (0, 1)]
     parts = []
-    for hip, foot, z, r in legs:
-        start = _lerp(foot, hip, length)
+    for limb, hip, foot, z, r in legs:
+        start = _on_limb(limb, 1 - length, _lerp(foot, hip, length))
         offset = 1 if sk.view == "right" else 0
-        cover = capsule(*start, *foot, r * 1.12) | disc(
-            foot[0] + offset, foot[1] + 1, b.foot_r * 1.08
-        )
+        shin = _limb_shape(limb, r * 1.12, 1 - length, 1, capsule(*start, *foot, r * 1.12))
+        cover = shin | disc(foot[0] + offset, foot[1] + 1, b.foot_r * 1.08)
         if p.get("pointed") and sk.view == "right":
             fx, fy = foot[0] + offset, foot[1] + 1
             cover |= polygon([(fx, fy - 1.5), (fx + b.foot_r + 4.5, fy + 1.5), (fx, fy + 2)])
@@ -1181,15 +1424,32 @@ def face_mark(sk: Skeleton, p: dict, look: Look) -> list[Part]:
 def top_hat(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     """A tall top hat with a wide brim. Options: height (crown, head units), band (color of
     a band around the crown), checker (second color: harlequin diamonds on the band),
-    bowler (true: a low, rounded crown, a bowler hat)."""
+    bowler (true: a low, rounded crown, a bowler hat), fedora (true: a low crown, narrower
+    at the top and pinched in the middle, a fedora), cowboy (true: a fedora's crown on a
+    very wide brim turned up at both ends), straps (color of two thin strings hanging
+    from the brim down past the jaw)."""
     mat = p["material"]
     at = sk.at
-    h = p.get("height", 9.0)
+    cowboy = p.get("cowboy", False)
+    fedora = p.get("fedora", False) or cowboy
+    h = p.get("height", 4.8 if fedora else 9.0)
     shift = -0.6 if sk.view == "right" else 0.0
     base = -4.4
     if p.get("bowler"):
         dome = disc(*at(shift, base), 6.2 * sk.k)
         crown = {q for q in dome if _rel(sk, q)[1] < base}
+    elif fedora:
+        crown = polygon(
+            [
+                at(-5.6 + shift, base),
+                at(5.6 + shift, base),
+                at(4.3 + shift, base - h),
+                at(-4.3 + shift, base - h),
+            ]
+        )
+        # The pinch: a dent in the middle of the top.
+        top = min(q[1] for q in crown)
+        crown -= {q for q in crown if q[1] == top and abs(_rel(sk, q)[0] - shift) < 1.3}
     else:
         crown = polygon(
             [
@@ -1200,11 +1460,34 @@ def top_hat(sk: Skeleton, p: dict, look: Look) -> list[Part]:
             ]
         )
     brim = polygon([at(-9, base - 0.3), at(9, base - 0.3), at(9, base + 1.2), at(-9, base + 1.2)])
+    if cowboy:
+        # Wider, and turned up at both ends.
+        brim = polygon(
+            [
+                at(-12, base - 1.6),
+                at(-9, base - 0.3),
+                at(9, base - 0.3),
+                at(12, base - 1.6),
+                at(12, base - 0.4),
+                at(9, base + 1.2),
+                at(-9, base + 1.2),
+                at(-12, base - 0.4),
+            ]
+        )
     shine = points([at(-4 + shift, base - h + 1.5), at(-4 + shift, base - h + 2.5)]) & crown
     parts = [Part(mat, crown, z=56, highlight=shine), Part(mat, brim, z=57)]
+    straps = p.get("straps")
+    if straps and sk.view != "up":
+        sides = (-7.5, 7.5) if sk.view == "down" else (-1.5,)
+        lines: set = set()
+        for x in sides:
+            lines |= points(
+                [at(x + 0.15 * i * (1 if x > 0 else -1), base + 1.5 + i) for i in range(10)]
+            )
+        parts.append(Part(straps, lines, z=57.2, tone=1))
     band = p.get("band")
     if band:
-        top_of_band = base - (2.2 if p.get("bowler") else 4.2)
+        top_of_band = base - (2.2 if p.get("bowler") else (2.6 if fedora else 4.2))
         rows = {q for q in crown if top_of_band <= _rel(sk, q)[1] < base - 0.6}
         parts.append(Part(band, rows, z=56.4))
         checker = p.get("checker")
@@ -1316,6 +1599,196 @@ def cheek_guards(sk: Skeleton, p: dict, look: Look) -> list[Part]:
     return [Part(p["material"], guards, z=53)]
 
 
+ANKH = [".#.", "#.#", "###", ".#.", ".#."]
+
+
+def medallions(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Long earrings: a chain of medallions from each ear down to the chest, where the
+    biggest one hangs, an ankh on it, and a tassel under it (Avdol).
+
+    Options: ankh (color of the cross on the big medallion), tassel (its color),
+    beads (color of the chain, by default the material)."""
+    if sk.view == "up":
+        return []
+    mat = p["material"]
+    beads_mat = p.get("beads", mat)
+    at = sk.at
+    tr = sk.torso[2]
+    if sk.view == "down":
+        ears = [at(-7, 2.5), at(6.5, 2.5)]
+        center = (sk.center_x, sk.torso[0][1] + 2.5)
+    else:
+        ears = [at(-1, 3.5)]
+        center = (sk.center_x + tr - 1.5, sk.torso[0][1] + 3)
+    beads: set[Pixel] = set()
+    for ear in ears:
+        steps = max(2, round(math.hypot(center[0] - ear[0], center[1] - ear[1]) / 2))
+        for i in range(1, steps):
+            beads |= points([_lerp(ear, center, i / steps)])
+    cx, cy = round(center[0]), round(center[1])
+    if sk.view == "down":
+        big = disc(cx - 0.5, cy + 1.5, 2.2)
+        cross = {
+            (cx - 1 + dx, cy - 1 + dy)
+            for dy, row in enumerate(ANKH)
+            for dx, cell in enumerate(row)
+            if cell == "#"
+        }
+        tassel = {(cx - 1 + dx, cy + 4 + dy) for dx in range(3) for dy in range(3) if dx != 1 or dy}
+    else:
+        big = disc(cx, cy + 1, 1.6)
+        cross = {(cx, cy), (cx, cy + 1), (cx, cy + 2)}
+        tassel = {(cx, cy + 3), (cx, cy + 4)}
+    parts = [
+        Part(beads_mat, beads, z=49.8, tone=2),
+        Part(mat, big, z=49.9, highlight={min(big)}),
+        Part(p.get("ankh", mat), cross & big if sk.view == "right" else cross, z=49.95, tone=0),
+    ]
+    if p.get("tassel"):
+        parts.append(Part(p["tassel"], tassel, z=49.85))
+    return parts
+
+
+def bracelets(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Thick metal bands around both wrists. Option: width (px), count (bands per wrist)."""
+    mat = p["material"]
+    b = sk.build
+    width = p.get("width", 1.6)
+    count = p.get("count", 1)
+    if sk.view == "right":
+        arms = [
+            (sk.arms[0], sk.shoulders[0], sk.hands[0], 5.6),
+            (sk.arms[1], sk.shoulders[1], sk.hands[1], 60.6),
+        ]
+    else:
+        arms = [(sk.arms[i], sk.shoulders[i], sk.hands[i], 20.6) for i in (0, 1)]
+    parts = []
+    for limb, shoulder, hand, z in arms:
+        for i in range(count):
+            share = 0.16 + i * 0.13
+            start = _on_limb(limb, 1 - share, _lerp(hand, shoulder, share))
+            sleeve = _limb_shape(
+                limb, b.arm_r * 1.25, 1 - share, 1, capsule(*start, *hand, b.arm_r * 1.25)
+            )
+            parts.append(Part(mat, _band(sleeve, start, hand, width), z=z, tone=2))
+    return parts
+
+
+def beak(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """A bird's beak instead of a nose and mouth (Magician's Red). Option: size."""
+    if sk.view == "up":
+        return []
+    at = sk.at
+    size = p.get("size", 1.0)
+    if sk.view == "down":
+        # Seen from the front: a broad wedge between the eyes, hooking down past the chin.
+        shape = polygon(
+            [
+                at(-2.4 * size, 0.4),
+                at(2.4 * size, 0.4),
+                at(1.3 * size, 2.6 + 1.6 * size),
+                at(0, 4.2 + 2.2 * size),
+                at(-1.3 * size, 2.6 + 1.6 * size),
+            ]
+        )
+        ridge = points([at(0, 1.0), at(0, 2.2)])
+    else:
+        # Profile: out from the face and hooked down at the tip.
+        shape = polygon(
+            [at(4.5, -0.8), at(5.5 + 5 * size, 0.6), at(4.6 + 5 * size, 2.8), at(4.5, 2.6)]
+        )
+        ridge = points([at(5.5, 0.2), at(7, 0.6)])
+    return [
+        Part(p["material"], shape, z=53, highlight=ridge & shape),
+    ]
+
+
+def feathered_legs(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Feathers sticking out along the outside of both legs, from hip to ankle
+    (Magician's Red). Option: size (px of the longest feather), count (per leg)."""
+    mat = p["material"]
+    size = p.get("size", 3.5)
+    count = p.get("count", 4)
+    if sk.view == "right":
+        legs = [(sk.legs[1], sk.hips[1], sk.feet[1], -1, 35.5)]
+    else:
+        legs = [
+            (sk.legs[0], sk.hips[0], sk.feet[0], -1, 10.5),
+            (sk.legs[1], sk.hips[1], sk.feet[1], 1, 10.5),
+        ]
+    if sk.view == "up":
+        legs = [(limb, hip, foot, -side, z) for limb, hip, foot, side, z in legs]
+    parts = []
+    r = sk.build.leg_r
+    for limb, hip, foot, side, z in legs:
+        plumes: set[Pixel] = set()
+        for i in range(count):
+            t = 0.12 + 0.72 * i / max(1, count - 1)
+            x, y = _on_limb(limb, t, _lerp(hip, foot, t))
+            length = size * (1.0 - 0.35 * i / max(1, count - 1))
+            base_a = (x + side * (r - 0.5), y - 1.6)
+            base_b = (x + side * (r - 0.5), y + 1.4)
+            tip = (x + side * (r + length), y + 1.8)
+            plumes |= polygon([base_a, tip, base_b])
+        parts.append(Part(mat, plumes, z=z))
+    return parts
+
+
+def claws(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Three short talons at the end of each hand."""
+    if sk.view == "up":
+        return []
+    hands = [sk.hands[1]] if sk.view == "right" else list(sk.hands)
+    tips: set[Pixel] = set()
+    for x, y in hands:
+        if sk.view == "right":
+            tips |= points([(x + 2, y - 1), (x + 2.5, y + 0.5), (x + 2, y + 2)])
+        else:
+            tips |= points([(x - 1.2, y + 2.2), (x, y + 2.6), (x + 1.2, y + 2.2)])
+    return [Part(p["material"], tips, z=62, tone=2)]
+
+
+def stripes(sk: Skeleton, p: dict, look: Look) -> list[Part]:
+    """Stripes woven into the body's own cloth (pajamas, a sailor's vest, striped
+    trousers): lines of `material` over the regions named in `on`.
+
+    Options: on (list of "torso", "arms", "legs"; default all three), direction
+    ("horizontal" or "vertical"), every (px from one stripe to the next, default 3).
+    """
+    mat = p["material"]
+    on = set(p.get("on", ("torso", "arms", "legs")))
+    vertical = p.get("direction", "horizontal") == "vertical"
+    every = max(2, int(p.get("every", 3)))
+    b = sk.build
+    (ta, tb, tr) = sk.torso
+
+    def lined(pixels: set[Pixel]) -> set[Pixel]:
+        return {(x, y) for x, y in pixels if (x if vertical else y) % every == 0}
+
+    regions: list[tuple[str, set[Pixel], float]] = []
+    if sk.view == "right":
+        far_arm, near_arm = sk.arms
+        far_leg, near_leg = sk.legs
+        regions = [
+            ("arms", far_arm.pixels(b.arm_r * 0.95), 5),
+            ("legs", far_leg.pixels(b.leg_r * 0.96), 7),
+            ("torso", capsule(*ta, *tb, tr), 30),
+            ("legs", near_leg.pixels(b.leg_r), 35),
+            ("arms", near_arm.pixels(b.arm_r * 1.05), 60),
+        ]
+    else:
+        regions = [
+            ("legs", sk.legs[0].pixels(b.leg_r), 10),
+            ("legs", sk.legs[1].pixels(b.leg_r), 10),
+            ("arms", sk.arms[0].pixels(b.arm_r), 20),
+            ("arms", sk.arms[1].pixels(b.arm_r), 20),
+            ("torso", capsule(*ta, *tb, tr), 30),
+        ]
+    return [
+        Part(mat, lined(pixels), z=z + 0.01, tone=1) for name, pixels, z in regions if name in on
+    ]
+
+
 PART_TYPES: dict[str, Callable[[Skeleton, dict, Look], list[Part]]] = {
     "hair": hair,
     "cap": cap,
@@ -1330,11 +1803,15 @@ PART_TYPES: dict[str, Callable[[Skeleton, dict, Look], list[Part]]] = {
     "scarf": scarf,
     "pauldrons": pauldrons,
     "gloves": gloves,
+    "sleeves": sleeves,
     "loincloth": loincloth,
     "body_lines": body_lines,
     "veins": veins,
     "tendrils": tendrils,
+    "wings": wings,
+    "arm_blade": arm_blade,
     "sword": sword,
+    "pistol": pistol,
     "boots": boots,
     "top": top,
     "helmet": helmet,
@@ -1343,4 +1820,10 @@ PART_TYPES: dict[str, Callable[[Skeleton, dict, Look], list[Part]]] = {
     "tanks": tanks,
     "cheek_guards": cheek_guards,
     "face_mark": face_mark,
+    "medallions": medallions,
+    "bracelets": bracelets,
+    "beak": beak,
+    "feathered_legs": feathered_legs,
+    "claws": claws,
+    "stripes": stripes,
 }

@@ -6,6 +6,16 @@ chest = 28
 height = 46
 directions = ["down", "up", "right"]
 
+[costume]
+label = "Sa tenue"
+label_en = "His outfit"
+source = "JoJo Wiki, Bruford, Appearance"
+
+[recolor]
+skin = [[158, 136, 182], [184, 174, 200], [213, 209, 221], [244, 244, 246]]
+plate = [[106, 103, 133], [138, 138, 154], [171, 171, 178], [212, 212, 212]]
+cloth = [[108, 135, 196], [152, 174, 208], [192, 207, 224], [242, 245, 247]]
+
 [anims.idle]
 row = 0
 frames = 4
@@ -20,17 +30,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -75,64 +85,166 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.cross]
 row = 33
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
+
+[anims.hook]
+row = 36
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
+
+[anims.shoot]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 42
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 45
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 48
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 54
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 57
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 60
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 63
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 66
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 69
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 72
 frames = 2
 fps = 10
 loop = true
+
+[anims.pose_assis_cheveux]
+row = 75
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_luck_pluck]
+row = 78
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_salut_chevalier]
+row = 81
+frames = 2
+fps = 4
+loop = true
+
+[poses.assis_cheveux]
+label = "Assis sur ses cheveux"
+label_en = "Sitting on his hair"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : ses cheveux qui attrapent et boivent, assez forts pour qu'il s'y asseye"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.luck_pluck]
+label = "Luck & Pluck levée"
+label_en = "Luck & Pluck raised"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : l'épée Luck, sur laquelle Jonathan grave « Pluck »"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.salut_chevalier]
+label = "Le salut du chevalier"
+label_en = "The knight's salute"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : le chevalier qui salue le courage de Jonathan avant de mourir"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "JoJo Wiki, Bruford, Color Schemes : l'anime"
+stand = ""
+
+[colors.manga]
+label = "Manga en couleur"
+label_en = "Coloured manga"
+source = "JoJo Wiki, Bruford, Color Schemes : le manga en couleur"
+stand = ""
+
+[colors.manga.palette]
+skin = [[225, 177, 115], [232, 196, 164], [242, 223, 210], [250, 243, 240]]
+plate = [[41, 60, 131], [60, 92, 168], [92, 128, 192], [154, 176, 207]]
+cloth = [[39, 45, 117], [58, 74, 154], [83, 106, 185], [145, 161, 200]]
+
+[colors.film]
+label = "Film"
+label_en = "Movie"
+source = "JoJo Wiki, Bruford, Color Schemes : le film"
+stand = ""
+
+[colors.film.palette]
+skin = [[105, 78, 49], [138, 100, 72], [168, 124, 98], [188, 165, 155]]
+plate = [[26, 30, 74], [44, 56, 112], [63, 83, 149], [109, 130, 179]]
+cloth = [[37, 87, 54], [58, 122, 74], [80, 156, 94], [133, 180, 139]]

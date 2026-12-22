@@ -1,0 +1,107 @@
+# Anubis in Polnareff's hands: a costume of looks/anubis.toml (it says only what changes).
+#
+# Sources, read on 17/11/2026 (kit anubis.toml) and 02/12/2026:
+# - JoJo Wiki, "Anubis" (https://jojowiki.com/Anubis): after Khan, the sword takes
+#   Polnareff, who picks it up in Kom Ombo and turns on Jotaro, swinging Anubis and Silver
+#   Chariot's rapier at once. The approved plan (part-3 scope, 17/11/2026): "possessed
+#   Polnareff as an Anubis costume".
+# - The body is Polnareff's as looks/polnareff.toml draws it from his JoJo Wiki appearance:
+#   the tall silver hair, the black one-strap top, the heart earrings, the belt with its
+#   pouches, pale trousers. Anubis's curved blade in his hand, and the possessed eyes, red.
+# - Colours: Polnareff's own, from his All-Star Battle R tints A (the anime) and B (the cover
+#   of Weekly Shonen Jump 1990 #9).
+
+base = "anubis"
+
+[costume]
+label = "Polnareff possédé"
+label_en = "Possessed Polnareff"
+source = "JoJo Wiki, Anubis : Polnareff, possédé à Kom Ombo"
+
+[build]
+head_r = 5.6
+neck = 1.2
+torso = 13.5
+legs = 17.5
+arms = 14.5
+shoulders = 9.2
+hips = 3.4
+torso_r = 6.2
+arm_r = 2.5
+leg_r = 2.5
+hand_r = 2.4
+foot_r = 2.4
+
+[palette]
+skin = "#efc7a6"
+hair = "#c9cdd8"
+top = "#24222c"
+trousers = "#d6dce8"
+belt = "#4a3a34"
+pouch = "#7a5232"
+heart = "#c8394a"
+shoes = "#3a3040"
+eyes = "#d02a2a"         # Anubis looking out of them
+
+[body]
+head = "skin"
+torso = "skin"
+arms = "skin"
+hands = "skin"
+legs = "trousers"
+feet = "shoes"
+
+[face]
+eyes = "eyes"
+eye_style = "wide"
+nose = true
+ear = true
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "tower"
+height = 11
+volume = 7.8
+back_length = 7
+
+[[parts]]
+type = "top"
+material = "top"
+neckline = 4
+strap = "left"
+
+[[parts]]
+type = "belt"
+material = "belt"
+pouches = "pouch"
+
+[[parts]]
+type = "earring"
+material = "heart"
+style = "heart"
+
+[[parts]]
+type = "gloves"
+material = "top"
+length = 0.15
+
+[[parts]]
+type = "sword"
+material = "blade"
+length = 16
+guard = "gold"
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "Les couleurs de Polnareff, ASBR couleur A : l'anime"
+
+[colors.jump9]
+label = "Jump 1990 n° 9"
+label_en = "Jump 1990 #9"
+source = "Les couleurs de Polnareff, ASBR couleur B : Weekly Shonen Jump 1990 n° 9"
+
+[colors.jump9.palette]
+hair = "#8a4aa6"
+top = "#6a2c86"

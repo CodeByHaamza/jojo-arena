@@ -106,6 +106,13 @@ class Game:
         from jojo_arena.ui.music import TRACKS
 
         music.set_player(music.MusicPlayer(TRACKS, volume=settings.music_volume / 10))
+        # The player's own sound pack, if there is one beside their settings.
+        from jojo_arena.ui.sound_pack import load_pack, pack_dir
+
+        loaded = load_pack(pack_dir(path))
+        if any(loaded.values()):
+            counts = ", ".join(f"{len(names)} {kind}" for kind, names in loaded.items() if names)
+            print(f"Sound pack: {pack_dir(path)} ({counts})")
         self.clock = pygame.time.Clock()
         self.fixed_step = FixedStep(LOGIC_HZ)
 
@@ -137,6 +144,7 @@ class Game:
                 self.ctx.inputs.begin_step()
                 scenes.current.update()
                 scenes.apply_pending()
+            self.ctx.display.end_overlay()  # a scene with a camera opts in again in draw
             scenes.current.draw(self.ctx.display.surface)
             self.ctx.display.present()
             music.tick()
@@ -146,7 +154,7 @@ class Game:
 
     def save_screenshot(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        pygame.image.save(self.ctx.display.surface, str(path))
+        pygame.image.save(self.ctx.display.snapshot(), str(path))
 
 
 def build_first_scene(ctx: GameContext, args: argparse.Namespace) -> Scene:
@@ -197,14 +205,20 @@ def build_first_scene(ctx: GameContext, args: argparse.Namespace) -> Scene:
 def replay_scene(ctx: GameContext, path: Path) -> Scene:
     """The fight a replay was recorded in, fed with its recorded inputs."""
     from jojo_arena.combat.replay import load_replay
+    from jojo_arena.stages.base import StageOptions
 
     replay = load_replay(path)
     meta = replay.meta
     fighters = tuple(meta["fighters"])
+    # A replay from before arena events existed was played without them.
+    recorded = meta.get("stage_options")
+    options = StageOptions.from_data(recorded) if recorded else StageOptions(events=False)
     if meta.get("mode") == "training":
         from jojo_arena.ui.training_scene import TrainingScene
 
-        scene = TrainingScene(ctx, fighter_ids=fighters, stage_id=meta["stage"])
+        scene = TrainingScene(
+            ctx, fighter_ids=fighters, stage_id=meta["stage"], stage_options=options
+        )
     else:
         from jojo_arena.ui.fight_scene import FightScene
 
@@ -213,8 +227,10 @@ def replay_scene(ctx: GameContext, path: Path) -> Scene:
             rounds_to_win=meta.get("rounds_to_win", 3),
             fighter_ids=fighters,
             stage_id=meta["stage"],
+            stage_options=options,
         )
     scene.playback = replay
+    scene.set_cinema(True)  # a replay is watched as a film; C turns it off
     return scene
 
 

@@ -6,6 +6,15 @@ chest = 28
 height = 45
 directions = ["down", "up", "right"]
 
+[costume]
+label = "Uniforme de Battle Tendency"
+label_en = "Battle Tendency uniform"
+source = "Sa tenue principale (ASBR, costume normal)"
+
+[recolor]
+coat = [[44, 58, 34], [74, 90, 58], [104, 121, 83], [143, 151, 129]]
+coat_dark = [[25, 34, 20], [54, 66, 44], [83, 97, 69], [123, 131, 112]]
+
 [anims.idle]
 row = 0
 frames = 4
@@ -20,17 +29,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -75,64 +84,174 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.cross]
 row = 33
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
+
+[anims.hook]
+row = 36
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
+
+[anims.shoot]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 42
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 45
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 48
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 54
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 57
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 60
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 63
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 66
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 69
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 72
 frames = 2
 fps = 10
 loop = true
+
+[anims.pose_fierte]
+row = 75
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_mitrailleuse]
+row = 78
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_ultraviolets]
+row = 81
+frames = 2
+fps = 4
+loop = true
+
+[poses.fierte]
+label = "La fierté du Reich"
+label_en = "Pride of the Reich"
+source = "Eyes of Heaven, rendu de Stroheim (galerie de JoJo Wiki)"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.mitrailleuse]
+label = "La mitrailleuse du torse"
+label_en = "The chest machine gun"
+source = "« Stroheim and his machinegun » (ch. 85, « JoJo Poses », JoJo Wiki)"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.ultraviolets]
+label = "Les ultraviolets"
+label_en = "Ultraviolet"
+source = "Eyes of Heaven, rendu « UV Radiation Mode » (ch. 108)"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "ASBR, couleur A : les couleurs de l'anime"
+stand = ""
+
+[colors.j025]
+label = "Cartes J-025 et J-026"
+label_en = "Cards J-025 and J-026"
+source = "ASBR, couleur B : les cartes Adventure Battle J-025 et J-026"
+stand = ""
+
+[colors.j025.palette]
+coat = [[73, 109, 49], [106, 142, 72], [138, 171, 99], [177, 190, 156]]
+coat_dark = [[51, 78, 36], [82, 112, 58], [113, 146, 81], [154, 172, 131]]
+
+[colors.episode12]
+label = "Épisode 12"
+label_en = "Episode 12"
+source = "ASBR, couleur C : les soldats de l'épisode 12 (changement de couleurs de l'anime)"
+stand = ""
+
+[colors.episode12.palette]
+coat = [[87, 27, 33], [126, 44, 60], [164, 62, 88], [189, 114, 137]]
+coat_dark = [[58, 18, 22], [98, 34, 46], [137, 51, 72], [177, 88, 115]]
+
+[colors.episode19]
+label = "Épisode 19"
+label_en = "Episode 19"
+source = "ASBR, couleur D : l'épisode 19 (changement de couleurs de l'anime)"
+stand = ""
+
+[colors.episode19.palette]
+coat = [[26, 93, 113], [42, 138, 154], [58, 183, 194], [123, 203, 205]]
+coat_dark = [[19, 65, 81], [34, 108, 122], [49, 151, 163], [95, 190, 193]]

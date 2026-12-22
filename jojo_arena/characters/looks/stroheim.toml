@@ -91,3 +91,111 @@ buckle = "trim"
 type = "boots"
 material = "boots"
 tall = true
+
+
+# JoJo poses ---------------------------------------------------------------------------
+# Picked on the select screen; the Pose key plays the one picked. Each was drawn from the
+# image named in `source`, looked at on JoJo Wiki (pages "JoJo Poses", the Jump Comics
+# covers, the Eyes of Heaven renders, the All-Star Battle R pages) on 15/11/2026. One key
+# per view: it breathes on its own.
+
+# Eyes of Heaven: an arm thrown up behind the head, the other forward, a knee raised.
+[poses.fierte]
+label = "La fierté du Reich"
+label_en = "Pride of the Reich"
+source = "Eyes of Heaven, rendu de Stroheim (galerie de JoJo Wiki)"
+
+[[poses.fierte.down]]
+hand_l = [-1, -21]
+elbow_l = [-6, -3]
+hand_r = [-3, -8]
+elbow_r = [3, 1]
+foot_r = [1, -4]
+knee_r = [3, -4]
+
+[[poses.fierte.right]]
+hand_l = [-2, -21]
+elbow_l = [-3, -3]
+hand_r = [6, -8]
+foot_r = [2, -4]
+knee_r = [4, -5]
+
+# The chest opened on the machine gun, the arms bent out at the sides.
+[poses.mitrailleuse]
+label = "La mitrailleuse du torse"
+label_en = "The chest machine gun"
+source = "« Stroheim and his machinegun » (ch. 85, « JoJo Poses », JoJo Wiki)"
+
+[[poses.mitrailleuse.down]]
+hand_l = [-4, -9]
+elbow_l = [-6, 0]
+hand_r = [4, -9]
+elbow_r = [6, 0]
+foot_l = [-2, 0]
+foot_r = [2, 0]
+
+[[poses.mitrailleuse.right]]
+lean = -1
+hand_r = [3, -9]
+elbow_r = [-3, 0]
+hand_l = [-4, -9]
+
+# Ultraviolet Radiation Mode: the arms spread wide, the palms out.
+[poses.ultraviolets]
+label = "Les ultraviolets"
+label_en = "Ultraviolet"
+source = "Eyes of Heaven, rendu « UV Radiation Mode » (ch. 108)"
+
+[[poses.ultraviolets.down]]
+bob = 1
+hand_l = [-10, -11]
+elbow_l = [-3, 0]
+hand_r = [10, -11]
+elbow_r = [3, 0]
+
+[[poses.ultraviolets.right]]
+bob = 1
+hand_r = [10, -11]
+hand_l = [-8, -11]
+
+# The outfit and its colours ---------------------------------------------------------------
+# JoJo Wiki, All-Star Battle R ★ Rudol von Stroheim, "Costumes & Tints" (read 17/11/2026):
+# https://jojowiki.com/All-Star_Battle_R/Rudol_von_Stroheim . Each colour below is one of the
+# game's tints, with the origin the page gives it; the tones were read off the game's render of each tint and brought to this sprite's brightness.
+
+[costume]
+label = "Uniforme de Battle Tendency"
+label_en = "Battle Tendency uniform"
+source = "Sa tenue principale (ASBR, costume normal)"
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "ASBR, couleur A : les couleurs de l'anime"
+
+[colors.j025]
+label = "Cartes J-025 et J-026"
+label_en = "Cards J-025 and J-026"
+source = "ASBR, couleur B : les cartes Adventure Battle J-025 et J-026"
+
+[colors.j025.palette]
+coat = "#6a8e48"
+coat_dark = "#52703a"
+
+[colors.episode12]
+label = "Épisode 12"
+label_en = "Episode 12"
+source = "ASBR, couleur C : les soldats de l'épisode 12 (changement de couleurs de l'anime)"
+
+[colors.episode12.palette]
+coat = "#7e2c3c"
+coat_dark = "#62222e"
+
+[colors.episode19]
+label = "Épisode 19"
+label_en = "Episode 19"
+source = "ASBR, couleur D : l'épisode 19 (changement de couleurs de l'anime)"
+
+[colors.episode19.palette]
+coat = "#2a8a9a"
+coat_dark = "#226c7a"

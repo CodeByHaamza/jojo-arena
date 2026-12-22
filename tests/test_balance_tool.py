@@ -13,3 +13,9 @@ def test_the_report_lists_every_fighter():
     table = balance.run(["jotaro_p3", "dio_p3"], fights=1)
     text = balance.report(table, ["jotaro_p3", "dio_p3"])
     assert "jotaro_p3" in text and "dio_p3" in text and "%" in text
+
+
+def test_names_that_are_not_fighters_are_dropped():
+    # The workflow passes every changed .toml under characters/: lines, looks, lore...
+    names = ["lines", "kakyoin", "kakyoin", "star_platinum", "part3", "dio_p3"]
+    assert balance.fighters_for(names) == ["kakyoin", "dio_p3"]

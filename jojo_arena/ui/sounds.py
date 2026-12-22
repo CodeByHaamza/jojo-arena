@@ -253,6 +253,22 @@ def _gunshot() -> array:
     return _render(0.35, voice, seed=31)
 
 
+def _revolver() -> array:
+    """One revolver shot: a dry crack, the low punch of the powder, and the bullet
+    whining away (Emperor)."""
+    state = {"low": 0.0}
+
+    def voice(t, p, rng):
+        crack = rng.uniform(-1, 1) * max(0.0, 1 - t / 0.025) ** 2
+        state["low"] += (rng.uniform(-1, 1) - state["low"]) * 0.12
+        punch = math.sin(_sweep(t, 140, 55, 0.12)) * max(0.0, 1 - t / 0.14) ** 2
+        body = state["low"] * max(0.0, 1 - t / 0.22) ** 2
+        whine = math.sin(_sweep(t, 2900, 1700, 0.3)) * _decay(p, 2.5) * 0.12
+        return 1.1 * crack + 0.75 * punch + 1.4 * body + (whine if t > 0.03 else 0.0)
+
+    return _render(0.32, voice, seed=37)
+
+
 def build_sounds(player: AudioPlayer) -> None:
     """Make every sound once, at start-up."""
     library = {
@@ -277,6 +293,7 @@ def build_sounds(player: AudioPlayer) -> None:
         "splat": _splat(),
         "blade": _blade(),
         "gunshot": _gunshot(),
+        "revolver": _revolver(),
         "stylish": _ping((1320, 1760), 0.25, 2),
         "menu_move": _blip(660, 660, 0.035),
         "menu_ok": _blip(660, 990, 0.08),
@@ -291,9 +308,14 @@ def build_sounds(player: AudioPlayer) -> None:
 FX_SOUNDS: dict[str, str] = {
     "vortex": "wind",
     "shock": "boom",
+    "explosion": "boom",
     "wind_beam": "wind",
     "gun": "gunshot",
+    "revolver": "revolver",
     "blood_jet": "splat",
+    "flame_jet": "sizzle",
+    "clackers": "whoosh",
+    "stomps": "whoosh",
     "tentacle": "splat",
     "cables": "chain",
     "blade": "blade",
@@ -307,6 +329,15 @@ FX_SOUNDS: dict[str, str] = {
     "hair": "whoosh",
     "limb": "whoosh",
     "chain": "chain",
+    "fire_rope": "sizzle",
+    "vine": "whoosh",
+    "flame_burst": "boom",
+    "water_shell": "whoosh",
+    "sand_dome": "whoosh",
+    "ice_spikes": "blade",
+    "icicle": "blade",
+    "ankhs": "sizzle",
+    "rise": "boom",  # the floor bursting open
 }
 
 
@@ -325,6 +356,9 @@ EVENT_SOUNDS: dict[str, Callable[[Event], str]] = {
     "hamon": lambda e: "hamon",
     "freeze": lambda e: "freeze",
     "sunburn": lambda e: "sizzle",
+    "status_burn": lambda e: "sizzle",
+    "status_chill": lambda e: "freeze",
+    "status_shock": lambda e: "hamon",
     "cage": lambda e: "chain",
     "cage_end": lambda e: "chain",
     "stylish": lambda e: "stylish",
@@ -334,8 +368,23 @@ EVENT_SOUNDS: dict[str, Callable[[Event], str]] = {
     "prop_break": lambda e: "hit",
     "explosion": lambda e: "boom",
     "burst": lambda e: "pop",
+    "trap_popped": lambda e: "pop",
     "reflect": lambda e: "hamon",
     "foreseen": lambda e: "stylish",
+    "learned": lambda e: "block",
+    "roamer_swing": lambda e: "whoosh",
+    "roamer_hit": lambda e: "hit",
+    "roamer_banished": lambda e: "boom",
+    "hazard_warn": lambda e: "chain",
+    "hazard_drop": lambda e: "boom",
+    "hazard_spikes": lambda e: "blade",
+    "lurker_warn": lambda e: "splat",
+    "dust": lambda e: "whoosh",
+    "crumble": lambda e: "chain",
+    "collapse": lambda e: "boom",
+    "lurker_strike": lambda e: "blade",
+    "infiltrate": lambda e: "splat",
+    "infiltrate_end": lambda e: "splat",
 }
 
 

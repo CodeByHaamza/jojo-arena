@@ -1,0 +1,68 @@
+# Dio in the "Ripple Overdrive" arc: a costume of looks/dio_p1.toml.
+#
+# Sources, read on 01/12/2026:
+# - JoJo Wiki, Eyes of Heaven ★ Dio Brando, "Costumes": Special Costume C, origin the
+#   "Ripple Overdrive" arc (https://jojowiki.com/Eyes_of_Heaven/Dio_Brando).
+# - The render EOH_Dio_Brando_Special_C.png: a fitted dark top with plates on the
+#   shoulders, bare arms with wide bracers, a scarf, high boots. Tint A olive and gold with a
+#   violet scarf, tint B black and silver with a red one.
+
+base = "dio_p1"
+
+[costume]
+label = "Ripple Overdrive"
+label_en = "Ripple Overdrive"
+source = "Eyes of Heaven, costume spécial C : l'arc Ripple Overdrive"
+
+[palette]
+suit = "#6a6426"
+plate = "#d8b648"
+scarf = "#7a48c8"
+
+[body]
+torso = "suit"
+arms = "skin"
+legs = "suit"
+
+[[parts]]
+type = "hair"
+material = "hair"
+style = "long"
+length = 9
+volume = 8.6
+
+[[parts]]
+type = "scarf"
+material = "scarf"
+
+[[parts]]
+type = "pauldrons"
+material = "plate"
+size = 3.2
+
+[[parts]]
+type = "gloves"
+material = "plate"
+length = 0.3
+
+[[parts]]
+type = "boots"
+material = "boots"
+length = 0.5
+
+[colors.olive]
+label = "Olive"
+label_en = "Olive"
+source = "Eyes of Heaven, spécial C, couleur A : olive et or, écharpe violette"
+
+
+[colors.black]
+label = "Noir"
+label_en = "Black"
+source = "Eyes of Heaven, spécial C, couleur B : noir et argent, écharpe rouge"
+
+[colors.black.palette]
+suit = "#2a2630"
+plate = "#b8bcc8"
+scarf = "#b02a3a"
+

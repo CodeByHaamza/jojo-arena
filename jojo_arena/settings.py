@@ -21,10 +21,16 @@ class Settings:
     music_volume: int = 5  # music, 0 (silent) to 10
     # How inputs are *named* on screen. "auto" believes the system and the pad itself.
     rumble: int = 7  # pad rumble, 0 (off) to 10
+    camera: bool = True  # the fight's camera moves (zooms on blows, follows shots)
+    fight_music: str = "asbr"  # a fight plays: "asbr" or "anime" themes first, or "stage"
     layout: str = "auto"  # auto, azerty, qwerty
     pad_style: str = "auto"  # auto, xbox, playstation
     # The training dummy as it was left: action key, delay, and the switches.
     training: dict = field(default_factory=dict)
+    # The last poses picked for each fighter: id -> [pose alone, pose with the Stand].
+    poses: dict = field(default_factory=dict)
+    # The last outfit picked for each fighter: id -> [costume, colour].
+    outfits: dict = field(default_factory=dict)
 
     def to_json(self) -> dict:
         return {
@@ -33,9 +39,13 @@ class Settings:
             "volume": self.volume,
             "music_volume": self.music_volume,
             "rumble": self.rumble,
+            "camera": self.camera,
+            "fight_music": self.fight_music,
             "layout": self.layout,
             "pad_style": self.pad_style,
             "training": self.training,
+            "poses": self.poses,
+            "outfits": self.outfits,
         }
 
 
@@ -56,12 +66,26 @@ def parse_settings(data: object) -> Settings:
         settings.music_volume = data["music_volume"]
     if isinstance(data, dict) and data.get("rumble") in range(11):
         settings.rumble = data["rumble"]
+    if isinstance(data, dict) and isinstance(data.get("camera"), bool):
+        settings.camera = data["camera"]
+    if isinstance(data, dict) and data.get("fight_music") in ("asbr", "anime", "stage"):
+        settings.fight_music = data["fight_music"]
     if isinstance(data, dict) and data.get("layout") in LAYOUTS:
         settings.layout = data["layout"]
     if isinstance(data, dict) and data.get("pad_style") in PAD_STYLES:
         settings.pad_style = data["pad_style"]
     if isinstance(data, dict) and isinstance(data.get("training"), dict):
         settings.training = data["training"]  # checked where it is used, not here
+    for name in ("poses", "outfits"):  # fighter id -> a pair of ids
+        if isinstance(data, dict) and isinstance(data.get(name), dict):
+            pairs = {
+                key: list(value)
+                for key, value in data[name].items()
+                if isinstance(value, list)
+                and len(value) == 2
+                and all(isinstance(v, str) for v in value)
+            }
+            setattr(settings, name, pairs)
     return settings
 
 

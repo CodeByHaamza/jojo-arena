@@ -6,6 +6,19 @@ chest = 30
 height = 48
 directions = ["down", "up", "right"]
 
+[costume]
+label = "Tenue de Phantom Blood"
+label_en = "Phantom Blood attire"
+source = "Sa tenue principale de Phantom Blood (ASBR, costume normal)"
+
+[recolor]
+hair = [[48, 41, 121], [60, 60, 158], [88, 94, 187], [149, 155, 202]]
+top = [[40, 63, 165], [61, 99, 200], [108, 142, 209], [171, 191, 222]]
+pad = [[100, 65, 30], [138, 85, 48], [176, 105, 66], [194, 145, 124]]
+belt = [[192, 121, 22], [224, 134, 46], [228, 154, 98], [235, 193, 168]]
+trousers = [[105, 109, 137], [140, 144, 158], [173, 175, 181], [215, 215, 215]]
+boots = [[26, 19, 16], [58, 44, 40], [89, 69, 65], [123, 109, 108]]
+
 [anims.idle]
 row = 0
 frames = 4
@@ -20,17 +33,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -75,77 +88,197 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.cross]
 row = 33
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
+
+[anims.hook]
+row = 36
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
+
+[anims.shoot]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 42
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 45
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 48
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 54
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 57
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 60
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 63
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 66
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 69
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 72
 frames = 2
 fps = 10
 loop = true
 
 [anims.breathe]
-row = 60
+row = 75
 frames = 4
 fps = 3
 loop = true
 
 [anims.heavy_overdrive]
-row = 63
+row = 78
 frames = 9
 fps = 12
 loop = false
 phases = [4, 2, 3]
+
+[anims.pose_main_visage]
+row = 81
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_garde_eoh]
+row = 84
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_poing_leve]
+row = 87
+frames = 2
+fps = 4
+loop = true
+
+[poses.main_visage]
+label = "La main devant le visage"
+label_en = "Hand before the face"
+source = "Couverture du tome 4 (« JoJo Poses », JoJo Wiki) ; ASBR, provocation B"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.garde_eoh]
+label = "La garde du Hamon"
+label_en = "Ripple guard"
+source = "Eyes of Heaven, rendu de Jonathan (galerie de JoJo Wiki)"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.poing_leve]
+label = "Le poing levé"
+label_en = "Raised fist"
+source = "Couverture du tome 2"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "ASBR, couleur A : les couleurs de l'anime"
+stand = ""
+
+[colors.tome4]
+label = "Tome 4"
+label_en = "Volume 4"
+source = "ASBR, couleur B : la couverture du tome 4"
+stand = ""
+
+[colors.tome4.palette]
+top = [[28, 75, 33], [47, 112, 48], [70, 148, 67], [121, 177, 114]]
+trousers = [[58, 120, 44], [90, 156, 64], [124, 183, 93], [172, 200, 153]]
+pad = [[103, 136, 32], [147, 176, 48], [182, 202, 78], [206, 213, 144]]
+boots = [[69, 101, 19], [111, 144, 32], [153, 186, 46], [188, 206, 102]]
+belt = [[93, 111, 35], [134, 148, 54], [174, 184, 74], [196, 198, 137]]
+
+[colors.tome3]
+label = "Tome 3"
+label_en = "Volume 3"
+source = "ASBR, couleur C : la couverture du tome 3"
+stand = ""
+
+[colors.tome3.palette]
+top = [[135, 29, 45], [176, 44, 76], [205, 71, 112], [214, 139, 166]]
+trousers = [[178, 50, 67], [200, 84, 110], [211, 129, 152], [227, 190, 203]]
+pad = [[124, 123, 42], [160, 150, 62], [187, 171, 91], [202, 191, 152]]
+boots = [[82, 83, 29], [120, 114, 48], [157, 144, 67], [183, 169, 118]]
+belt = [[139, 117, 41], [176, 140, 60], [196, 159, 96], [211, 188, 158]]
+hair = [[56, 24, 40], [92, 44, 72], [127, 65, 105], [162, 106, 146]]
+
+[colors.j534]
+label = "Carte J-534"
+label_en = "Card J-534"
+source = "ASBR, couleur D : la carte Adventure Battle J-534"
+stand = ""
+
+[colors.j534.palette]
+top = [[75, 53, 155], [92, 78, 186], [127, 121, 199], [181, 180, 216]]
+trousers = [[60, 47, 131], [74, 68, 166], [102, 102, 188], [162, 164, 205]]
+pad = [[159, 101, 31], [200, 116, 46], [213, 138, 89], [223, 178, 156]]
+boots = [[96, 56, 20], [138, 74, 34], [180, 91, 49], [202, 129, 103]]
+belt = [[125, 88, 41], [162, 108, 60], [189, 130, 89], [204, 169, 151]]

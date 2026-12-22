@@ -135,3 +135,116 @@ hand_l = [-2, 0]
 [[anims.special_eyes.down]]
 hand_r = [1, -1]
 hand_l = [-1, -1]
+
+# JoJo poses ---------------------------------------------------------------------------
+# Picked on the select screen; the Pose key plays the one picked. Each was drawn from the
+# image named in `source`, looked at on JoJo Wiki (pages "JoJo Poses", the Jump Comics
+# covers, the Eyes of Heaven renders, the All-Star Battle R pages) on 15/11/2026. One key
+# per view: it breathes on its own.
+
+# WRYYYYYY! Thrown back, the arms flung wide.
+[poses.wryyy]
+label = "« WRYYYYYY ! »"
+label_en = "\"WRYYYYYY!\""
+source = "« DIO's battle cry » (« JoJo Poses », JoJo Wiki)"
+
+[[poses.wryyy.down]]
+lean = -2
+head = [0, -1]
+hand_l = [-9, -12]
+elbow_l = [-3, -2]
+hand_r = [9, -12]
+elbow_r = [3, -2]
+foot_l = [-2, 0]
+foot_r = [2, 0]
+
+[[poses.wryyy.right]]
+lean = -3
+head = [-1, -1]
+hand_r = [6, -13]
+hand_l = [-6, -12]
+
+# Eyes of Heaven: a hand raised to the chest, haughty, the chin up.
+[poses.hautain]
+label = "Hautain"
+label_en = "Haughty"
+source = "Eyes of Heaven, rendu de Dio Brando (galerie de JoJo Wiki)"
+
+[[poses.hautain.down]]
+head = [0, -1]
+hand_r = [-2, -15]
+elbow_r = [4, 0]
+hand_l = [-2, 0]
+foot_l = [-1, 0]
+foot_r = [2, 0]
+
+[[poses.hautain.right]]
+head = [0, -1]
+hand_r = [5, -15]
+elbow_r = [1, 2]
+hand_l = [-2, 0]
+
+# The cover of volume 3: the clawed hand raised, the other on the hip.
+[poses.griffe]
+label = "La main griffue"
+label_en = "Clawed hand"
+source = "Couverture du tome 3"
+
+[[poses.griffe.down]]
+lean = 1
+hand_r = [-1, -20]
+elbow_r = [5, -2]
+hand_l = [2, -5]
+elbow_l = [-4, 0]
+
+[[poses.griffe.right]]
+lean = 1
+hand_r = [6, -20]
+elbow_r = [3, -1]
+hand_l = [1, -5]
+elbow_l = [-3, 0]
+
+# The outfit and its colours ---------------------------------------------------------------
+# JoJo Wiki, All-Star Battle R ★ Dio Brando, "Costumes & Tints" (read 17/11/2026):
+# https://jojowiki.com/All-Star_Battle_R/Dio_Brando . Each colour below is one of the
+# game's tints, with the origin the page gives it; the tones were read off the game's render of each tint and brought to this sprite's brightness.
+
+[costume]
+label = "Tenue de Phantom Blood"
+label_en = "Phantom Blood attire"
+source = "Sa tenue principale (ASBR, costume normal)"
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "ASBR, couleur A : les couleurs de l'anime"
+
+[colors.tranche2]
+label = "Tranche du tome 2"
+label_en = "Volume 2 spine"
+source = "ASBR, couleur B : la tranche du tome 2"
+
+[colors.tranche2.palette]
+jacket = "#9a6a2a"
+trousers = "#8a5a24"
+scarf = "#c89a3a"
+
+[colors.asb]
+label = "All-Star Battle"
+label_en = "All-Star Battle"
+source = "ASBR, couleur C : les couleurs d'All-Star Battle"
+
+[colors.asb.palette]
+jacket = "#3a3640"
+trousers = "#302c36"
+scarf = "#6a5aa8"
+
+[colors.bleu]
+label = "Bleu"
+label_en = "Blue"
+source = "ASBR, couleur D (JoJo Wiki n'en note pas l'origine)"
+
+[colors.bleu.palette]
+jacket = "#2c4cb0"
+trousers = "#28409a"
+scarf = "#2a9a9a"

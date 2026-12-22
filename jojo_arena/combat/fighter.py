@@ -10,9 +10,10 @@ from jojo_arena.combat.arena import Arena
 from jojo_arena.combat.events import Event
 from jojo_arena.combat.kit import ATTACK_SLOTS, BuffDef, Kit, MoveDef
 from jojo_arena.combat.rules import HZ, Rules
+from jojo_arena.combat.status import Statuses
 from jojo_arena.combat.styles import make_style
 from jojo_arena.engine.actions import InputFrame
-from jojo_arena.engine.geometry import Vec2
+from jojo_arena.engine.geometry import Vec2, push_circle_out_of_rect
 
 # A press is remembered this long, so an attack pressed slightly early still comes out.
 BUFFER_F = 8
@@ -36,6 +37,7 @@ class State(StrEnum):
 
 
 ACTIONABLE = frozenset({State.IDLE, State.WALK})
+GLIDE_REST = 0.0004  # (px/frame)²: slower than this, a sliding body has stopped
 GUARDING = frozenset({State.GUARD, State.BLOCKSTUN})
 # "guard" is buffered only for Flash Cancel; holding it is read directly.
 BUFFERED_ACTIONS = (*ATTACK_SLOTS, "dash", "heart_heat", "stand", "guard", "power_up")
@@ -65,6 +67,8 @@ class Attack:
     cutscene_done: bool = False
     hamon: bool = False  # carries Hamon (burns vampires and Pillar Men)
     boost: float = 1.0  # damage multiplier: a Hamon-boosted move hits harder
+    revealed: bool = False  # its `reveal_f` has been given to the opponent
+    dusted: bool = False  # its `dust` has been scattered
 
     @property
     def phase(self) -> int:
@@ -138,15 +142,19 @@ class Fighter:
         self.dash_dir = Vec2()
         self.evaded = False  # this dash already earned a Stylish Evade
         self.hh = 0.0  # Heart Heat gauge
-        self.hamon = rules.hamon_start if kit.style == "hamon" else 0.0
+        self.hamon = rules.hamon_start if kit.breathes else 0.0
         self.blood = rules.blood_start if kit.style == "vampire" else 0.0
         self.regen_wait = 0  # vampires: steps before their wounds start to close
         self._regen_left = 0.0
         self._sun_left = 0.0
         self.iced_f = 0  # frozen solid by Vaporization Freezing (for the view)
+        self.statuses = Statuses(rules.statuses)  # burning, frozen stiff, under a current
         self._pose_heal_left = 0.0
         self.in_sun = False
         self.awakened = False  # the Power Up key was used: there is no going back
+        self.fed_on: set[str] = set()  # tags of the bodies it drank from this round
+        self.stopped_seen_f = 0  # steps spent caught in an opponent's stopped time
+        self._awake_regen = 0.0  # fraction of a point of life healed by an awakening
         self.sun_f = 0  # frames of sunlight on the skin, with no shade to break it
         self.style = make_style(kit.style, kit.style_params)
         self.switch_target = self.stance
@@ -158,6 +166,10 @@ class Fighter:
         self.frozen = False  # caught in someone else's stopped time
         self.pending_hits: list[PendingHit] = []
         self.cursor: Vec2 | None = None  # where the player aims (mouse), if anywhere
+        self.stick: Vec2 | None = None  # the direction the right stick aims, if any
+        self.foe_tags: frozenset[str] = frozenset()  # the opponent's kit tags (set by the match)
+        self.learned: list[str] = []  # the blows it has taken and remembers (kit `learn`)
+        self.revealed_f = 0  # found by an opponent's `reveal`: it cannot hide this long
         # Remote control: the Stand away from its user, steered by the player.
         self.remote_pos: Vec2 | None = None
         self.remote_dir = Vec2()
@@ -166,6 +178,14 @@ class Fighter:
         # Possessed: someone else steers this fighter's walk for a while.
         self.possessed_f = 0
         self.possessor: int | None = None
+        # Walking on a floor that does not grip: the speed the body is still carrying.
+        self.glide = Vec2()
+        self.host = False  # possessed by a whole body inside it, not by a Stand
+        # Infiltrated: this fighter's body is inside the other one's (index), for a while.
+        self.inside: int | None = None
+        self.inside_f = 0
+        self.inside_move: MoveDef | None = None
+        self.expelled_by_hamon = False
         # Combo scaling: moves landed in a row on this fighter, and the last one's id.
         self.combo_moves = 0
         self.combo_key: tuple | None = None
@@ -185,11 +205,25 @@ class Fighter:
 
     @property
     def invincible(self) -> bool:
+        if self.inside is not None:
+            return True  # nothing to hit: the body is inside the opponent's
         if self.state == State.DASH:
             return self.state_f < self.rules.dash_invincible_f
         if self.state == State.ATTACK and self.attack is not None:
-            return self.attack.frame < self.attack.move.invincible_f
+            return self.attack.frame < self.attack.move.invincible_f or self.vanished
         return False
+
+    @property
+    def vanished(self) -> bool:
+        """Gone from sight and from reach (a move with `vanish`, before its recovery)."""
+        attack = self.attack
+        return (
+            self.state == State.ATTACK
+            and attack is not None
+            and attack.move.vanish
+            and attack.phase < 2
+            and self.revealed_f <= 0  # found: seen, and open to blows again
+        )
 
     @property
     def in_resolve(self) -> bool:
@@ -234,6 +268,8 @@ class Fighter:
 
     def hurtboxes(self) -> list[tuple[Vec2, float]]:
         """Circles where this fighter can be hit: the body, and the Stand while it is out."""
+        if self.inside is not None:
+            return []
         boxes = [(self.pos, self.rules.hurt_radius)]
         stand = self.stand_pos()
         if stand is not None:
@@ -242,7 +278,40 @@ class Fighter:
 
     @property
     def damage_dealt_mult(self) -> float:
-        return self.buff.damage_dealt_mult if self.buff else 1.0
+        mult = self.buff.damage_dealt_mult if self.buff else 1.0
+        if self.passive_on:
+            mult *= self.kit.passive.damage_dealt_mult
+        if self.learned:
+            mult *= 1 + self.kit.learn_damage * len(self.learned)
+        return mult
+
+    def knows(self, blow: str) -> bool:
+        """It has taken this blow before, and is free to meet it now."""
+        return bool(blow) and blow in self.learned and self.can_act()
+
+    def learn(self, blow: str) -> bool:
+        """Remember a blow just taken. True when it is a new one."""
+        if not self.kit.learns or not blow or blow in self.learned:
+            return False
+        if len(self.learned) >= self.kit.learn_max:
+            return False
+        self.learned.append(blow)
+        return True
+
+    @property
+    def passive_on(self) -> bool:
+        """The kit's passive holds against this opponent."""
+        passive = self.kit.passive
+        return passive is not None and passive.vs_tag in self.foe_tags
+
+    def steer_point(self, origin: Vec2) -> Vec2 | None:
+        """Where a shot steered by hand turns toward: the mouse, else a point along the
+        right stick from `origin`. None without free aim: it keeps flying straight."""
+        if self.cursor is not None:
+            return self.cursor
+        if self.stick is not None and self.stick.length_sq():
+            return origin + self.stick.normalized() * 100
+        return None
 
     @property
     def damage_taken_mult(self) -> float:
@@ -253,6 +322,10 @@ class Fighter:
         return mult
 
     def gain_hh(self, amount: float) -> None:
+        if self.statuses.no_meter:
+            return  # a body under a current gains nothing: it is busy twitching
+        if self.passive_on:
+            amount *= self.kit.passive.hh_gain_mult
         self.hh = min(self.rules.hh_max, self.hh + amount)
 
     def in_stylish_window(self) -> bool:
@@ -275,9 +348,10 @@ class Fighter:
         base = self.kit.walk_speed or self.rules.walk_speed
         speed = base * self.kit.stances[self.stance].walk_speed_mult
         speed = speed * (self.buff.speed_mult if self.buff else 1.0)
+        speed = speed * (1 + self.kit.learn_speed * len(self.learned))
         if self.carrying is not None:
             speed *= self.rules.carry_speed_mult  # a prop over the head
-        return speed
+        return speed * self.statuses.walk_mult
 
     def aim_at(self, target: Vec2) -> Vec2:
         direction = (target - self.strike_origin()).normalized()
@@ -364,15 +438,29 @@ class Fighter:
         """Turn this step's input into actions. Only called while the fight is running."""
         self.walk_dir = Vec2()
         self.remote_dir = Vec2()
+        if self.inside is not None:
+            return []  # its input steers the host (see Match._possession_inputs)
         self.guard_held = frame.is_held("guard") and not self.remote
         self.cursor = Vec2(*frame.cursor) if frame.cursor is not None else None
+        self.stick = Vec2(*frame.stick) if frame.stick is not None else None
         remote_stance = self.style.params.get("remote")
         if remote_stance and frame.is_held("stand"):
             self.stand_hold_f += 1
             free = self.state in (State.IDLE, State.WALK, State.SWITCH)
             if self.stand_hold_f == self.rules.remote_hold_f and not self.remote and free:
                 return self.enter_remote(remote_stance)
+        elif self.style.params.get("breath") and frame.is_held("stand"):
+            # A Stand user who also breathes the Ripple: the key let go at once calls the
+            # Stand, the key held breathes. Until it is one or the other, nothing happens.
+            self.stand_hold_f += 1
+            self.buffer.pop("stand", None)
+            free = self.state in (State.IDLE, State.WALK)
+            if self.stand_hold_f >= self.rules.hamon_hold_f and free:
+                self.begin_breath()
+                return [Event("breath", self.pos, self.index)]
         else:
+            if self.style.params.get("breath") and 0 < self.stand_hold_f < self.rules.hamon_hold_f:
+                self.buffer["stand"] = BUFFER_F  # let go early: it was a tap
             self.stand_hold_f = 0
         if self.possessed_f > 0:
             # Steered by someone else: it walks where they push it, and nothing else.
@@ -384,6 +472,11 @@ class Fighter:
                 self.set_state(State.WALK if move_dir.length_sq() else State.IDLE)
             return []
         if self.state == State.ATTACK and self.attack is not None:
+            steered = self.attack.move.steer and self.attack.phase < 2
+            if steered and frame.move != (0.0, 0.0):
+                # Steered by hand: it goes where it is pushed, turning as it goes.
+                self.attack.aim = Vec2(*frame.move).normalized()
+                self.facing = self.attack.aim
             if self._try_flash_cancel():
                 return [Event("flash_cancel", self.pos, self.index)]
             if self.attack.connected:
@@ -416,7 +509,7 @@ class Fighter:
             return []  # nothing to do but stand there and hope
         if self.state == State.BREATHE:
             if frame.is_held("stand"):
-                gain = self.rules.hamon_breath_per_f
+                gain = 0.0 if self.statuses.no_breath else self.rules.hamon_breath_per_f
                 if self.in_sun:
                     gain *= self.rules.sun_hamon_mult
                 self.hamon = min(self.rules.hamon_max, self.hamon + gain)
@@ -487,7 +580,7 @@ class Fighter:
         awakening = self.kit.awakening
         if awakening is None or self.awakened or "power_up" not in self.buffer:
             return None
-        if self.hh < awakening.hh_cost:
+        if self.hh < awakening.hh_cost or not self._fed_enough(awakening):
             return None
         del self.buffer["power_up"]
         self.hh -= awakening.hh_cost
@@ -502,13 +595,57 @@ class Fighter:
             return 0.0
         return min(1.0, self.state_f / awakening.charge_f)
 
+    @property
+    def stance_locked(self) -> bool:
+        """Awakened into a stance of its own: the style key cannot take it out again. An
+        awakening that names no stance (more stopped time, wounds that close) leaves the
+        Stand to come and go as before."""
+        awakening = self.kit.awakening
+        return self.awakened and awakening is not None and bool(awakening.stance)
+
+    def _fed_enough(self, awakening) -> bool:
+        """What the awakening waits for besides the bars: a Joestar's blood drunk, stopped
+        time lived through."""
+        if awakening.needs_fed_on and awakening.needs_fed_on not in self.fed_on:
+            return False
+        return self.awakening_progress >= 1.0
+
+    @property
+    def awakening_progress(self) -> float:
+        """How far the awakening's own gauge has filled, 0 to 1 (1 when it has none)."""
+        awakening = self.kit.awakening
+        if awakening is None or awakening.needs_stopped_time_f <= 0:
+            return 1.0
+        return min(1.0, self.stopped_seen_f / awakening.needs_stopped_time_f)
+
+    def drank_from(self, other: Fighter) -> None:
+        """Its blood is in this body now (DIO and a Joestar's)."""
+        self.fed_on |= other.kit.tags
+
     def complete_awakening(self) -> None:
-        """He got through it: the stance is his now, and there is no way back."""
+        """He got through it: the stance is his now (if it has one), and there is no way
+        back."""
         awakening = self.kit.awakening
         self.awakened = True
-        self.stance = awakening.stance
-        self.switch_target = awakening.stance
+        if awakening.stance:
+            self.stance = awakening.stance
+            self.switch_target = awakening.stance
         self.set_state(State.IDLE)
+
+    def awakened_regen(self) -> None:
+        """An awakening that heals: the wounds close on their own, a little each step."""
+        awakening = self.kit.awakening
+        if not self.awakened or awakening is None or not awakening.regen_per_f:
+            return
+        if not self.alive or self.statuses.blocks_regen or self.regen_wait > 0:
+            return
+        self._awake_regen += awakening.regen_per_f
+        whole = min(int(self._awake_regen), self.max_hp - self.hp)
+        if whole > 0:
+            self.hp += whole
+            self._awake_regen -= whole
+        elif self.hp >= self.max_hp:
+            self._awake_regen = 0.0
 
     def break_awakening(self) -> None:
         """Struck hard enough while open: the mask comes off, and half the gauge with it."""
@@ -519,6 +656,8 @@ class Fighter:
     @property
     def sun_proof(self) -> bool:
         """Awakened into something the daylight no longer touches."""
+        if self.inside is not None:
+            return True  # hidden inside someone else's body, out of the light
         awakening = self.kit.awakening
         return self.awakened and awakening is not None and awakening.sun_immune
 
@@ -526,7 +665,12 @@ class Fighter:
     def can_awaken(self) -> bool:
         """For the HUD: the Power Up key would do something right now."""
         awakening = self.kit.awakening
-        return awakening is not None and not self.awakened and self.hh >= awakening.hh_cost
+        return (
+            awakening is not None
+            and not self.awakened
+            and self.hh >= awakening.hh_cost
+            and self._fed_enough(awakening)
+        )
 
     def _try_super(self, frame: InputFrame, target: Vec2) -> list[Event] | None:
         """The Heart Heat key alone: Heart Heat Attack (1 bar). With a direction held:
@@ -594,6 +738,10 @@ class Fighter:
     ) -> None:
         # A guard press made before the attack must not Flash Cancel it right away.
         self.buffer.pop("guard", None)
+        if move.boosted and self.buff is not None and self.buff.charge:
+            # Charged: the stronger version comes out, and that spends the charge.
+            move = self.kit.move(self.stance, move.boosted) or move
+            self.buff, self.buff_f = None, 0
         aim = self.aim_at(target)
         dest = None
         if move.leap > 0:
@@ -614,6 +762,8 @@ class Fighter:
                 spot = self.pos + offset.normalized() * move.reach
         self.attack = Attack(move, aim, self._serial, target=spot, slot=slot, start=self.pos.copy())
         self.attack.dest = dest
+        if move.trap is not None and move.trap.at_cursor:
+            self.attack.dest = self.aimed_point(frame, move.trap.distance)
         self.attack.hamon = move.hamon
         self.blood = max(0.0, self.blood - move.blood_cost)
         if move.hp_cost:
@@ -631,7 +781,7 @@ class Fighter:
 
     def feed(self, life_drained: int) -> None:
         """A vampire drinks: the life drained fills its blood gauge."""
-        if self.kit.style == "vampire":
+        if self.kit.style == "vampire" and not self.statuses.no_breath:
             self.blood = min(
                 self.rules.blood_max, self.blood + life_drained * self.rules.blood_per_drain
             )
@@ -678,6 +828,8 @@ class Fighter:
         if self.regen_wait > 0:
             self.regen_wait -= 1
             return
+        if self.statuses.blocks_regen:
+            return  # a wound that is still burning does not close
         if self.hp >= self.max_hp or self.state in (State.HITSTUN, State.GUARD_BROKEN):
             return
         self._regen_left = min(1.0, self._regen_left + rules.vampire_regen_per_f)
@@ -706,22 +858,30 @@ class Fighter:
         self.remote_pos = None
         self.stance = self.style.params.get("on", self.stance)
 
+    def aimed_point(self, frame: InputFrame | None, distance: float) -> Vec2:
+        """The point the player aims at, at most `distance` away: the mouse, else the
+        right stick, else the held direction, else straight ahead."""
+        if frame is not None and frame.cursor is not None:
+            point = Vec2(*frame.cursor)
+        elif frame is not None and frame.stick is not None:
+            point = self.pos + Vec2(*frame.stick).normalized() * distance
+        elif frame is not None and frame.move != (0.0, 0.0):
+            point = self.pos + Vec2(*frame.move).normalized() * distance
+        else:
+            point = self.pos + self.facing * distance
+        delta = point - self.pos
+        if delta.length() > distance:
+            delta = delta.normalized() * distance
+        return self.pos + delta
+
     def _leap_destination(self, move: MoveDef, target: Vec2, frame: InputFrame | None) -> Vec2:
         """Where a leap lands: next to the opponent, or on the aimed point (mouse, right
         stick, else the held direction, else straight ahead), at most `leap` away."""
         if move.leap_to == "cursor":
-            if frame is not None and frame.cursor is not None:
-                point = Vec2(*frame.cursor)
-            elif frame is not None and frame.stick is not None:
-                point = self.pos + Vec2(*frame.stick).normalized() * move.leap
-            elif frame is not None and frame.move != (0.0, 0.0):
-                point = self.pos + Vec2(*frame.move).normalized() * move.leap
-            else:
-                point = self.pos + self.facing * move.leap
-        else:
-            offset = target - self.pos
-            gap = self.rules.body_radius * 2
-            point = target - offset.normalized() * gap if offset.length() > gap else self.pos
+            return self.aimed_point(frame, move.leap)
+        offset = target - self.pos
+        gap = self.rules.body_radius * 2
+        point = target - offset.normalized() * gap if offset.length() > gap else self.pos
         delta = point - self.pos
         if delta.length() > move.leap:
             delta = delta.normalized() * move.leap
@@ -732,6 +892,7 @@ class Fighter:
         return (
             self.state == State.ATTACK
             and attack is not None
+            and attack.move.leap > 0  # a trap laid on the aimed point has a dest too
             and attack.dest is not None
             and attack.phase == 0
         )
@@ -790,10 +951,15 @@ class Fighter:
                     # Slide along the surface: drop the part of the speed going into it.
                     self.velocity = self.velocity - normal * self.velocity.dot(normal)
             self.pos = pos
-            new_speed = max(0.0, self.velocity.length() - self.rules.knockback_friction)
+            _, slide = arena.hazards.grip_at(pos, self.kit.styles)
+            friction = self.rules.knockback_friction * slide
+            new_speed = max(0.0, self.velocity.length() - friction)
             self.velocity = self.velocity.normalized() * new_speed
+            self.glide = Vec2()
         elif self.state == State.DASH and self.state_f < self.rules.dash_duration_f:
             step = self.dash_dir * self.rules.dash_speed
+            if arena.hazards.surfaces:
+                self.glide = step  # off a dash on ice, the body keeps going
             self.pos, _, _ = arena.constrain(self.pos + step, radius)
         elif self._leaping():
             attack = self.attack
@@ -801,11 +967,28 @@ class Fighter:
             self.pos, _, _ = arena.constrain(
                 attack.start + (attack.dest - attack.start) * t, radius
             )
+            self.glide = Vec2()
         elif self._lunging():
             step = self.attack.aim * self.attack.move.lunge
+            if self.attack.move.erase:
+                events += self._erase(arena, self.pos + step, radius)
             self.pos, _, _ = arena.constrain(self.pos + step, radius)
-        elif self.walk_dir.length_sq():
-            self.pos, _, _ = arena.constrain(self.pos + self.walk_dir * self.walk_speed(), radius)
+            self.glide = Vec2()
+        elif self.walk_dir.length_sq() or self.glide.length_sq() > GLIDE_REST:
+            # On a normal floor the body goes where it is walked; on oil or ice it only
+            # leans that way, and keeps sliding the way it was going.
+            # A body that flies (its kit tagged "flies") is above the floor altogether.
+            grounded = "flies" not in self.kit.tags
+            grip = arena.hazards.grip_at(self.pos, self.kit.styles)[0] if grounded else 1.0
+            wanted = self.walk_dir * self.walk_speed() if self.walk_dir.length_sq() else Vec2()
+            if grounded and arena.hazards.surfaces:
+                wanted = wanted * arena.hazards.pace_at(self.pos, self.kit.styles)
+            self.glide = wanted if grip >= 1 else self.glide + (wanted - self.glide) * grip
+            if self.glide.length_sq() <= GLIDE_REST:
+                self.glide = Vec2()
+            self.pos, normal, _ = arena.constrain(self.pos + self.glide, radius)
+            if normal is not None and self.glide.dot(normal) < 0:
+                self.glide = self.glide - normal * self.glide.dot(normal)  # along the wall
         if self.remote_pos is not None and self.remote_dir.length_sq():
             # The Stand flies where it is steered, within its range of its user.
             speed = self.style.params.get("remote_speed", 150) / HZ
@@ -815,6 +998,18 @@ class Fighter:
             if leash.length() > reach:
                 spot = self.pos + leash.normalized() * reach
             self.remote_pos, _, _ = arena.constrain(spot, self.rules.stand_hurt_radius)
+        return events
+
+    def _erase(self, arena: Arena, pos: Vec2, radius: float) -> list[Event]:
+        """Whatever solid thing the body is about to touch is destroyed (nothing to stop
+        it: what it passes through is simply gone)."""
+        events = []
+        for obstacle in arena.obstacles:
+            if obstacle.solid and push_circle_out_of_rect(pos, radius, obstacle.rect):
+                obstacle.shatter()
+                # Gone, not broken: it takes longer to be back.
+                obstacle.respawn_left = round(obstacle.respawn_f * self.rules.erased_respawn_mult)
+                events.append(Event("prop_break", obstacle.rect.center, self.index))
         return events
 
     def _lunging(self) -> bool:
@@ -846,6 +1041,7 @@ class Fighter:
         """End-of-step timers."""
         self.state_f += 1
         rules = self.rules
+        self.revealed_f = max(0, self.revealed_f - 1)
         if self.state not in (State.HITSTUN, State.GUARD_BROKEN) and not self.pending_hits:
             self.combo_moves, self.combo_key = 0, None  # out of the combo: it starts over
         if self.state == State.ATTACK and self.attack is not None:
@@ -886,13 +1082,17 @@ class Fighter:
                 self.wall_bounce_armed = False
                 blocking = self.state == State.BLOCKSTUN and self.guard_held
                 self.set_state(State.GUARD if blocking else State.IDLE)
-        if self.state not in GUARDING:
+        drain = self.statuses.guard_drain_per_f
+        if self.state not in GUARDING and not drain:
             if self.guard_regen_wait > 0:
                 self.guard_regen_wait -= 1
             else:
                 self.guard_gauge = min(
                     rules.guard_gauge_max, self.guard_gauge + rules.guard_regen_per_f
                 )
+        if drain:
+            # A gauge coming apart does not also mend itself: the current wins.
+            self.guard_gauge = max(0.0, self.guard_gauge - drain)
         for move in [m for m, left in self.cooldowns.items() if left > 0]:
             self.cooldowns[move] -= 1
         if self.possessed_f > 0:
@@ -913,6 +1113,7 @@ class Fighter:
                 self.buff = None
         if self.iced_f > 0:
             self.iced_f -= 1
+        self.statuses.tick()
         if self.kit.style == "vampire" and self.alive:
             self._vampire_step()
 
@@ -933,7 +1134,10 @@ class Fighter:
             self.pending_hits.append(PendingHit(hitstun_f, knockback, wall_bounce))
             return False
         if self.armored():
-            self.attack.armor_used += 1
+            attack = self.attack
+            attack.armor_used += 1
+            if attack.move.armor_release and attack.phase == 0:
+                attack.frame = attack.move.startup_f  # struck while winding up: it goes now
             self.hurt(damage)
             return True
         awakening = self.kit.awakening

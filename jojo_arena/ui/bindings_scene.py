@@ -31,13 +31,14 @@ ACTIONS = (
     "guard",
     "heart_heat",
     "pose",
+    "power_up",
     "pause",
 )
 EXTRA_ROWS = ("reset", "back")
 SCANCODE_NAMES = {code: name for name, code in reversed(list(KEY_SCANCODES.items()))}
-TABLE = pygame.Rect(60, 40, 360, 186)
+TABLE = pygame.Rect(60, 40, 360, 180)
 COLUMNS = (TABLE.x + 10, TABLE.x + 200, TABLE.x + 296)
-ROW_H = 12
+ROW_H = 11
 
 
 def rebind(player: PlayerControls, action: str, name: str) -> PlayerControls:

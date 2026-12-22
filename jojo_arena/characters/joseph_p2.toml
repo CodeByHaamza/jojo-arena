@@ -1,12 +1,24 @@
 # Joseph Joestar, young (Part 2). GDD: "Hamon · Trickster": unpredictable, traps
-# everywhere. Hamon clackers that come back, delayed grenades, Hamon threads stretched
-# over the ground that trip. Frames (_f) are at 60 per second; speeds and knockback in
+# everywhere. Hamon clackers that come back, a sledgehammer out of nowhere, Hamon threads
+# stretched over the ground that trip. Frames (_f) are at 60 per second; speeds and knockback in
 # px per second.
+#
+# Sources, read on 02/12/2026 (review of Parts 1-2):
+# - JoJo Wiki, "Joseph Joestar" (https://jojowiki.com/Joseph_Joestar): Ripple attacks and the American
+#   Clackers, Clacker Volley, Clacker Boomerang, Ripple Hypnosis, Rebuff Overdrive, Zoom
+#   Punch; his wit and tricks; "your next line is...".
+# - JoJo Wiki, All-Star Battle R (https://jojowiki.com/All-Star_Battle_R/Joseph_Joestar): 1000 HP; skills
+#   Clacker Volley, "Now who's laughing?!", "I'll smash you good!", "How 'bout a cold one?",
+#   Clacker Boomerang, "Time to bring down the hammer!", "Your next line is:" and two
+#   counters; HHA "This means war!" (the tommy gun); GHA "Lemme show you my 'tricks' of the
+#   trade!" (a string trap, then the Clackers).
+# - Ours, and why: ASBR's names and shapes, move for move.
 #
 # Style key held: Hamon breathing (the gauge fills, he stands still).
 # Pose: "Your next line is...!" He calls the opponent's next move: the same button as
 # their last attack. Right, the blow is caught and answered for free; wrong, he is hit.
-# Great Heat Attack: the hidden plan, every thread and grenade he laid blows up at once.
+# Great Heat Attack: his tricks of the trade, cables thrown ahead; if they catch, the
+# Ripple Overdrive Beat.
 # Feel: a brawler who never fights fair, and who knows when to run.
 
 name = "Joseph Joestar"
@@ -15,6 +27,8 @@ walk_speed = 108
 style = { type = "hamon" }
 pose_counter = "foreseen"
 pose_counter_ready_s = 0.33
+
+tags = ["joestar"]  # the blood DIO drinks to awaken (see dio_p3.toml)
 
 [stances.base]
 label = "HAMON"
@@ -82,6 +96,7 @@ label = "CLACKER VOLLEY"
 info = "Il glisse en faisant tourner les clackers : huit coups. Encore : le final"
 info_en = "He slides in spinning the clackers: eight hits. Press again: the finisher"
 hamon_cost = 20
+fx = "clackers"
 startup_f = 11
 active_f = 26
 recovery_f = 20
@@ -157,7 +172,7 @@ hitstun_f = 22
 knockback = 110
 hitstop_f = 5
 
-# With a direction: a grenade rolled along the ground, pin pulled.
+# With a direction: Bring Down the Hammer, a sledgehammer out of nowhere.
 [stances.base.moves.special_alt]
 shout = "LE MARTEAU !"
 shout_en = "THE HAMMER!"
@@ -226,11 +241,9 @@ waves = 10
 wave_every_f = 4
 count = 1
 
-# Great Heat Attack (2 bars): the hidden plan. Every thread and grenade he laid blows up
-# at once, and one more grenade was waiting right under the opponent's feet all along.
-# Great Heat Attack (2 barres) : il tire une ficelle tendue d'avance. Si elle prend,
-# c'est l'enchaînement de clackers, le Ripple Overdrive Beat, et quatre clackers pour
-# finir. Si elle rate : "OH NOOON !"
+# Great Heat Attack (2 bars): he pulls a string laid in advance. If the cables catch,
+# it is the clacker chain, the Ripple Overdrive Beat, and four clackers to finish. If
+# they miss: "OH NOOO!"
 [moves.gha]
 shout = "MES P'TITS TRUCS DU MÉTIER !"
 shout_en = "MY TRICKS OF THE TRADE!"

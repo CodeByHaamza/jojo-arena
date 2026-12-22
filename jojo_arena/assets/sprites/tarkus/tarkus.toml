@@ -6,6 +6,18 @@ chest = 29
 height = 48
 directions = ["down", "up", "right"]
 
+[costume]
+label = "Sa tenue"
+label_en = "His outfit"
+source = "JoJo Wiki, Tarkus, Appearance"
+
+[recolor]
+skin = [[93, 81, 61], [122, 106, 88], [149, 132, 117], [175, 171, 168]]
+armor = [[46, 45, 57], [74, 74, 84], [103, 104, 111], [145, 145, 145]]
+armor_light = [[106, 104, 126], [138, 138, 148], [170, 170, 172], [209, 209, 209]]
+hair = [[83, 42, 25], [122, 58, 42], [160, 74, 60], [188, 115, 109]]
+cloth = [[76, 64, 46], [106, 90, 72], [136, 116, 98], [162, 154, 148]]
+
 [anims.idle]
 row = 0
 frames = 4
@@ -20,17 +32,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -75,64 +87,169 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.cross]
 row = 33
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
+
+[anims.hook]
+row = 36
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
+
+[anims.shoot]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 42
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 45
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 48
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 54
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 57
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 60
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 63
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 66
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 69
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 72
 frames = 2
 fps = 10
 loop = true
+
+[anims.pose_chaines_tendues]
+row = 75
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_colosse]
+row = 78
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_ecrase]
+row = 81
+frames = 2
+fps = 4
+loop = true
+
+[poses.chaines_tendues]
+label = "Les chaînes tendues"
+label_en = "Chains pulled taut"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : le duel au nœud de chaînes contre Jonathan"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.colosse]
+label = "Le colosse"
+label_en = "The colossus"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : le géant en armure qui gonfle ses muscles"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.ecrase]
+label = "Prêt à écraser"
+label_en = "Ready to crush"
+source = "Inventée dans l'esprit du perso, à la demande du propriétaire (15/11/2026) : ses poings qui écrasent tout ce qu'ils frappent"
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "JoJo Wiki, Tarkus, Color Schemes : l'anime"
+stand = ""
+
+[colors.manga]
+label = "Manga en couleur"
+label_en = "Coloured manga"
+source = "JoJo Wiki, Tarkus, Color Schemes : le manga en couleur"
+stand = ""
+
+[colors.manga.palette]
+hair = [[68, 50, 24], [106, 74, 42], [143, 97, 61], [176, 132, 104]]
+armor = [[76, 64, 46], [106, 90, 72], [136, 116, 98], [162, 154, 148]]
+armor_light = [[140, 132, 106], [160, 154, 142], [183, 180, 175], [217, 217, 217]]
+cloth = [[15, 12, 17], [42, 38, 48], [69, 65, 77], [109, 109, 109]]
+
+[colors.film]
+label = "Film"
+label_en = "Movie"
+source = "JoJo Wiki, Tarkus, Color Schemes : le film"
+stand = ""
+
+[colors.film.palette]
+skin = [[63, 62, 74], [92, 92, 100], [123, 123, 125], [162, 162, 162]]
+hair = [[7, 7, 9], [30, 28, 34], [57, 55, 63], [97, 97, 97]]
+armor = [[40, 32, 22], [74, 58, 44], [107, 83, 68], [142, 120, 108]]
+armor_light = [[167, 141, 41], [200, 160, 64], [210, 175, 110], [223, 203, 174]]
+cloth = [[188, 166, 94], [200, 180, 138], [216, 202, 178], [240, 236, 231]]

@@ -99,12 +99,28 @@ def report(table: dict[tuple[str, str], Result], fighters: list[str]) -> str:
     return "\n".join(lines)
 
 
+def fighters_for(names: list[str]) -> list[str]:
+    """The names that are fighters, once each and in order: the workflow passes every
+    changed .toml under characters/ (lines, looks, lore), and only fighters can play."""
+    known = {f.id for f in load_roster()}
+    kept = [n for n in dict.fromkeys(names) if n in known]
+    skipped = [n for n in dict.fromkeys(names) if n not in known]
+    if skipped:
+        print(f"not fighters, skipped: {' '.join(skipped)}", file=sys.stderr)
+    return kept
+
+
 def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("fighters", nargs="*", help="fighter ids (default: all selectable)")
     parser.add_argument("--fights", type=int, default=20, help="fights per matchup and side")
     args = parser.parse_args(argv)
-    fighters = args.fighters or [f.id for f in load_roster() if f.selectable]
+    fighters = fighters_for(args.fighters) if args.fighters else []
+    if not args.fighters:
+        fighters = [f.id for f in load_roster() if f.selectable]
+    if len(fighters) < 2:
+        print("fewer than two fighters to play: nothing to measure")
+        return
     print(report(run(fighters, args.fights), fighters))
 
 

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pygame
 
+from .beast import beast_face, beast_heights, beast_parts
 from .body import body_parts
-from .look import Look
+from .look import NAMED, Look
 from .parts import PART_TYPES
-from .raster import render
+from .raster import OUTLINE, render
 from .skeleton import (
     DIRECTIONS,
     LYING,
@@ -26,6 +28,9 @@ def look_animations(look: Look, view: str) -> AnimTable:
     table = animations(view, look.pose)
     for name, anim in look.anims.items():
         table[name] = (anim.fps, anim.loop, anim.frame_phases(), anim.frames(view))
+    for pose_id, pose in look.poses.items():
+        anim = pose.anim
+        table[f"pose_{pose_id}"] = (anim.fps, anim.loop, anim.frame_phases(), anim.frames(view))
     return table
 
 
@@ -37,6 +42,10 @@ def anchor(cell: int) -> tuple[int, int]:
 def draw_frame(look: Look, view: str, frame: Pose | str) -> pygame.Surface:
     if isinstance(frame, str):
         return draw_lying(look, sink=LYING.index(frame))
+    if look.body_plan != "human":
+        beast = {**look.beast, "plan": look.body_plan}
+        parts = beast_parts(view, frame, look.body, beast, look.face, look.cell)
+        return render(parts, look.palette, look.cell)
     sk = make_skeleton(view, frame, look.build, look.cell)
     parts = body_parts(sk, look)
     for spec in look.parts:
@@ -61,6 +70,8 @@ def draw_lying(look: Look, sink: int) -> pygame.Surface:
 
 def body_heights(look: Look) -> tuple[int, int]:
     """(chest, top of the head) in pixels above the feet, for effects and labels."""
+    if look.body_plan != "human":
+        return beast_heights(look.body_plan)
     sk = make_skeleton("down", Pose(), look.build, look.cell)
     ground = anchor(look.cell)[1]
     chest = ground - (sk.shoulder_y + look.build.torso * 0.35)
@@ -68,8 +79,39 @@ def body_heights(look: Look) -> tuple[int, int]:
     return round(chest), round(top)
 
 
+def recolor_slots(look: Look) -> list[str]:
+    """The materials the game may repaint: those the look names, and every one a colour of
+    the look changes. In the order of the palette."""
+    painted = {slot for color in look.colors.values() for slot in color.palette}
+    return [slot for slot in look.palette if slot in look.recolor or slot in painted]
+
+
+def check_recolor_keys(look: Look) -> None:
+    """The game finds a material by its tones: one to repaint cannot share a tone with
+    another material, or with the outline, or both would be repainted together."""
+    for slot in recolor_slots(look):
+        mine = set(look.palette[slot])
+        if OUTLINE in mine:
+            raise ValueError(f"{look.id}: '{slot}' has the tone of the outline")
+        for other, tones in look.palette.items():
+            shared = sorted(mine & set(tones)) if other != slot else []
+            if shared:
+                tone = "#{:02x}{:02x}{:02x}".format(*shared[0])
+                raise ValueError(
+                    f"{look.id}: '{slot}' and '{other}' share the tone {tone}: "
+                    "a colour could not tell them apart"
+                )
+
+
+def _text(value: str) -> str:
+    """A string as a TOML basic string (JSON's: accents and quotes included)."""
+    return json.dumps(value, ensure_ascii=False)
+
+
 def build_sheet(look: Look) -> tuple[pygame.Surface, str]:
     """The sheet image and its TOML description, in the format the game loads."""
+    if look.colors:
+        check_recolor_keys(look)
     cell = look.cell
     tables = {view: look_animations(look, view) for view in DIRECTIONS}
     names = list(tables["down"])
@@ -88,9 +130,16 @@ def build_sheet(look: Look) -> tuple[pygame.Surface, str]:
         f"height = {height}",
         'directions = ["down", "up", "right"]',
     ]
-    if look.recolor:
+    if look.body_plan != "human":
+        view, fx, fy = beast_face(look.body_plan, cell)
+        lines.append(f'face = {{ view = "{view}", at = [{fx}, {fy}] }}')
+    if look.costume is not None:
+        lines += ["", "[costume]"]
+        lines += [f"{key} = {_text(getattr(look.costume, key))}" for key in NAMED]
+    slots = recolor_slots(look)
+    if slots:
         lines += ["", "[recolor]"]
-        lines += [f"{slot} = {[list(c) for c in look.palette[slot]]}" for slot in look.recolor]
+        lines += [f"{slot} = {[list(c) for c in look.palette[slot]]}" for slot in slots]
     for anim_index, name in enumerate(names):
         fps, loop, phases, frames = tables["down"][name]
         row = anim_index * len(DIRECTIONS)
@@ -102,6 +151,21 @@ def build_sheet(look: Look) -> tuple[pygame.Surface, str]:
         lines += [f"fps = {fps}", f"loop = {'true' if loop else 'false'}"]
         if phases:
             lines.append(f"phases = {phases}")
+    for pose_id, pose in look.poses.items():
+        # Strings as JSON: a valid TOML basic string, accents and quotes included.
+        lines += ["", f"[poses.{pose_id}]"]
+        for key in ("label", "label_en", "source"):
+            lines.append(f"{key} = {json.dumps(getattr(pose, key), ensure_ascii=False)}")
+        lines.append(f"stand = {'true' if pose.stand else 'false'}")
+        lines.append(f"stand_offset = {list(pose.stand_offset)}")
+    for color_id, color in look.colors.items():
+        lines += ["", f"[colors.{color_id}]"]
+        lines += [f"{key} = {_text(getattr(color, key))}" for key in (*NAMED, "stand")]
+        if color.palette:
+            lines += ["", f"[colors.{color_id}.palette]"]
+            lines += [
+                f"{slot} = {[list(c) for c in tones]}" for slot, tones in color.palette.items()
+            ]
     return sheet, "\n".join(lines) + "\n"
 
 

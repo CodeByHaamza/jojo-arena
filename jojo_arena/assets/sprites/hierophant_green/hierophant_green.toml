@@ -6,6 +6,10 @@ chest = 28
 height = 44
 directions = ["down", "up", "right"]
 
+[recolor]
+body = [[30, 122, 60], [46, 162, 74], [67, 197, 91], [133, 207, 142]]
+vein = [[86, 238, 95], [143, 240, 140], [196, 245, 191], [240, 251, 238]]
+
 [anims.idle]
 row = 0
 frames = 4
@@ -20,17 +24,17 @@ loop = true
 
 [anims.light]
 row = 6
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
 
 [anims.heavy]
 row = 9
-frames = 5
+frames = 6
 fps = 12
 loop = false
-phases = [2, 1, 2]
+phases = [2, 2, 2]
 
 [anims.special]
 row = 12
@@ -75,64 +79,154 @@ frames = 2
 fps = 3
 loop = true
 
-[anims.kick]
+[anims.cross]
 row = 33
-frames = 4
+frames = 6
 fps = 12
 loop = false
-phases = [1, 1, 2]
+phases = [2, 2, 2]
+
+[anims.hook]
+row = 36
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
+
+[anims.shoot]
+row = 39
+frames = 5
+fps = 12
+loop = false
+phases = [1, 1, 3]
+
+[anims.shoot_rapid]
+row = 42
+frames = 13
+fps = 12
+loop = false
+phases = [1, 10, 2]
+
+[anims.whip]
+row = 45
+frames = 5
+fps = 12
+loop = false
+phases = [1, 2, 2]
+
+[anims.kick]
+row = 48
+frames = 6
+fps = 12
+loop = false
+phases = [2, 2, 2]
 
 [anims.kick_high]
-row = 36
+row = 51
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.headbutt]
-row = 39
+row = 54
 frames = 5
 fps = 12
 loop = false
 phases = [2, 1, 2]
 
 [anims.sweep]
-row = 42
+row = 57
 frames = 4
 fps = 12
 loop = false
 phases = [1, 2, 1]
 
 [anims.leap]
-row = 45
+row = 60
 frames = 4
 fps = 12
 loop = false
 phases = [2, 1, 1]
 
 [anims.counter]
-row = 48
+row = 63
 frames = 3
 fps = 8
 loop = false
 phases = [1, 1, 1]
 
 [anims.grab]
-row = 51
+row = 66
 frames = 3
 fps = 12
 loop = false
 phases = [1, 1, 1]
 
 [anims.uppercut]
-row = 54
+row = 69
 frames = 4
 fps = 12
 loop = false
 phases = [1, 1, 2]
 
 [anims.tackle]
-row = 57
+row = 72
 frames = 2
 fps = 10
 loop = true
+
+[anims.pose_hierophant_derriere]
+row = 75
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_emerald_splash]
+row = 78
+frames = 2
+fps = 4
+loop = true
+
+[anims.pose_rero_rero]
+row = 81
+frames = 2
+fps = 4
+loop = true
+
+[poses.hierophant_derriere]
+label = ""
+label_en = ""
+source = ""
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.emerald_splash]
+label = ""
+label_en = ""
+source = ""
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[poses.rero_rero]
+label = ""
+label_en = ""
+source = ""
+stand = false
+stand_offset = [-14.0, -8.0]
+
+[colors.anime]
+label = "Anime"
+label_en = "Anime"
+source = "ASBR, Hierophant Green, couleur A : les couleurs de l'anime"
+stand = ""
+
+[colors.sfr]
+label = "Super Figure Revolution"
+label_en = "Super Figure Revolution"
+source = "ASBR, Hierophant Green, couleur B : la deuxième couleur de la Super Figure Revolution"
+stand = ""
+
+[colors.sfr.palette]
+body = [[35, 48, 156], [52, 80, 196], [95, 124, 209], [160, 179, 220]]
+vein = [[84, 131, 244], [140, 180, 244], [192, 217, 248], [238, 245, 252]]

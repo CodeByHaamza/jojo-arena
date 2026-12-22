@@ -71,6 +71,74 @@ def test_move_list_shows_every_move_of_every_character():
         assert alts and all(e.keys[1] in ("K", "L", "O") for e in alts)  # heavy, special, HH
 
 
+def test_the_move_list_tells_how_to_awaken():
+    config, _ = controls.parse_controls(None)
+    player = config.presets["keyboard_gamepad"].players[0]
+    for fighter in load_roster():
+        awakening = fighter.kit.awakening
+        if not fighter.selectable or awakening is None:
+            continue
+        assert awakening.info, fighter.id
+        entries = [e for page in build_pages(fighter, player, load_rules()) for e in page.entries]
+        shown = [e for e in entries if e.keys == ("U",)]
+        assert [e.name for e in shown] == [awakening.label], fighter.id
+        assert awakening.info in shown[0].info
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_the_options_fit_their_boxes(ctx, language):
+    """Every setting at its longest value, and every key of every preset."""
+    from jojo_arena.engine import font, i18n
+    from jojo_arena.ui import options_scene
+    from jojo_arena.ui.labels import action_label, move_label
+
+    before = i18n.language()
+    i18n.set_language(language)
+    try:
+        scene = OptionsScene(ctx)
+        for item in scene.menu.items:
+            for value in item.values or [""]:
+                line = f"{item.label} : < {value} >" if value else item.label
+                assert font.text_width(line) <= options_scene.MENU_BOX.width - 14, line
+        names = [font.text_width(n) for n in text.ACTION_NAMES.values()]
+        left, first, second = options_scene.COLUMNS
+        for preset in ctx.controls.presets.values():
+            for player, x in zip(preset.players, (first, second), strict=True):
+                labels = [action_label(player, a) for a in text.ACTION_NAMES if a != "move"]
+                half = max(font.text_width(n) for n in (*labels, move_label(player))) / 2
+                assert x - half > (left + max(names) if x == first else first), preset.key
+                assert x + half < (second if x == first else options_scene.TABLE.right), preset.key
+        bottom = options_scene.TABLE.y + 27 + len(text.ACTION_NAMES) * 15
+        assert bottom <= options_scene.TABLE.bottom
+    finally:
+        i18n.set_language(before)
+
+
+def test_a_pad_unplugged_mid_fight_pauses_it(ctx):
+    from jojo_arena.engine.input import PadState
+
+    ctx.inputs.pads.append(PadState(instance_id=7))
+    scene = start(ctx, FightScene(ctx, fighter_ids=("jotaro_p3", "kakyoin")))
+    steps(ctx, 3)
+    assert scene.pause_menu is None
+    ctx.inputs.pads.clear()
+    steps(ctx)
+    assert scene.pause_menu is not None and scene.pad_lost
+    keys(ctx, "Return")  # resume: it does not pause again for the same pad
+    steps(ctx, 3)
+    assert scene.pause_menu is None and not scene.pad_lost
+
+
+def test_a_pad_nobody_plays_with_does_not_pause_the_fight(ctx):
+    from jojo_arena.engine.input import PadState
+
+    ctx.inputs.pads.append(PadState(instance_id=7))
+    scene = start(ctx, FightScene(ctx, fighter_ids=("jotaro_p3", "kakyoin"), bots=(False, True)))
+    ctx.inputs.pads.clear()
+    steps(ctx, 2)
+    assert scene.pause_menu is None
+
+
 def test_input_labels():
     assert keyboard_label("Space") == "ESPACE"
     assert keyboard_label("KP_4") == "PAVÉ 4"
@@ -131,7 +199,7 @@ def test_title_to_local_fight_to_pause_and_back(ctx):
     keys(ctx, "Up", "Up", "Return")  # from "training", up twice is "local fight"
     select = ctx.scenes.current
     assert isinstance(select, CharacterSelectScene) and select.mode == "versus"
-    keys(ctx, "Return", "Right", "Return")  # J1 and J2 pick
+    keys(ctx, "Return", "Return", "Right", "Return", "Return")  # J1, J2 and their poses
     arenas = ctx.scenes.current
     assert isinstance(arenas, StageSelectScene)  # the arena comes next
     keys(ctx, "Return")
@@ -143,7 +211,12 @@ def test_title_to_local_fight_to_pause_and_back(ctx):
     fight = ctx.scenes.current
     assert isinstance(fight, FightScene)
     assert fight.rounds_to_win == 3 and fight.fighter_ids == setup.fighter_ids
-    steps(ctx, 150)
+    # Let the entrance play out: pausing during it would only skip it.
+    for _ in range(600):
+        if fight.entrance is None and not fight.wants_entrance:
+            break
+        steps(ctx, 1)
+    steps(ctx, 30)
     keys(ctx, "Escape")
     assert fight.pause_menu is not None
     frozen = fight.rounds.phase_f
@@ -174,7 +247,7 @@ def test_training_flow(ctx):
     keys(ctx, "Return")  # player 1
     keys(ctx, "Escape")  # changed my mind
     assert select.picks == []
-    keys(ctx, "Return", "Right", "Return")  # player 1, then the dummy (first tab)
+    keys(ctx, "Return", "Return", "Right", "Return")  # player 1 and its pose, the dummy
     assert isinstance(ctx.scenes.current, StageSelectScene)
     keys(ctx, "Return")  # the arena of player 1's part, offered first
     training = ctx.scenes.current
@@ -205,12 +278,19 @@ def test_locked_cells_and_the_move_list_in_the_select_screen(ctx):
     assert select.move_list.page == 1
     keys(ctx, "Escape")
     assert select.move_list is None
-    keys(ctx, "Down")  # the last row of the tab, where the slots still to come are
-    for _ in range(4):
-        if select.cursor is None:
+    # Part 1 is finished: the cursor never lands on a cell with nobody in it.
+    for key in ("Down", "Right", "Right", "Right", "Down", "Left", "Up", "Left"):
+        keys(ctx, key)
+        assert select.cursor is not None, f"an empty cell after {key}"
+    keys(ctx, "E")  # part 2, finished too
+    for key in ("Up", "Right", "Right", "Right", "Right", "Down", "Down"):
+        keys(ctx, key)
+        assert select.cursor is not None, f"an empty cell after {key}"
+    for _ in range(4):  # part 4: nobody yet, every cell is a slot to come
+        keys(ctx, "E")
+        if select.tab == 4:
             break
-        keys(ctx, "Right")
-    assert select.cursor is None, "the tab has no empty slot left to try"
+    assert select.cursor is None
     keys(ctx, "Return")
     assert select.picks == [] and select.toast_f > 0
     keys(ctx, "Escape")
@@ -241,7 +321,8 @@ def test_result_menu_offers_a_rematch(ctx):
     ctx.scenes.apply_pending()
     steps(ctx, ctx.scenes.current.rules.round_intro_f + 1)
     scene.rounds.match.fighters[1].hurt(10_000)
-    steps(ctx, scene.rules.round_outro_f + 130)
+    # The winner has the screen for a moment (its pose, its line) before the summary.
+    steps(ctx, scene.rules.round_outro_f + scene.winner_moment_f() + 10)
     assert scene.result_menu is not None
     tap(ctx, "Return")
     steps(ctx)
@@ -408,3 +489,25 @@ def test_training_freezes_steps_one_frame_and_runs_at_half_speed(ctx):
     held = training.rounds.phase_f
     steps(ctx, 8)
     assert training.rounds.phase_f - held == 4  # one step out of two
+
+
+def test_the_arena_screen_sets_the_sun_and_the_events_and_hands_them_on(ctx, tmp_path):
+    arenas = start(ctx, StageSelectScene(ctx, "versus", ("jonathan", "jotaro_p3")))
+    assert arenas.choice == "joestar_mansion"
+    keys(ctx, "Down", "Right", "Right")  # sun: dawn -> day -> none
+    assert arenas.sun == "off"
+    keys(ctx, "Down", "Left")  # events: on -> off
+    assert not arenas.events
+    keys(ctx, "Down", "Right")  # back on the arena row: the arena changes again
+    assert arenas.choice == "swiss_castle"
+    pygame.image.save(ctx.display.surface, str(tmp_path / "arenas.png"))
+    keys(ctx, "Return")
+    setup = ctx.scenes.current
+    assert setup.stage_options.sun == "off" and not setup.stage_options.events
+    setup.menu.select("fight")
+    keys(ctx, "Return")
+    fight = ctx.scenes.current
+    assert isinstance(fight, FightScene)
+    arena = fight.rounds.match.arena
+    assert not arena.sun_windows and not arena.hazards.drops
+    assert fight.replay_meta()["stage_options"] == {"sun": "off", "events": False}
