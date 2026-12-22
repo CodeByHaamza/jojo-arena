@@ -370,6 +370,14 @@ des corrections seules une patch.
 
 ### Corrigé
 
+- **La touche d'éveil est partout où on la cherche** : dans les options, dans « Changer les
+  touches » et dans la liste des coups, qui dit quand l'éveil de Jotaro, de DIO et de Kars
+  s'ouvre et ce qu'il change. Avant, donner sa touche à un autre coup faisait les deux.
+- **L'écran des options respire** : les réglages à gauche, les touches des deux joueurs à
+  droite, plus une ligne collée à l'autre.
+- **Une manette débranchée en plein combat met la pause**, au lieu de laisser son joueur
+  sans défense.
+- La partie 3 est complète : l'écran de sélection n'y montre plus de cases « ? ».
 - **Les portraits d'Iggy et de Pet Shop** se reconnaissent : la grille de sélection et
   l'arcade les montrent de profil, la tête entière (les oreilles et le museau, le capuchon
   et le bec), sur un fond doré pour Iggy et bleu glace pour Pet Shop au lieu de noir.

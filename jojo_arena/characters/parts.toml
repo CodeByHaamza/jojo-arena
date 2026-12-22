@@ -28,6 +28,7 @@ colors = ["#e88a2c", "#2ca8a0"]
 [[parts]]
 number = 3
 emblem = "emblem_p3"
+complete = true
 title = "STARDUST CRUSADERS"
 setting = "Du Japon à l'Égypte, 1989"
 setting_en = "From Japan to Egypt, 1989"

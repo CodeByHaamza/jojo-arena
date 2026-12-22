@@ -26,8 +26,10 @@ from jojo_arena.ui.music import FIGHT_MUSIC
 from jojo_arena.ui.widgets import DIM, GOLD, P1_COLOR, P2_COLOR, WHITE, draw_box, draw_hints
 
 WARNING = (240, 90, 90)
-TABLE = pygame.Rect(70, 126, 340, 112)
-COLUMNS = (TABLE.x + 10, TABLE.x + 190, TABLE.x + 282)  # action, J1, J2 (centers for J1/J2)
+# The settings on the left, the keys of both players on the right.
+MENU_BOX = pygame.Rect(6, 36, 230, 196)
+TABLE = pygame.Rect(242, 36, 232, 196)
+COLUMNS = (TABLE.x + 8, TABLE.x + 118, TABLE.x + 194)  # action, J1, J2 (centers for J1/J2)
 
 
 def naming_labels(choices: tuple[str, ...], auto: str, names: dict, found: str) -> list[str]:
@@ -159,17 +161,25 @@ class OptionsScene(Scene):
     def draw(self, surface: pygame.Surface) -> None:
         self.backdrop.draw(surface, self.tick)
         width, height = surface.get_size()
-        font.draw(surface, text.OPTIONS_TITLE, (width // 2, 0), GOLD, scale=3, align="center")
-        self.menu.draw(surface, width // 2, 27, spacing=8)
+        font.draw(surface, text.OPTIONS_TITLE, (width // 2, 6), GOLD, scale=3, align="center")
+        draw_box(surface, MENU_BOX)
+        self.menu.draw(
+            surface,
+            MENU_BOX.x + 10,
+            MENU_BOX.y + 10,
+            spacing=15,
+            align="left",
+            bar_width=MENU_BOX.width - 8,
+        )
 
         preset = self.ctx.controls.active_preset
         draw_box(surface, TABLE)
-        y = TABLE.y + 6
+        y = TABLE.y + 10
         font.draw(surface, text.BINDINGS_ACTION, (COLUMNS[0], y), GOLD)
         for i, (player, color) in enumerate(zip(preset.players, (P1_COLOR, P2_COLOR), strict=True)):
             label = f"{text.PLAYER_N.format(n=i + 1)} {device_label(player)}"
             font.draw(surface, label, (COLUMNS[1 + i], y), color, align="center")
-        y += 13
+        y += 17
         for action, name in text.ACTION_NAMES.items():
             font.draw(surface, name, (COLUMNS[0], y), DIM)
             for i, player in enumerate(preset.players):
@@ -178,15 +188,15 @@ class OptionsScene(Scene):
                 else:
                     key = action_label(player, action, self.ctx.inputs)
                 font.draw(surface, key, (COLUMNS[1 + i], y), WHITE, align="center")
-            y += 9
+            y += 15
 
         if preset.pads_needed() > len(self.ctx.inputs.pads):
             font.draw(
-                surface, text.PADS_MISSING, (width // 2, TABLE.bottom + 2), WARNING, align="center"
+                surface, text.PADS_MISSING, (width // 2, TABLE.bottom + 6), WARNING, align="center"
             )
         else:
             font.draw(
-                surface, self.pads_line(), (width // 2, TABLE.bottom + 2), DIM, align="center"
+                surface, self.pads_line(), (width // 2, TABLE.bottom + 6), DIM, align="center"
             )
         draw_hints(surface, self.hints, (width // 2, height - 14))
 

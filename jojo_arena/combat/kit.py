@@ -442,6 +442,7 @@ class AwakeningDef:
     needs_fed_on: str = ""  # a tag: only once they have drained someone carrying it
     needs_stopped_time_f: int = 0  # only once caught this long in an opponent's stopped time
     flourish: str = "mask"  # what the view draws as it lands: "mask" or "aura"
+    info: str = ""  # one line in the move list: when it opens, what it changes
 
     @classmethod
     def from_data(cls, data: dict, hh_bar: float) -> AwakeningDef:
@@ -463,6 +464,7 @@ class AwakeningDef:
             needs_fed_on=data.get("needs_fed_on", ""),
             needs_stopped_time_f=seconds_to_frames(data.get("needs_stopped_time_s", 0)),
             flourish=data.get("flourish", "mask"),
+            info=localized(data, "info"),
         )
 
 

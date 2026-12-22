@@ -15,7 +15,7 @@ casser ce qui marche.
 | Filet | Ce qu'il attrape | Quand |
 | --- | --- | --- |
 | `ruff` (lint + format) | code mort, imports cassés, style | à chaque sauvegarde (hook), au commit, en CI |
-| `pytest` (630 tests, 93 % de couverture) | la simulation, les menus, les données | au commit (rapides), en CI (tous) |
+| `pytest` (près de 2 000 tests) | la simulation, les menus, les données | au commit (rapides), en CI (tous) |
 | Tournée de captures | texte qui se chevauche, HUD recouvert | en CI, artefact à regarder |
 | Combats aléatoires (`test_fuzz`) | plantages dans des situations non prévues | en CI |
 | Smoke test du `.exe` | données manquantes dans le paquet | à chaque merge sur `main` (release) |
@@ -65,7 +65,7 @@ nouveau push annule le run en cours.
 
 **Le runner maison** vit dans le dépôt `maison` (`jojo-runner/`) : un conteneur éphémère
 qui **repart d'un runner neuf à chaque job** (rien de ce qu'un job écrit ne survit, ni
-cache ni volume), sans `sudo`, sans socket Docker, plafonné à 3 CPU et 2 Go sans swap.
+cache ni volume), sans `sudo`, sans socket Docker, plafonné à 3 CPU et 3 Go sans swap.
 Le jeton GitHub qui l'enregistre n'est lu qu'en root, et aucun processus qui dure ne le
 porte ; les jobs tournent sous un autre utilisateur, avec un environnement vide. Un
 script « job-started » du runner refuse tout job qui ne vient pas de ce dépôt : une PR
@@ -127,8 +127,7 @@ un, le mettre **sur `combat/` seulement**.
 2. **Test de référence d'images** (golden screenshots) sur deux ou trois écrans stables :
    compare la capture à une image de référence, tolérance zéro. Attrape les régressions
    visuelles que personne ne va voir à l'œil.
-3. **Budget de performance** : un test qui mesure le temps de 1000 pas de simulation et
-   échoue s'il double. Le jeu doit tenir 60 Hz sur une machine modeste.
+3. ~~**Budget de performance**~~ : fait le 03/12/2026 (`tests/test_budget.py`).
 4. **`make check` incrémental** : ne lancer que les tests touchés par le diff, pour que le
    pre-commit reste sous 10 secondes quand la suite grossira.
 5. **Signature du `.exe`** : Windows SmartScreen effraie les joueurs. Un certificat coûte

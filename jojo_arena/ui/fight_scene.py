@@ -118,6 +118,8 @@ class FightScene(Scene):
         self.result_menu: Menu | None = None
         self.move_list: MoveListPanel | None = None
         self.paused_by = 0  # the player who paused: the move list shows their character
+        self.pads_seen = len(ctx.inputs.pads)  # to notice one unplugged mid-fight
+        self.pad_lost = False  # why the fight is paused, said over the menu
         self.stage_id = stage_id
         # Replays: every fight is recorded; a replay given here is played back instead.
         self.playback: Replay | None = None
@@ -206,6 +208,7 @@ class FightScene(Scene):
         kits = (self.fighter_defs[0].kit, self.fighter_defs[1].kit)
         self.rounds = Rounds(kits, self.rules, self.build_arena, self.rounds_to_win)
         self.pause_menu = None
+        self.pad_lost = False
         self.result_menu = None
         self.replay = Replay(self.replay_meta())
         self.finish_scene = None  # the Situation Finish being played
@@ -214,6 +217,22 @@ class FightScene(Scene):
             self.view.absent.clear()
 
     # Update -----------------------------------------------------------------------------
+
+    def _pause(self, player: int) -> None:
+        self.paused_by = player
+        self.pause_menu = Menu(self._pause_items())
+        self.rumble.stop()
+
+    def _pad_unplugged(self) -> bool:
+        """A pad went away while somebody was playing with one: the fight waits for them."""
+        before, self.pads_seen = self.pads_seen, len(self.ctx.inputs.pads)
+        if self.pads_seen >= before or self.demo or self.playback is not None:
+            return False
+        players = self.ctx.controls.active_preset.players
+        return any(
+            player.device == "gamepad" and bot is None
+            for player, bot in zip(players, self.bots, strict=True)
+        )
 
     def update(self) -> None:
         if self.move_list is not None:
@@ -237,12 +256,14 @@ class FightScene(Scene):
                 return
             if self._cinema_pause():
                 return
+        if self._pad_unplugged():
+            self.pad_lost = True
+            self._pause(0)
+            return
         frames = self._read_frames()
         pauser = next((i for i, f in enumerate(frames) if f.was_pressed("pause")), None)
         if not self.demo and pauser is not None:
-            self.paused_by = pauser
-            self.pause_menu = Menu(self._pause_items())
-            self.rumble.stop()
+            self._pause(pauser)
             return
         if self.playback is None:
             self.replay.record((frames[0], frames[1]))
@@ -446,6 +467,7 @@ class FightScene(Scene):
         action = self.pause_menu.handle(frame)
         if action in (("confirm", "resume"), ("back", "")) or frame.was_pressed("pause"):
             self.pause_menu = None
+            self.pad_lost = False
         elif action is not None:
             self._pause_action(*action)
 
@@ -546,6 +568,8 @@ class FightScene(Scene):
             scale = 2 if font.text_width(title, 2) < box.width - 16 else 1
             font.draw(surface, title, (center, box.y + 8), GOLD, scale=scale, align="center")
             self.pause_menu.draw(surface, center, box.y + 36, spacing=15)
+            if self.pad_lost:
+                font.draw(surface, text.PAD_LOST, (center, box.y - 14), GOLD, align="center")
         elif self.result_menu is not None:
             self._draw_summary(surface, center)
             box = pygame.Rect(0, 0, 200, 56)

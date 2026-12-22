@@ -85,8 +85,10 @@ class Menu:
         top: int,
         spacing: int = 14,
         align: str = "center",
+        bar_width: int = 180,
     ) -> None:
-        """Draw the items; `x` is their center, or their left edge with align="left"."""
+        """Draw the items; `x` is their center, or their left edge with align="left" (the
+        highlighted line then has a bar behind it, `bar_width` wide)."""
         for i, item in enumerate(self.items):
             selected = i == self.cursor
             if not item.enabled:
@@ -97,7 +99,7 @@ class Menu:
             y = top + i * spacing
             if selected and align == "left":
                 # A soft bar behind the highlighted line.
-                bar = pygame.Surface((180, spacing - 2), pygame.SRCALPHA)
+                bar = pygame.Surface((bar_width, spacing - 2), pygame.SRCALPHA)
                 bar.fill((255, 214, 90, 34))
                 surface.blit(bar, (x - 6, y - 3))
                 surface.fill(HIGHLIGHT, (x - 6, y - 3, 2, spacing - 2))
