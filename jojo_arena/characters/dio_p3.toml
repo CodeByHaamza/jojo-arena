@@ -391,3 +391,5 @@ cinematic = "joestar_blood"
 cinematic_s = 4.0
 label = "LE SANG DES JOESTAR"
 label_en = "JOESTAR BLOOD"
+info = "Après avoir bu le sang d'un Joestar. 2,5 s à découvert, puis 9 s de temps arrêté et ses plaies se referment"
+info_en = "Once he has drunk a Joestar's blood. 2.5 s wide open, then 9 s of stopped time and his wounds close"

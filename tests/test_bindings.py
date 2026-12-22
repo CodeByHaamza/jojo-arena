@@ -19,6 +19,17 @@ def test_a_key_taken_by_another_action_swaps_with_it():
     assert changed.bindings["light"] == ["K"] and changed.bindings["heavy"] == ["J"]
 
 
+def test_every_fight_action_can_be_rebound():
+    """One left out cannot be changed, and its key can be given twice (the Power Up once
+    was: U struck and awakened at the same time)."""
+    menus_only = {"confirm", "back"}
+    assert set(ACTIONS) == set(controls.ACTIONS) - menus_only
+    config, _ = controls.parse_controls(None)
+    player = config.active_preset.players[0]
+    changed = rebind(player, "light", player.bindings["power_up"][0])
+    assert changed.bindings["power_up"][0] == player.bindings["light"][0]
+
+
 def test_the_second_key_of_an_action_stays():
     player = PlayerControls("keyboard", {"up": ["W", "Up"], "stand": ["I"]})
     changed = rebind(player, "up", "I")

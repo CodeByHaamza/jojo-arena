@@ -319,6 +319,8 @@ cinematic_s = 5.5
 sun_immune = true
 label = "SUPER AJA"
 label_en = "SUPER AJA"
+info = "5 s immobile, dégâts reçus doublés, un gros coup l'interrompt. Puis la forme de vie ultime : d'autres coups, et le soleil ne le brûle plus"
+info_en = "5 s standing still, taking double damage, a hard blow breaks it. Then the Ultimate Life Form: new moves, and the sun no longer burns him"
 
 # Five seconds of standing perfectly still with a stone mask over his face: he takes
 # double, he cannot answer, and a real blow (20 frames of hitstun or more) knocks it

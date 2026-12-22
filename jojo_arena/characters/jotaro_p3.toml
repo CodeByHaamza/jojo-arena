@@ -388,3 +388,5 @@ time_stop_bonus_s = 1.0
 flourish = "aura"
 label = "STAR PLATINUM : THE WORLD"
 label_en = "STAR PLATINUM: THE WORLD"
+info = "Après 2 s vécues dans le temps arrêté de l'adversaire : ses arrêts du temps durent 1 s de plus"
+info_en = "After 2 s lived in the opponent's stopped time: his own time stops last 1 s longer"

@@ -206,6 +206,10 @@ def build_pages(
                 )
     if supers:
         note = text.SYS_SUPER_INFO if len(supers) == 2 else ""
+        awakening = kit.awakening
+        if awakening is not None:
+            info = f"{_bars(awakening.hh_cost / rules.hh_bar)} - {awakening.info}"
+            supers.append(MoveEntry((key("power_up"),), awakening.label, info))
         pages.append(MovePage(text.PAGE_SUPER, tuple(supers), note))
 
     wrapped = kit.prop_hold != "hands"  # hair or tendrils carry it, not hands

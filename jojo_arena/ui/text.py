@@ -22,6 +22,7 @@ FR = {
     "FIGHT": "COMBATTRE",
     "BACK": "RETOUR",
     "QUIT": "QUITTER",
+    "PAD_LOST": "MANETTE DÉBRANCHÉE",
     "PADS_MISSING": "MANETTE NON DÉTECTÉE : BRANCHE-LA OU CHOISIS CLAVIER PARTAGÉ",
     "CONTROLS_FILE_HINT": "TOUCHES MODIFIABLES ICI OU DANS CONTROLS.JSON",
     "ROUND_N": "ROUND {n}",
@@ -356,6 +357,7 @@ FR = {
         "guard": "GARDE",
         "heart_heat": "HEART HEAT",
         "pose": "POSE",
+        "power_up": "ÉVEIL",
         "pause": "PAUSE",
     },
     "PRESET_NAMES": {
@@ -440,6 +442,7 @@ EN = {
     "FIGHT": "FIGHT",
     "BACK": "BACK",
     "QUIT": "QUIT",
+    "PAD_LOST": "GAMEPAD UNPLUGGED",
     "PADS_MISSING": "NO GAMEPAD FOUND: PLUG ONE IN OR CHOOSE SHARED KEYBOARD",
     "CONTROLS_FILE_HINT": "KEYS CAN BE CHANGED HERE OR IN CONTROLS.JSON",
     "ROUND_N": "ROUND {n}",
@@ -764,6 +767,7 @@ EN = {
         "guard": "GUARD",
         "heart_heat": "HEART HEAT",
         "pose": "POSE",
+        "power_up": "POWER UP",
         "pause": "PAUSE",
     },
     "PRESET_NAMES": {
