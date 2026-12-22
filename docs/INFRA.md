@@ -121,9 +121,11 @@ un, le mettre **sur `combat/` seulement**.
 
 ## Ce qui reste à faire, par ordre d'intérêt
 
-1. **Test de non-régression de déterminisme** : garder deux ou trois replays courts dans
-   `tests/replays/` et vérifier en CI qu'ils donnent exactement le même état final. C'est
-   le filet qui manque sur la propriété la plus importante du projet.
+1. ~~**Test de non-régression de déterminisme**~~ : fait le 22/12/2026. Quatre combats de
+   référence dans `tests/replays/`, rejoués par `tests/test_golden.py` avec un point de
+   contrôle toutes les 5 secondes. S'il devient rouge et que le changement était voulu (une
+   valeur d'équilibrage), `python tools/golden_fights.py --write` ; sinon, c'est un bug.
+   Dès le premier jour il en a trouvé un : les replays arrondissaient les diagonales.
 2. **Test de référence d'images** (golden screenshots) sur deux ou trois écrans stables :
    compare la capture à une image de référence, tolérance zéro. Attrape les régressions
    visuelles que personne ne va voir à l'œil.

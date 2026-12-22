@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -124,6 +125,7 @@ class FightScene(Scene):
         # Replays: every fight is recorded; a replay given here is played back instead.
         self.playback: Replay | None = None
         self.playback_step = 0
+        self.leave_to: Callable[[], Scene] | None = None  # the screen it was picked from
         # A replay watched as a film: the camera closer, the big moments in slow motion
         # between black bars. Only how it is shown: the fight it replays is the same.
         self.cinema = False
@@ -138,9 +140,7 @@ class FightScene(Scene):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_c and self.playback is not None:
             self.set_cinema(not self.cinema)
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F9 and self.playback is None:
-            stamp = time.strftime("%Y%m%d-%H%M%S")
-            self.save_replay(f"replay-{stamp}")
-            self.toast_f = TOAST_F
+            self._keep_replay()
 
     # Replays ----------------------------------------------------------------------------
 
@@ -200,6 +200,14 @@ class FightScene(Scene):
         except OSError:
             return None
         return path
+
+    def _keep_replay(self) -> bool:
+        """Save the fight under a name of its own: the next one will not write over it."""
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        if self.save_replay(f"replay-{stamp}") is None:
+            return False
+        self.toast_f = TOAST_F
+        return True
 
     def apply_command(self, command: dict) -> None:
         """A pause-menu command found in a replay (fight variants handle theirs)."""
@@ -487,14 +495,19 @@ class FightScene(Scene):
         """The menu after the last round (variants of the fight change it)."""
         return [
             MenuItem("rematch", text.REMATCH),
+            MenuItem("keep", text.KEEP_REPLAY),
             MenuItem("change", text.CHANGE_FIGHTERS),
             MenuItem("menu", text.MAIN_MENU),
         ]
 
     def _update_result(self) -> None:
+        self.toast_f = max(0, self.toast_f - 1)
         action = self.result_menu.handle(self.ctx.read_menu())
         if action == ("confirm", "rematch"):
             self._new_rounds()
+        elif action == ("confirm", "keep"):
+            if self._keep_replay():
+                self.result_menu.item("keep").enabled = False  # once is enough
         elif action == ("confirm", "change"):
             self._change_fighters()
         elif action == ("confirm", "menu"):
@@ -523,6 +536,9 @@ class FightScene(Scene):
         self.rumble.stop()
         from jojo_arena.ui.main_menu import MainMenuScene
 
+        if self.leave_to is not None:
+            self.ctx.scenes.switch(self.leave_to())
+            return
         self.save_replay()
         self.ctx.scenes.switch(MainMenuScene(self.ctx, cursor=self.mode))
 
@@ -572,7 +588,7 @@ class FightScene(Scene):
                 font.draw(surface, text.PAD_LOST, (center, box.y - 14), GOLD, align="center")
         elif self.result_menu is not None:
             self._draw_summary(surface, center)
-            box = pygame.Rect(0, 0, 200, 56)
+            box = pygame.Rect(0, 0, 200, 11 + 15 * len(self.result_menu.items))
             box.midtop = (center, 182)
             draw_box(surface, box)
             self.result_menu.draw(surface, center, box.y + 9, spacing=15)

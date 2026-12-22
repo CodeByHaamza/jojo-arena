@@ -12,7 +12,7 @@
 [**Télécharger le jeu**](../../releases/latest) · [Jouer depuis les sources](#jouer) · [Le guide](docs/GUIDE.md)
 
 [![CI](https://github.com/CodeByHaamza/jojo-arena/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-1976-2ea24a.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-1991-2ea24a.svg)](tests/)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab.svg)](https://www.python.org/)
 [![pygame-ce](https://img.shields.io/badge/pygame--ce-2.5-3d63c8.svg)](https://pyga.me/)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-f0c23c.svg)](LICENSE)
@@ -76,7 +76,7 @@ propre au jeu.
   sang d'un Joestar.
 - **Fins de combat** d'All-Star Battle R (les Situation Finishes) et la flèche
   *To Be Continued*.
-- **Replays** de chaque combat (F9), rejoués à l'identique, et regardés **comme un film** :
+- **Replays** de chaque combat, dans leur menu, rejoués à l'identique, et regardés **comme un film** :
   ralentis et bandes noires sur les grands moments.
 - **Mode entraînement** : données de frames, compteur de combo, mannequin programmable.
 - **Clavier et manette**, touches réassignables, français et anglais.

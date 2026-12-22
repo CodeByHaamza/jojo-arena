@@ -113,6 +113,7 @@ FR = {
     "MENU_VS_CPU": "CONTRE L'IA",
     "MENU_TRAINING": "ENTRAÎNEMENT",
     "MENU_ONLINE": "EN LIGNE",
+    "MENU_REPLAYS": "REPLAYS",
     "MENU_GLOSSARY": "GLOSSAIRE",
     "MENU_OPTIONS": "OPTIONS",
     "MENU_CREDITS": "CRÉDITS",
@@ -151,6 +152,7 @@ FR = {
     "DESC_VS_CPU": "Affronte l'ordinateur, du plus calme au plus coriace.",
     "DESC_TRAINING": "Apprends tes coups contre un mannequin : vie et jauge infinies.",
     "DESC_ONLINE": "Affronte d'autres joueurs en ligne.",
+    "DESC_REPLAYS": "Revois ton dernier combat et ceux que tu as gardés.",
     "DESC_GLOSSARY": "Le lore de JoJo : termes, personnages et Stands, partie par partie.",
     "DESC_OPTIONS": "Contrôles, affichage et langue.",
     "DESC_QUIT": "À bientôt !",
@@ -370,6 +372,16 @@ FR = {
     "REPLAY_OVER": "FIN DU REPLAY - {key}",
     "REPLAY_CINEMA": "C : MODE CINÉMA ({state})",
     "REPLAY_SAVED": "REPLAY ENREGISTRÉ",
+    "KEEP_REPLAY": "GARDER LE REPLAY",
+    "REPLAYS_TITLE": "REPLAYS",
+    "REPLAYS_EMPTY": (
+        "Aucun replay pour l'instant. Ton dernier combat est gardé ici tout seul ; pour en "
+        "garder un autre, choisis GARDER LE REPLAY à la fin du combat, ou F9 pendant."
+    ),
+    "REPLAY_LAST": "DERNIER COMBAT",
+    "REPLAY_OTHER_VERSION": "VERSION {version} : PEUT TOURNER AUTREMENT",
+    "REPLAY_UNLISTED": "PERSO OU ARÈNE ABSENT DE CETTE VERSION",
+    "HINT_WATCH": "REGARDER",
     # Glossary
     "GLOSSARY": "GLOSSAIRE",
     "GLOSSARY_RULES": "RÈGLES DU COMBAT",
@@ -532,6 +544,7 @@ EN = {
     "MENU_VS_CPU": "VS CPU",
     "MENU_TRAINING": "TRAINING",
     "MENU_ONLINE": "ONLINE",
+    "MENU_REPLAYS": "REPLAYS",
     "MENU_GLOSSARY": "GLOSSARY",
     "MENU_OPTIONS": "OPTIONS",
     "MENU_CREDITS": "CREDITS",
@@ -570,6 +583,7 @@ EN = {
     "DESC_VS_CPU": "Fight the computer, from easygoing to relentless.",
     "DESC_TRAINING": "Learn your moves on a dummy: endless life and gauge.",
     "DESC_ONLINE": "Fight other players online.",
+    "DESC_REPLAYS": "Watch your last fight again, and the ones you kept.",
     "DESC_GLOSSARY": "The lore of JoJo: terms, characters and Stands, part by part.",
     "DESC_OPTIONS": "Controls, display and language.",
     "DESC_QUIT": "See you soon!",
@@ -780,6 +794,16 @@ EN = {
     "REPLAY_OVER": "END OF REPLAY - {key}",
     "REPLAY_CINEMA": "C: CINEMA MODE ({state})",
     "REPLAY_SAVED": "REPLAY SAVED",
+    "KEEP_REPLAY": "KEEP THE REPLAY",
+    "REPLAYS_TITLE": "REPLAYS",
+    "REPLAYS_EMPTY": (
+        "No replay yet. Your last fight is kept here on its own; to keep another one, "
+        "choose KEEP THE REPLAY at the end of the fight, or F9 during it."
+    ),
+    "REPLAY_LAST": "LAST FIGHT",
+    "REPLAY_OTHER_VERSION": "VERSION {version}: MAY TURN OUT DIFFERENT",
+    "REPLAY_UNLISTED": "FIGHTER OR ARENA NOT IN THIS VERSION",
+    "HINT_WATCH": "WATCH",
     "GLOSSARY": "GLOSSARY",
     "GLOSSARY_RULES": "THE RULES OF A FIGHT",
     "TAB_TERMS": "TERMS",

@@ -36,6 +36,7 @@ ENTRIES = (
     ("vs_cpu", "MENU_VS_CPU", "DESC_VS_CPU", True),
     ("training", "MENU_TRAINING", "DESC_TRAINING", True),
     ("online", "MENU_ONLINE", "DESC_ONLINE", False),
+    ("replays", "MENU_REPLAYS", "DESC_REPLAYS", True),
     ("glossary", "MENU_GLOSSARY", "DESC_GLOSSARY", True),
     ("options", "MENU_OPTIONS", "DESC_OPTIONS", True),
     ("credits", "MENU_CREDITS", "DESC_CREDITS", True),
@@ -44,7 +45,8 @@ ENTRIES = (
 SHOWCASE_F = 300  # each fighter stays in the showcase this long
 SLIDE_F = 14
 TOAST_F = 90
-MENU_BOX = pygame.Rect(14, 56, 196, len(ENTRIES) * 14 + 10)
+ROW_H = 13
+MENU_BOX = pygame.Rect(14, 56, 196, len(ENTRIES) * ROW_H + 9)
 
 
 class MainMenuScene(Scene):
@@ -97,6 +99,10 @@ class MainMenuScene(Scene):
             from jojo_arena.ui.glossary_scene import GlossaryScene
 
             self.ctx.scenes.switch(GlossaryScene(self.ctx))
+        elif key == "replays":
+            from jojo_arena.ui.replays_scene import ReplaysScene
+
+            self.ctx.scenes.switch(ReplaysScene(self.ctx))
         elif key == "options":
             from jojo_arena.ui.options_scene import OptionsScene
 
@@ -115,7 +121,7 @@ class MainMenuScene(Scene):
         font.draw(surface, text.DISCLAIMER, (16, 42), FAINT)
 
         draw_box(surface, MENU_BOX)
-        self.menu.draw(surface, MENU_BOX.x + 14, MENU_BOX.y + 7, spacing=14, align="left")
+        self.menu.draw(surface, MENU_BOX.x + 14, MENU_BOX.y + 7, spacing=ROW_H, align="left")
         desc_box = draw_box(surface, (MENU_BOX.x, MENU_BOX.bottom + 6, MENU_BOX.width, 34))
         item = self.menu.selected
         color = WHITE if item.enabled else DIM

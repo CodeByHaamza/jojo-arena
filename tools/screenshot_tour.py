@@ -203,6 +203,13 @@ def _play(tour: Tour, title) -> None:
     tour.keys("Right", wait=5)
     tour.shot("glossary_stand")
 
+    # The replays (the tour has none of its own: the empty list says how to keep one).
+    from jojo_arena.ui.replays_scene import ReplaysScene
+
+    tour.start(ReplaysScene(tour.ctx))
+    tour.wait(5)
+    tour.shot("replays")
+
     # The poses: Jotaro picked, his pose alone, then his pose with Star Platinum.
     from jojo_arena.ui.select_scene import CharacterSelectScene
 

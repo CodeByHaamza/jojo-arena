@@ -28,6 +28,7 @@ SCENES = [
     "fight",
     "options",
     "glossary",
+    "replays",
     "test-pattern",
 ]
 
@@ -159,6 +160,8 @@ class Game:
 
 def build_first_scene(ctx: GameContext, args: argparse.Namespace) -> Scene:
     if args.replay:
+        from jojo_arena.ui.replays_scene import replay_scene
+
         return replay_scene(ctx, args.replay)
     if args.demo or args.scene == "fight":
         from jojo_arena.ui.fight_scene import FightScene
@@ -193,6 +196,10 @@ def build_first_scene(ctx: GameContext, args: argparse.Namespace) -> Scene:
         from jojo_arena.ui.glossary_scene import GlossaryScene
 
         return GlossaryScene(ctx)
+    if args.scene == "replays":
+        from jojo_arena.ui.replays_scene import ReplaysScene
+
+        return ReplaysScene(ctx)
     if args.scene == "test-pattern":
         from jojo_arena.ui.test_pattern import TestPatternScene
 
@@ -200,38 +207,6 @@ def build_first_scene(ctx: GameContext, args: argparse.Namespace) -> Scene:
     from jojo_arena.ui.title_scene import TitleScene
 
     return TitleScene(ctx)
-
-
-def replay_scene(ctx: GameContext, path: Path) -> Scene:
-    """The fight a replay was recorded in, fed with its recorded inputs."""
-    from jojo_arena.combat.replay import load_replay
-    from jojo_arena.stages.base import StageOptions
-
-    replay = load_replay(path)
-    meta = replay.meta
-    fighters = tuple(meta["fighters"])
-    # A replay from before arena events existed was played without them.
-    recorded = meta.get("stage_options")
-    options = StageOptions.from_data(recorded) if recorded else StageOptions(events=False)
-    if meta.get("mode") == "training":
-        from jojo_arena.ui.training_scene import TrainingScene
-
-        scene = TrainingScene(
-            ctx, fighter_ids=fighters, stage_id=meta["stage"], stage_options=options
-        )
-    else:
-        from jojo_arena.ui.fight_scene import FightScene
-
-        scene = FightScene(
-            ctx,
-            rounds_to_win=meta.get("rounds_to_win", 3),
-            fighter_ids=fighters,
-            stage_id=meta["stage"],
-            stage_options=options,
-        )
-    scene.playback = replay
-    scene.set_cinema(True)  # a replay is watched as a film; C turns it off
-    return scene
 
 
 def main(argv: list[str] | None = None) -> None:

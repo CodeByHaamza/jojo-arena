@@ -9,12 +9,14 @@ steps (training options), so those are replayed too.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from jojo_arena.engine.actions import NEUTRAL, InputFrame
 
 FORMAT = 1
+HEADER_CHARS = 4096  # more than the description of any fight
 
 
 def frame_to_data(frame: InputFrame) -> object:
@@ -22,8 +24,8 @@ def frame_to_data(frame: InputFrame) -> object:
     if frame == NEUTRAL:
         return 0
     data: list = [
-        round(frame.move[0], 4),
-        round(frame.move[1], 4),
+        frame.move[0],  # to the last digit: rounded, the fight would end up another one
+        frame.move[1],
         sorted(frame.held),
         dict(sorted(frame.press_counts.items())),
     ]
@@ -60,6 +62,7 @@ class Replay:
     def to_data(self) -> dict:
         return {
             "format": FORMAT,
+            "steps": len(self.frames),  # before the rest: see `read_header`
             "meta": self.meta,
             "commands": {str(step): cmds for step, cmds in self.commands.items()},
             "frames": [[frame_to_data(a), frame_to_data(b)] for a, b in self.frames],
@@ -79,6 +82,19 @@ def save_replay(path: Path, replay: Replay) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(replay.to_data(), separators=(",", ":")), encoding="utf-8")
     tmp.replace(path)
+
+
+def read_header(path: Path) -> tuple[dict, int]:
+    """The description of the fight and its length in steps, without reading the inputs
+    (they are nearly the whole file: a list of replays must not wait for them)."""
+    with path.open(encoding="utf-8") as file:
+        start = file.read(HEADER_CHARS)
+    opening = re.match(rf'{{"format":{FORMAT},"steps":(\d+),"meta":', start)
+    if opening is not None:
+        meta, _ = json.JSONDecoder().raw_decode(start, opening.end())
+        return dict(meta), int(opening[1])
+    replay = load_replay(path)  # written before the header had the length
+    return replay.meta, len(replay.frames)
 
 
 def load_replay(path: Path) -> Replay:
