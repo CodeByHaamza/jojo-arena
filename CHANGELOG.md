@@ -6,8 +6,6 @@ des corrections seules une patch.
 
 ## Non publié
 
-
-## 0.2.0 - 2026-12-22
 ### Ajouté
 
 - **L'ordinateur joue vraiment les persos.** Il arrête le temps et frappe dedans, s'éveille
@@ -16,6 +14,10 @@ des corrections seules une patch.
   répéter de loin le même coup.
 - **Équilibrage** : les couteaux de Mariah se punissent mieux ; le geyser de N'Doul, les
   clackers de Joseph (partie 2) et le bond de Straizo sont plus vifs.
+
+## 0.2.0 - 2026-12-22
+### Ajouté
+
 - **Une caméra qui vit.** Elle cadre les deux combattants, se rapproche quand ils sont
   proches, zoome sur les gros coups, l'arrêt du temps, les ultimes et le K.O., et suit ce
   qui vaut d'être suivi. Les pixels restent nets à tous les zooms et le HUD ne bouge pas.
