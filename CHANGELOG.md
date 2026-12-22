@@ -6,6 +6,8 @@ des corrections seules une patch.
 
 ## Non publié
 
+
+## 0.2.0 - 2026-12-22
 ### Ajouté
 
 - **Une caméra qui vit.** Elle cadre les deux combattants, se rapproche quand ils sont

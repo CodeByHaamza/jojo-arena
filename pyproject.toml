@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jojo-arena"
-version = "0.1.0"
+version = "0.2.0"
 description = "Unofficial, free and non-commercial 1v1 top-down pixel-art arena fighter fan game."
 readme = "README.md"
 license = "MIT"
