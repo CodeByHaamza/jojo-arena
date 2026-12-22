@@ -209,6 +209,7 @@ class Match:
         events += self._update_webs()
         events += self._resolve_melee()
         events += self._resolve_projectile_hits()
+        events += self._strike_remote_stands()
         if self.arena.hazards.roamers and self.time_stop is None:
             events += self._strike_roamers()
         events += self._apply_sunlight()
@@ -979,7 +980,8 @@ class Match:
     def _update_dust(self) -> list[Event]:
         """A blow scatters its dust on its first active frame; dust lies there a while,
         and whoever hides from sight inside it is seen while they are in it, and a moment
-        after (the trail in the sand Polnareff follows)."""
+        after (the trail in the sand Polnareff follows). Rain that gives bodies away is
+        heard falling on whoever stands in it (N'Doul's rain)."""
         events: list[Event] = []
         for fighter in self.fighters:
             attack = fighter.attack
@@ -987,20 +989,26 @@ class Match:
                 continue
             attack.dusted = True
             defn = attack.move.dust
-            spot, _, _ = self.arena.constrain(
-                fighter.pos + fighter.facing * defn.distance, defn.radius * 0.5
+            where = (
+                attack.target
+                if attack.move.at_target
+                else fighter.pos + fighter.facing * defn.distance
             )
+            spot, _, _ = self.arena.constrain(where, defn.radius * 0.5)
             self.dusts.append(Dust(fighter.index, spot, defn, defn.lifetime_f))
-            events.append(Event("dust", spot.copy(), fighter.index, defn.radius))
+            kind = "rain" if defn.look == "rain" else "dust"
+            events.append(Event(kind, spot.copy(), fighter.index, defn.radius))
         if self.time_stop is not None:
             return events
         for dust in self.dusts:
             dust.life -= 1
             other = self.fighters[1 - dust.owner]
-            if other.attack is None or not other.attack.move.vanish:
-                continue  # only someone hiding leaves a trail worth reading
             if (other.pos - dust.pos).length() > dust.defn.radius:
                 continue
+            if dust.defn.heard:
+                self.heard[other.index] = other.pos.copy()  # the rain on them
+            if other.attack is None or not other.attack.move.vanish:
+                continue  # only someone hiding leaves a trail worth reading
             if other.revealed_f <= 0:
                 events.append(Event("revealed", other.pos.copy(), other.index))
             other.revealed_f = max(other.revealed_f, dust.defn.reveal_f)
@@ -1133,6 +1141,60 @@ class Match:
         step = roamer.facing * min(defn.speed, gap.length())
         roamer.pos, _, _ = self.arena.constrain(roamer.pos + step, defn.body)
         return []
+
+    def _strike_remote_stands(self) -> list[Event]:
+        """A Stand away under remote control is out of reach - except to what it is weak
+        to (kit `stand_weak_to`, a status: "burn" for a Stand of water). A blow or a shot
+        that leaves that status and touches it wounds its user, who is struck where they
+        stand; and struck, the Stand snaps back."""
+        events: list[Event] = []
+        body = self.rules.remote_body
+        for defender in self.fighters:
+            weak = defender.kit.stand_weak_to
+            if not weak or not defender.remote or not defender.alive:
+                continue
+            spot = defender.remote_pos
+            attacker = self.opponent(defender)
+            hit: tuple[int, int, int, Vec2] | None = None  # damage, hitstun, hitstop, where
+            attack = attacker.attack
+            if attack is not None and attack.move.status == weak:
+                for center, radius in attacker.hitboxes():
+                    reach = radius + body
+                    if (center - spot).length_sq() <= reach * reach:
+                        attack.connected = True  # spent on the Stand
+                        move = attack.move
+                        hit = (move.damage, move.hitstun_f, move.hitstop_f, center.copy())
+                        break
+            for projectile in self.projectiles:
+                if hit is not None:
+                    break
+                defn = projectile.defn
+                if projectile.owner != attacker.index or not projectile.alive:
+                    continue
+                if defn.status != weak:
+                    continue
+                reach = projectile.radius + body
+                if (projectile.pos - spot).length_sq() <= reach * reach:
+                    projectile.alive = False
+                    hit = (defn.damage, defn.hitstun_f, defn.hitstop_f, projectile.pos.copy())
+            if hit is None:
+                continue
+            damage, hitstun_f, hitstop_f, where = hit
+            events.append(Event("stand_struck", where, defender.index, damage))
+            strike = Strike(
+                damage=damage,
+                hitstun_f=hitstun_f,
+                blockstun_f=0,
+                knockback=Vec2(),
+                wall_bounce=False,
+                hitstop_f=hitstop_f,
+                source=defender.pos.copy(),
+                where=defender.pos.copy(),
+                unblockable=True,  # far from him: no guard reaches it
+            )
+            _, strike_events = self._strike(attacker, defender, strike)
+            events += strike_events
+        return events
 
     def _strike_roamers(self) -> list[Event]:
         """The fighters' blows and shots land on a roamer in their way."""

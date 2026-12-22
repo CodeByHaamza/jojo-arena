@@ -134,13 +134,19 @@ class TrapDef:
 
 @dataclass(frozen=True)
 class DustDef:
-    """Dust scattered on the floor by a blow: it lies there a while, and whoever is
-    hidden from sight (`vanish`) and passes through it leaves a trail that shows them."""
+    """Something a blow leaves on the floor a while - dust, or water raining down. Whoever
+    is hidden from sight (`vanish`) and passes through it leaves a trail that shows them;
+    with `heard`, whoever stands in it is heard by its owner, even standing still.
+
+    It lies in front of the user, or where the blow lands for a move that strikes at the
+    opponent's spot (`at_target`)."""
 
     distance: float  # scattered this far in front of the user
     radius: float
     lifetime_f: int
     reveal_f: int  # a hidden body found in it stays seen this long after it leaves
+    heard: bool = False  # a body in it gives itself away to one who aims by ear
+    look: str = "sand"  # how it is drawn: "sand", "rain"
 
     @classmethod
     def from_data(cls, data: dict) -> DustDef:
@@ -149,6 +155,8 @@ class DustDef:
             radius=data["radius"],
             lifetime_f=seconds_to_frames(data["lifetime_s"]),
             reveal_f=seconds_to_frames(data.get("reveal_s", 0.3)),
+            heard=data.get("heard", False),
+            look=data.get("look", "sand"),
         )
 
 
@@ -515,6 +523,9 @@ class Kit:
     # Blind, it aims by ear: where the opponent was when it last made a sound (walking,
     # dashing, striking, struck). Standing still, or only guarding, fools it.
     hears: bool = False
+    # A status ("burn") whose blows and shots reach its Stand away under remote control
+    # and wound the user through it (a Stand of water, and fire).
+    stand_weak_to: str = ""
     # It learns: each blow it takes is remembered, and, free to move, it parries a blow it
     # has taken before; each new one makes it stronger (`learn_damage`) and faster
     # (`learn_speed`), up to `learn_max` blows remembered.
@@ -610,6 +621,7 @@ def parse_kit(data: dict, kit_id: str, source: str = "kit", hh_bar: float = 100.
         nature=data.get("nature", "human"),
         tags=frozenset(data.get("tags", ())),
         hears=data.get("hears", False),
+        stand_weak_to=data.get("stand_weak_to", ""),
         learns="learn" in data,
         learn_damage=data.get("learn", {}).get("damage", 0.0),
         learn_speed=data.get("learn", {}).get("speed", 0.0),

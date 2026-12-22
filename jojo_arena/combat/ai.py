@@ -66,8 +66,12 @@ def move_reach(move: MoveDef) -> float:
     # A blow that also leaves a trap behind (a drum swung, then its puddle) reaches as
     # far as the blow: only a move that is nothing but a trap is laid from anywhere.
     lays_only = move.trap is not None and not (move.radius > 0 and move.damage > 0)
-    if move.projectile is not None or lays_only or move.at_target:
+    if move.projectile is not None or lays_only:
         return 260.0
+    if move.at_target:
+        # It lands where the opponent stands - but no further out than its `reach`, when
+        # it has one (Bruford's hair from below lands 70 px away at most).
+        return move.reach + move.radius if move.reach > 0 else 260.0
     if move.leap:
         # A leap that strikes threatens where it lands; one that only carries the user
         # away (a grapple, a pull on a vine) is a way out, not a blow.

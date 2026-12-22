@@ -84,6 +84,7 @@ class Rules:
     counter_freeze_f: int
     remote_hold_f: int
     remote_break_stun_f: int
+    remote_body: float  # how big a Stand away is, to what it is weak to
     inside_tick_f: int  # a body inside another one eats it in bites this far apart
     struggle_f: int  # each button the host mashes shortens the stay this much
     hamon_struggle_mult: float  # the Ripple pushes the intruder out this much faster
@@ -200,6 +201,7 @@ class Rules:
             prop_swing=dict(data["prop_swing"]),
             strong_throw=data["throw"]["strong_throw"],
             remote_break_stun_f=seconds_to_frames(data["control"]["break_stun_s"]),
+            remote_body=data["control"].get("stand_body", 12),
             inside_tick_f=data["infiltration"]["tick_every_f"],
             struggle_f=data["infiltration"]["struggle_f"],
             hamon_struggle_mult=data["infiltration"]["hamon_struggle_mult"],

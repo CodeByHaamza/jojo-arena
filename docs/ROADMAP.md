@@ -2,11 +2,14 @@
 
 Ce qui est fait, ce qui est en cours et ce qui vient ensuite. Le détail du game design est dans [GDD.md](GDD.md) ; ce fichier dit **dans quel ordre** on le construit. On coche au fur et à mesure.
 
-## Où on en est (02/12/2026)
+## Où on en est (05/12/2026)
 
-Plan décidé le 14/11/2026 avec le propriétaire. Les étapes 0 à 4 sont faites ; la suite
-(pack de sons à finir, revue des parties 1 et 2, puis la suite du jeu) est le plan proposé
-le 02/12/2026, à valider.
+Plan décidé le 14/11/2026 avec le propriétaire. Les étapes 0 à 4 sont faites, et le plan
+du 02/12/2026 (livrer, le son, la revue des parties 1 et 2, les restes de la partie 3),
+validé par le propriétaire, aussi, sauf ce qui attend ses fichiers ou ses choix : les
+thèmes d'ASBR et de l'anime, les intros de N'Doul, les bruitages CC0 et les tenues du
+manga. La revue des parties 1 et 2 : les sources de 18 kits (02/12) et une passe
+d'équilibrage du roster entier (03/12, voir le journal du GDD).
 
 0. [x] **Ménage git** : `develop` créée ; PR #2 à #5 (événements d'arène, St. Moritz, Air
    Supplena, Santana refait) et #7 (Avdol) fusionnées. Le feu d'Avdol passe sur
@@ -47,8 +50,11 @@ le 02/12/2026, à valider.
    - [ ] Les thèmes d'ASBR à identifier (le jeu ne les nomme pas), ceux de l'anime et
      Roundabout (fichiers du propriétaire), les intros de N'Doul par adversaire, les voix
      des cartes d'EoH ; des bruitages CC0 par défaut, dans le dépôt, avec leurs crédits.
-6. [ ] **Optimisation mesurée** : un test de budget (1000 pas de simulation), puis le
-   profilage d'un combat chargé.
+6. [x] **Optimisation mesurée** (03/12/2026) : sur les arènes les plus chargées, un pas de
+   simulation coûte 0,1 ms en moyenne (0,4 ms au pire), une image dessinée 1 ms (3 ms au
+   pire) et l'agrandissement ×4 vers une fenêtre 1080p 0,8 ms, pour 16,7 ms par image :
+   rien à optimiser. `tests/test_budget.py` garde dix fois cette marge. La mémoire, elle, a
+   été réduite le 02/12 (menus de 800 à 85 Mo, pack de sons lu depuis le disque).
 
 Questions ouvertes : le feu commun doit-il s'éteindre au dash ou ne jamais tuer, comme
 celui qu'Avdol avait à l'origine ? Une commande `/jojo` pour Yasuho et l'annonce des

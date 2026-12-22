@@ -51,6 +51,15 @@ def test_the_computer_knows_how_far_its_moves_reach():
     assert grapple.leap and move_reach(grapple) == 0  # it carries him away: not a blow
 
 
+def test_a_blow_on_the_opponent_s_spot_reaches_no_further_than_its_reach():
+    """Bruford's hair from below lands where the opponent stands, but 70 px away at most:
+    thrown from across the arena, it struck the empty floor (0 hits in 263 tries)."""
+    hair = get_fighter("bruford").kit.move("base", "special_alt")
+    assert hair.at_target and move_reach(hair) == hair.reach + hair.radius
+    spout = get_fighter("ndoul").kit.move("base", "special")
+    assert spout.at_target and spout.reach == 0 and move_reach(spout) > 200  # anywhere
+
+
 def test_the_computer_guards_or_dodges_what_it_sees_coming():
     match = make_duel("jotaro_p3", "jonathan", p2=(170, 100))
     jotaro, jonathan = match.fighters

@@ -68,22 +68,12 @@ des corrections seules une patch.
   Mariah, Pet Shop puis Vanilla Ice au manoir, et DIO pour finir, sur le pont du Caire.
 - **Le coup de pied de sable de Polnareff** (All-Star Battle R) laisse du sable au sol : qui
   s'y cache dans le vide de Cream y laisse une trace, et Polnareff le voit.
-
-### Corrigé
-
-- **Les portraits d'Iggy et de Pet Shop** se reconnaissent : la grille de sélection et
-  l'arcade les montrent de profil, la tête entière (les oreilles et le museau, le capuchon
-  et le bec), sur un fond doré pour Iggy et bleu glace pour Pet Shop au lieu de noir.
-- **Le jeu prend bien moins de mémoire** : les menus ne chargent que les poses dont ils ont
-  besoin, et la musique du pack de sons est lue depuis le disque au lieu d'être chargée en
-  entier.
-- **Les noms des coups suivent les jeux** : l'ultime d'Esidisi devient « Réduit en
-  cendres ! » et sa HHA « Roi de la flamme folle : la grande roue », la HHA de Kars les
-  « Lames d'os éclatantes » ; dix-huit persos des parties 1 à 3 citent leurs sources.
-
-- **Vanilla Ice roue l'adversaire de coups de pied lui-même** dans « Sale bête ! », comme il
-  l'a fait à Iggy, et non plus avec Cream.
-
+- **La pluie de N'Doul** (Eyes of Heaven) : après « Pas un pas de plus... », l'eau que Geb a
+  projetée retombe en pluie autour de l'endroit. Qui s'y tient est entendu, même immobile :
+  rester sans bouger ne suffit plus pour lui échapper.
+- **Geb craint le feu.** Parti loin de N'Doul, Geb est hors d'atteinte, sauf du feu : les
+  flammes d'Avdol, d'Esidisi ou de Stroheim qui le touchent l'évaporent en partie, blessent
+  N'Doul et le font revenir.
 - **Nouveaux persos : Iggy et Pet Shop**, un chien et un faucon. Iggy, le Boston terrier, et
   The Fool, son Stand de sable : un dôme que rien ne traverse, un DIO de sable qui surgit
   sous l'adversaire, un deltaplane. Pet Shop vole sans jamais se poser : pics de glace qui
@@ -377,8 +367,23 @@ des corrections seules une patch.
   ses tentacules.
 - **L'épée de Bruford est au bout de ses cheveux** : son coup lourd porte à 48 au lieu
   de 26.
+
 ### Corrigé
 
+- **Les portraits d'Iggy et de Pet Shop** se reconnaissent : la grille de sélection et
+  l'arcade les montrent de profil, la tête entière (les oreilles et le museau, le capuchon
+  et le bec), sur un fond doré pour Iggy et bleu glace pour Pet Shop au lieu de noir.
+- **Le jeu prend bien moins de mémoire** : les menus ne chargent que les poses dont ils ont
+  besoin, et la musique du pack de sons est lue depuis le disque au lieu d'être chargée en
+  entier.
+- **Les noms des coups suivent les jeux** : l'ultime d'Esidisi devient « Réduit en
+  cendres ! » et sa HHA « Roi de la flamme folle : la grande roue », la HHA de Kars les
+  « Lames d'os éclatantes » ; dix-huit persos des parties 1 à 3 citent leurs sources.
+- **Vanilla Ice roue l'adversaire de coups de pied lui-même** dans « Sale bête ! », comme il
+  l'a fait à Iggy, et non plus avec Cream.
+- **L'ordinateur ne lance plus un coup ciblé de trop loin** : les cheveux que Bruford fait
+  sortir du sol partaient de l'autre bout de l'arène et ne touchaient jamais. Contre
+  l'ordinateur et en arcade, Bruford se bat enfin.
 - La Variation d'Avdol, posée au point visé, faisait bondir Avdol jusqu'au point.
 - Parties 1 et 2 : le curseur ne peut plus se poser sur une case vide (on pouvait
   « choisir » un perso qui n'existe pas).
