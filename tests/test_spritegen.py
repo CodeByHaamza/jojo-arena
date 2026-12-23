@@ -77,17 +77,17 @@ def test_build_changes_the_silhouette():
     assert jotaro > mannequin  # Jotaro is taller than the standard body
 
 
-def test_generated_sheets_are_up_to_date():
+@pytest.mark.parametrize("path", LOOKS, ids=lambda path: path.stem)
+def test_generated_sheets_are_up_to_date(path):
     """The PNG in assets must match its look file (run tools/make_sprites.py)."""
     from spritegen.look import load_look
 
-    for path in LOOKS:
-        look = load_look(path)
-        sheet, _ = build_sheet(look)
-        on_disk = pygame.image.load(str(SPRITES_DIR / look.id / f"{look.id}.png"))
-        assert pygame.image.tobytes(sheet, "RGBA") == pygame.image.tobytes(on_disk, "RGBA"), (
-            f"{look.id}: regenerate with python tools/make_sprites.py {look.id}"
-        )
+    look = load_look(path)
+    sheet, _ = build_sheet(look)
+    on_disk = pygame.image.load(str(SPRITES_DIR / look.id / f"{look.id}.png"))
+    assert pygame.image.tobytes(sheet, "RGBA") == pygame.image.tobytes(on_disk, "RGBA"), (
+        f"{look.id}: regenerate with python tools/make_sprites.py {look.id}"
+    )
 
 
 def test_every_roster_sprite_exists_and_loads():
