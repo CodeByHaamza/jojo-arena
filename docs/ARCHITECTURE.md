@@ -31,7 +31,7 @@ En cas de demande de retrait, on supprime `characters/`, `stages/` et `assets/`,
    - clash ;
    - avance des états.
 4. `Match.step` renvoie une liste d'`Event` (`hit`, `block`, `ko`, `time_stop`…). La simulation ne dessine rien et ne joue aucun son : elle **raconte** ce qui s'est passé.
-5. La vue (`ui/fight_view.py`), le HUD et les effets réagissent à ces événements (étincelles, onomatopées, tremblement), puis dessinent l'état du match sur une surface de 480 × 270. Un ultime en cinématique (`match.cutscene`) est dessiné par `ui/cutscenes.py` ; le duel de rafales par son propre écran.
+5. La vue (`ui/fight_view.py`), le HUD et les effets réagissent à ces événements (étincelles, onomatopées, tremblement), puis dessinent l'état du match sur une surface de 480 × 270. Un ultime en cinématique (`match.cutscene`) est dessiné par `ui/cutscenes/` (un fichier par partie) ; le duel de rafales par son propre écran.
 6. La caméra (`ui/fight_camera.py`, sur `engine/camera.py`) choisit le cadre : les deux combattants, un zoom sur les gros coups, un projectile suivi. `engine.display` agrandit la surface sans lissage jusqu'à la fenêtre, en appliquant ce cadre à l'échelle de la fenêtre (des pixels entiers, nets à tous les zooms) ; le HUD est dessiné à part, par-dessus, et ne bouge pas.
 7. La fin d'un round passe par `Rounds` : le match retient le coup du premier K.O. (`KoBlow` : un ultime, l'arène, ou autre chose, et sa direction). Si ce round gagne le combat avec style, `Rounds.finish` dit comment il finit (la Situation Finish de l'arène, ou « To Be Continued » seul), et l'écran de combat la joue (`ui/finishes.py`). La simulation sait seulement combien de temps ça dure.
 
